@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zhiyu-shouzhang-pwa-v2.1';
+const CACHE_NAME = 'zhiyu-shouzhang-pwa-v2.4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,7 @@ const CORE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then((cache) => cache.addAll(CORE_ASSETS.map((u) => new Request(u, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -34,10 +34,10 @@ self.addEventListener('fetch', (event) => {
   // Skip cross-origin requests (Open-Meteo weather/geocoding, AI vision APIs, etc.)
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML / navigation requests so updates arrive quickly while staying offline-capable
+  // Network-first (bypassing stale HTTP cache) for HTML / navigation requests
   if (request.mode === 'navigate' || request.destination === 'document') {
     event.respondWith(
-      fetch(request)
+      fetch(new Request(request.url, { cache: 'no-cache' }))
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
