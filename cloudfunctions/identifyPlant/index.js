@@ -32,7 +32,17 @@ const BUILTIN_SPECIES = [
   ['clivia', '君子兰'],
   ['mint', '薄荷'],
   ['bird_of_paradise', '天堂鸟'],
-  ['kalanchoe', '长寿花']
+  ['kalanchoe', '长寿花'],
+  ['bougainvillea', '三角梅'],
+  ['string_of_buttons', '钱串锦'],
+  ['jade_variegata', '白玉锦'],
+  ['moonstones', '桃蛋'],
+  ['serissa', '六月雪'],
+  ['plumbago', '蓝雪花'],
+  ['camellia', '茶花'],
+  ['osmanthus', '桂花'],
+  ['rosemary', '迷迭香'],
+  ['jade_plant', '玉树']
 ];
 
 const VALID_SPECIES_IDS = new Set(BUILTIN_SPECIES.map(([id]) => id));

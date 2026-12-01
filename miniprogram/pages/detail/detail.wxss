@@ -1,4 +1,49 @@
 /* miniprogram/pages/detail/detail.wxss */
+.detail-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 18rpx;
+}
+
+.detail-top-title {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #6F5F51;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-shrink: 0;
+}
+
+.detail-top-btn {
+  padding: 10rpx 20rpx;
+  border-radius: 18rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  border: 2.5rpx solid #4B3D31;
+  box-shadow: 3rpx 4rpx 0 rgba(58, 47, 38, 0.12);
+}
+
+.detail-top-btn.edit {
+  background-color: #E5EFE5;
+  border-color: #5B8A5E;
+  color: #2F5A33;
+}
+
+.detail-top-btn.del {
+  background-color: #FBE6E3;
+  border-color: #C95B4E;
+  color: #C95B4E;
+}
+
 .detail-hero {
   display: flex;
   gap: 24rpx;

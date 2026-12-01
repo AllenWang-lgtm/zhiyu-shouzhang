@@ -23,7 +23,7 @@
   <!-- 搜索与分类 -->
   <input
     class="form-input guide-search"
-    placeholder="搜植物名或习性（如：绣球、薄荷、多肉、仙人球）"
+    placeholder="搜植物名或习性（如：三角梅、桃蛋、蓝雪花、迷迭香、桂花）"
     value="{{searchQuery}}"
     bindinput="onSearchInput"
   />

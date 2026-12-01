@@ -324,6 +324,22 @@ Page({
     });
   },
 
+  handleClearAllPlants() {
+    wx.showModal({
+      title: '清空所有植物',
+      content: '确认一键清空当前全部示例植物与养护记录，从零开始记录你的阳台吗？',
+      confirmColor: '#D47A53',
+      success: (res) => {
+        if (res.confirm) {
+          const next = storage.clearAllPlantsAndLogs();
+          this.setData({ showSettingsSheet: false, undoBanner: null });
+          this.refreshView(next);
+          wx.showToast({ title: '已清空，点右上角「添新盆」开始吧', icon: 'none' });
+        }
+      }
+    });
+  },
+
   handleResetDemo() {
     wx.showModal({
       title: '恢复示例阳台',

@@ -543,3 +543,9 @@
   color: #6F5F51;
   line-height: 1.65;
 }
+
+.clear-all-btn {
+  background-color: #FBECE4;
+  color: #9B4622;
+  border-color: rgba(212, 122, 83, 0.55);
+}

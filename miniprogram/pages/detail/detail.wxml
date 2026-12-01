@@ -1,5 +1,14 @@
 <!-- miniprogram/pages/detail/detail.wxml -->
 <view class="page-wrap" wx:if="{{plant && ev}}">
+  <!-- 顶部快捷编辑 / 删除栏 -->
+  <view class="detail-top-bar">
+    <view class="detail-top-title">{{plant.nickname}} · 档案操作</view>
+    <view class="detail-top-actions">
+      <view class="detail-top-btn edit" bindtap="goEditPlant">✏️ 编辑</view>
+      <view class="detail-top-btn del" bindtap="handleDeletePlant">🗑️ 删除</view>
+    </view>
+  </view>
+
   <!-- 顶部植物英雄卡 -->
   <view class="detail-hero">
     <view class="detail-art-box">

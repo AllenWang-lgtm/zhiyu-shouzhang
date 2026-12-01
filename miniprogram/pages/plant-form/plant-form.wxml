@@ -23,9 +23,9 @@
     <view wx:if="{{aiObservation}}" class="ai-obs-box">✨ {{aiObservation}}</view>
   </view>
 
-  <!-- 20 种手绘植物 + 自定义选择器 -->
+  <!-- 30 种手绘植物 + 自定义选择器 -->
   <view class="form-group">
-    <text class="form-label">选择品种（20 种手绘插画 + 自定义）</text>
+    <text class="form-label">选择品种（30 种手绘插画 + 自定义）</text>
     <scroll-view scroll-y class="species-picker-scroll">
       <view class="species-picker">
         <view

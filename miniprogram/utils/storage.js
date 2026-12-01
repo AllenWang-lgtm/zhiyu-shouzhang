@@ -35,6 +35,14 @@ function resetDemoState() {
   return initial;
 }
 
+function clearAllPlantsAndLogs() {
+  const state = loadState();
+  state.plants = [];
+  state.logs = [];
+  saveState(state);
+  return state;
+}
+
 function updateClimate(patch) {
   const state = loadState();
   state.climate = Object.assign({}, state.climate, patch);
@@ -196,6 +204,7 @@ module.exports = {
   loadState,
   saveState,
   resetDemoState,
+  clearAllPlantsAndLogs,
   updateClimate,
   waterPlantById,
   undoWaterAction,

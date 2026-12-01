@@ -262,6 +262,7 @@
         </view>
       </view>
       <view class="secondary-submit-btn" bindtap="handleCopyBackup">📋 复制手账 JSON 备份到剪贴板</view>
+      <view class="danger-link-btn clear-all-btn" bindtap="handleClearAllPlants">🧹 一键清空所有示例植物（从零开始）</view>
       <view class="danger-link-btn" bindtap="handleResetDemo">恢复初次示例阳台数据</view>
     </scroll-view>
   </view>

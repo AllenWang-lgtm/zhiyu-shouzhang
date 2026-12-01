@@ -37,9 +37,9 @@
 | --- | --- | --- |
 | `pages/balcony/balcony` | 我的阳台 | 全国 105 城 + `wx.getLocation` 自动定位 + Open-Meteo 实时天气、温度滑块实时重算、防冻/遮阴提醒、一键浇水与撤销 |
 | `pages/journal/journal` | 浇水手账 | 本月浇水统计、交互式养护月历、5 种养护动作印章（润/雾/肥/修/记）与时间轴 |
-| `pages/guide/guide` | 养护小抄 | 季节气候贴士、动态公式 v2 说明、20 种手绘植物图鉴（Base64 SVG）与实时间隔估算 |
+| `pages/guide/guide` | 养护小抄 | 季节气候贴士、动态公式 v2 说明、30 种手绘植物图鉴（Base64 SVG）与实时间隔估算 |
 | `pages/detail/detail` | 植物档案 | 8 因子算法拆解单、**个人浇水习惯校准**（满 3 次浇水自动提示微调基准）、快捷养护与编辑删除 |
-| `pages/plant-form/plant-form` | 入住/编辑阳台 | 拍照/选图、AI 拍照识花填表（云函数 + 演示模式）、20+1 种手绘选择、配土介质与盆器配置、实时建议预览 |
+| `pages/plant-form/plant-form` | 入住/编辑阳台 | 拍照/选图、AI 拍照识花填表（云函数 + 演示模式）、30+1 种手绘选择、配土介质与盆器配置、实时建议预览 |
 
 ### 3. 部署 AI 拍照识花云函数（选配）
 本仓库提供 `cloudfunctions/identifyPlant/` 云函数模板，API Key 仅保存在微信云端环境变量中，避免前端泄露密钥：
@@ -72,8 +72,8 @@
 │   ├── app.js / app.json / app.wxss / sitemap.json
 │   ├── images/                     # TabBar 图标（81×81 PNG）
 │   ├── utils/
-│   │   ├── data.js                 # 全国 105 城、20+1 植物品种、配土/盆器/气候常量
-│   │   ├── plantSvg.js             # 20+1 种手绘植物 Base64 SVG Data URI
+│   │   ├── data.js                 # 全国 105 城、30+1 植物品种、配土/盆器/气候常量
+│   │   ├── plantSvg.js             # 30+1 种手绘植物 Base64 SVG Data URI
 │   │   ├── watering.js             # 动态浇水算法 v2 + 个人习惯校准 + 气候预警
 │   │   ├── weather.js              # 105 城检索 + wx.getLocation + Open-Meteo 实时天气
 │   │   ├── storage.js              # wx 本地缓存读写与状态更新
