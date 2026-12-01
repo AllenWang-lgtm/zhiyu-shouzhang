@@ -1,0 +1,268 @@
+<!-- miniprogram/pages/balcony/balcony.wxml -->
+<view class="page-wrap">
+  <!-- 顶部手账品牌栏 -->
+  <view class="journal-header">
+    <view class="brand-block">
+      <view class="brand-seal">植</view>
+      <view>
+        <view class="brand-title">植愈手账</view>
+        <view class="brand-subtitle">{{todayLabel}} · 绿植动态浇水日记</view>
+      </view>
+    </view>
+    <view class="header-actions">
+      <view class="stamp-btn" bindtap="openSettings">整理台</view>
+      <view class="stamp-btn primary" bindtap="goAddPlant">+ 添新盆</view>
+    </view>
+  </view>
+
+  <!-- 气候手账卡片 -->
+  <view class="journal-card climate-card">
+    <view class="washi-tape"></view>
+    <view class="climate-top-row">
+      <view class="city-sync-group">
+        <view class="city-pill-btn" bindtap="openCitySheet">
+          <text class="city-pin">📍</text>
+          <text class="city-name">{{climate.cityName}} ▾</text>
+        </view>
+        <view class="mini-sync-btn locate" bindtap="handleAutoLocate">
+          <text>{{locatingCity ? '定位中' : '定位'}}</text>
+        </view>
+        <view class="mini-sync-btn" bindtap="handleSyncWeather">
+          <text>{{syncingWeather ? '同步中' : '同步'}}</text>
+        </view>
+      </view>
+      <view class="season-pills">
+        <view
+          wx:for="{{seasons}}"
+          wx:key="id"
+          class="season-pill {{item.id === climate.season ? 'active' : ''}}"
+          data-season="{{item.id}}"
+          bindtap="selectSeason"
+        >{{item.label}}</view>
+      </view>
+    </view>
+
+    <view class="temp-hero-row">
+      <view class="temp-readout">
+        <text class="temp-value">{{climate.temperature}}°C</text>
+        <text class="temp-badge">{{tempBadge}}</text>
+      </view>
+      <view class="sync-meta">{{syncMetaText}}</view>
+    </view>
+
+    <view class="temp-slider-wrap">
+      <slider
+        min="-2"
+        max="40"
+        step="1"
+        value="{{climate.temperature}}"
+        activeColor="#5B8A5E"
+        backgroundColor="#E7DEC9"
+        block-size="22"
+        block-color="#FFFDF7"
+        bindchanging="onTempChanging"
+        bindchange="onTempChange"
+      />
+      <view class="temp-scale-ticks">
+        <text>-2°C 寒</text>
+        <text>10°C</text>
+        <text>22°C 基准</text>
+        <text>32°C</text>
+        <text>40°C 暑</text>
+      </view>
+    </view>
+
+    <view class="weather-row">
+      <view
+        wx:for="{{weathers}}"
+        wx:key="id"
+        class="weather-chip {{item.id === climate.weather ? 'active' : ''}}"
+        data-weather="{{item.id}}"
+        bindtap="selectWeather"
+      >
+        <text class="weather-emoji">{{item.emoji}}</text>
+        <text>{{item.label}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 气候风险提示 -->
+  <view
+    wx:for="{{alerts}}"
+    wx:key="title"
+    class="climate-alert {{item.type}}"
+  >
+    <view class="climate-alert-icon">{{item.icon}}</view>
+    <view class="climate-alert-body">
+      <view class="climate-alert-title">{{item.title}}</view>
+      <view class="climate-alert-msg">{{item.message}}</view>
+    </view>
+  </view>
+
+  <!-- 筛选栏 -->
+  <view class="section-bar">
+    <view class="section-title">我的绿植 ({{totalCount}})</view>
+    <view class="filter-pills">
+      <view
+        class="filter-pill {{filter === 'all' ? 'active' : ''}}"
+        data-filter="all"
+        bindtap="setFilter"
+      >全部</view>
+      <view
+        class="filter-pill {{filter === 'urgent' ? 'active' : ''}}"
+        data-filter="urgent"
+        bindtap="setFilter"
+      >待浇 {{urgentCount}}</view>
+      <view
+        class="filter-pill {{filter === 'ok' ? 'active' : ''}}"
+        data-filter="ok"
+        bindtap="setFilter"
+      >舒适 {{okCount}}</view>
+    </view>
+  </view>
+
+  <!-- 绿植列表 -->
+  <view wx:if="{{!displayPlants.length}}" class="empty-sketch">
+    {{totalCount ? '太棒了！这一组植物今天都喝得饱饱的' : '阳台还是空空的，点右上角「添新盆」吧'}}
+  </view>
+
+  <view wx:else class="plant-list">
+    <view
+      wx:for="{{displayPlants}}"
+      wx:key="id"
+      class="plant-card urgency-{{item.ev.urgency}}"
+      data-id="{{item.id}}"
+      bindtap="goDetail"
+    >
+      <view class="plant-avatar-frame">
+        <image
+          class="plant-avatar-img {{item.isPhoto ? 'is-photo' : ''}}"
+          src="{{item.visualSrc}}"
+          mode="{{item.isPhoto ? 'aspectFill' : 'aspectFit'}}"
+        />
+        <view wx:if="{{item.isPhoto}}" class="plant-photo-tape"></view>
+      </view>
+
+      <view class="plant-info">
+        <view class="plant-name-row">
+          <text class="plant-nickname">{{item.nickname}}</text>
+          <text class="plant-species-tag">{{item.ev.speciesDisplayName}}</text>
+          <text wx:if="{{item.ev.isColdRisk}}" class="risk-mini-chip cold">怕冷</text>
+          <text wx:if="{{item.ev.isHeatRisk}}" class="risk-mini-chip heat">忌晒</text>
+        </view>
+        <view class="badge-line">
+          <text class="status-badge {{item.ev.urgency}}">{{item.ev.statusText}}</text>
+        </view>
+        <view class="plant-meta-line">
+          <text>建议 </text>
+          <text class="interval-highlight">每 {{item.ev.recommendedInterval}} 天</text>
+          <text> · {{item.ev.lightObj.shortLabel}} · {{item.ev.potObj.shortLabel}} · {{item.ev.soilObj.shortLabel}}</text>
+        </view>
+        <view class="moisture-bar-track">
+          <view
+            class="moisture-bar-fill"
+            style="width: {{item.ev.barWidth}}%; background-color: {{item.ev.barColor}};"
+          ></view>
+        </view>
+      </view>
+
+      <view
+        class="water-action-btn {{item.ev.isUrgent ? 'urgent' : ''}}"
+        data-id="{{item.id}}"
+        catchtap="handleWaterPlant"
+      >
+        <text class="water-drop">💧</text>
+        <text class="water-label">浇水</text>
+      </view>
+
+      <view wx:if="{{recentlyWateredId === item.id}}" class="watered-stamp-overlay">已润 ✓</view>
+    </view>
+  </view>
+
+  <!-- 撤销浇水浮条 -->
+  <view wx:if="{{undoBanner}}" class="undo-pill">
+    <text class="undo-msg">{{undoBanner.message}}</text>
+    <text class="undo-btn" bindtap="handleUndoWater">撤销</text>
+  </view>
+</view>
+
+<!-- 城市选择抽屉 -->
+<view wx:if="{{showCitySheet}}" class="sheet-backdrop" bindtap="closeSheets">
+  <view class="sheet-panel" catchtap="noop">
+    <view class="sheet-handle"></view>
+    <view class="sheet-header">
+      <text class="sheet-title">选择或定位城市</text>
+      <view class="close-btn" bindtap="closeSheets">×</view>
+    </view>
+
+    <view class="primary-submit-btn locate-full-btn" bindtap="handleAutoLocate">
+      📍 {{locatingCity ? '正在定位并同步天气...' : '一键自动定位当前城市'}}
+    </view>
+
+    <input
+      class="form-input city-search-input"
+      placeholder="搜全国任意城市/县区（内置105城 + 在线检索）"
+      value="{{citySearch}}"
+      bindinput="onCitySearchInput"
+    />
+
+    <scroll-view scroll-y class="sheet-scroll">
+      <view wx:if="{{citySearch}}">
+        <view class="factor-slip city-result-box">
+          <view wx:if="{{!cityResults.length}}" class="city-empty">
+            {{searchingRemoteCity ? '正在在线检索...' : '未找到匹配城市'}}
+          </view>
+          <view
+            wx:for="{{cityResults}}"
+            wx:key="id"
+            class="city-result-item"
+            data-index="{{index}}"
+            bindtap="selectSearchCity"
+          >
+            <view>
+              <text class="city-res-name">{{item.name}}</text>
+              <text class="city-res-prov"> {{item.province}}</text>
+            </view>
+            <text class="city-res-tag">{{item.isRemote ? '在线匹配' : '直连同步'}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:else>
+        <view class="hot-city-label">热门城市（已内置全国 {{totalCitiesCount}} 城）</view>
+        <view class="city-chip-grid">
+          <view
+            wx:for="{{hotCities}}"
+            wx:key="id"
+            class="city-chip {{item.id === climate.cityId ? 'active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="selectHotCity"
+          >{{item.name}}</view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>
+
+<!-- 手账整理台抽屉 -->
+<view wx:if="{{showSettingsSheet}}" class="sheet-backdrop" bindtap="closeSheets">
+  <view class="sheet-panel" catchtap="noop">
+    <view class="sheet-handle"></view>
+    <view class="sheet-header">
+      <text class="sheet-title">手账整理台 · 备份与重置</text>
+      <view class="close-btn" bindtap="closeSheets">×</view>
+    </view>
+    <scroll-view scroll-y class="sheet-scroll">
+      <view class="factor-slip">
+        <view class="factor-slip-title">
+          <text>🌿 植愈手账 · 微信小程序版</text>
+        </view>
+        <view class="settings-desc">
+          所有绿植档案与浇水记录默认保存在本机微信缓存中；AI 拍照识花可通过云函数 identifyPlant 安全调用视觉大模型（API Key 仅存云端环境变量）。
+        </view>
+      </view>
+      <view class="secondary-submit-btn" bindtap="handleCopyBackup">📋 复制手账 JSON 备份到剪贴板</view>
+      <view class="danger-link-btn" bindtap="handleResetDemo">恢复初次示例阳台数据</view>
+    </scroll-view>
+  </view>
+</view>

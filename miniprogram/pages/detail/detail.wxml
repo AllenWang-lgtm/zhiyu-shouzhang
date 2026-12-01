@@ -1,0 +1,133 @@
+<!-- miniprogram/pages/detail/detail.wxml -->
+<view class="page-wrap" wx:if="{{plant && ev}}">
+  <!-- 顶部植物英雄卡 -->
+  <view class="detail-hero">
+    <view class="detail-art-box">
+      <image
+        class="detail-art-img {{isPhoto ? 'is-photo' : ''}}"
+        src="{{visualSrc}}"
+        mode="{{isPhoto ? 'aspectFill' : 'aspectFit'}}"
+      />
+    </view>
+    <view class="detail-hero-info">
+      <view class="detail-title-row">
+        <text class="detail-nickname">{{plant.nickname}}</text>
+        <text class="status-badge {{ev.urgency}}">{{ev.statusText}}</text>
+      </view>
+      <view class="detail-species">{{ev.speciesDisplayName}}</view>
+      <view class="detail-dates">{{ev.lastWateredLabel}} · 下次 <text class="bold-txt">{{ev.nextWaterLabel}}</text></view>
+      <view class="detail-principle">口诀：{{ev.species.wateringPrinciple}}（耐寒 {{ev.coldTolerance}}°C）</view>
+      <view class="moisture-bar-track">
+        <view
+          class="moisture-bar-fill"
+          style="width: {{ev.barWidth}}%; background-color: {{ev.barColor}};"
+        ></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 4 个快捷养护按钮 -->
+  <view class="quick-actions-row">
+    <view class="quick-care-btn water-main" bindtap="handleQuickWater">
+      <text class="qc-icon">💧</text>
+      <text>浇透水</text>
+    </view>
+    <view class="quick-care-btn" data-action="mist" bindtap="handleQuickCare">
+      <text class="qc-icon">🌫️</text>
+      <text>喷雾</text>
+    </view>
+    <view class="quick-care-btn" data-action="fertilize" bindtap="handleQuickCare">
+      <text class="qc-icon">🌱</text>
+      <text>施薄肥</text>
+    </view>
+    <view class="quick-care-btn" bindtap="openNoteSheet">
+      <text class="qc-icon">✍️</text>
+      <text>记随笔</text>
+    </view>
+  </view>
+
+  <!-- 个人浇水习惯校准提示 -->
+  <view wx:if="{{calibration}}" class="calibration-banner">
+    <view class="calib-title">🎯 个人浇水习惯校准提示</view>
+    <view class="calib-msg">{{calibration.message}}</view>
+    <view class="stamp-btn primary" bindtap="handleApplyCalibration">
+      一键将基准微调为 {{calibration.suggestedBaseDays}} 天
+    </view>
+  </view>
+
+  <!-- 动态浇水算法拆解单 -->
+  <view class="factor-slip">
+    <view class="factor-slip-title">
+      <text>动态浇水算法拆解单</text>
+      <text class="droplet-highlight">当前建议 每 {{ev.recommendedInterval}} 天</text>
+    </view>
+    <view wx:for="{{ev.factors}}" wx:key="label" class="factor-row">
+      <view class="factor-left">
+        <view class="factor-label">{{item.label}}</view>
+        <view class="factor-detail">{{item.detail}}</view>
+      </view>
+      <view class="factor-val {{item.valClass}}">{{item.value}}</view>
+    </view>
+    <view class="action-hint-box">💡 {{ev.actionHint}}</view>
+  </view>
+
+  <!-- 手账便签 -->
+  <view wx:if="{{plant.note}}" class="factor-slip">
+    <view class="factor-slip-title">
+      <text>植物小便签</text>
+    </view>
+    <view class="plant-note-text">{{plant.note}}</view>
+  </view>
+
+  <!-- 最近养护足迹 -->
+  <view class="factor-slip">
+    <view class="factor-slip-title">
+      <text>最近养护足迹</text>
+    </view>
+    <view wx:if="{{!recentLogs.length}}" class="empty-logs-hint">还没有记录，快点击上方按钮盖个印章吧。</view>
+    <view wx:for="{{recentLogs}}" wx:key="id" class="factor-row log-item-row">
+      <view class="factor-left">
+        <view class="factor-label" style="color: {{item.actionColor}};">{{item.actionLabel}} · {{item.shortDate}}</view>
+        <view class="factor-detail">{{item.note}}</view>
+      </view>
+      <text class="log-temp">{{item.temperature}}°C</text>
+    </view>
+  </view>
+
+  <!-- 编辑与移除 -->
+  <view class="secondary-submit-btn" bindtap="goEditPlant">编辑环境 / 配土 / 基准天数 / 照片</view>
+  <view class="danger-link-btn" bindtap="handleDeletePlant">从我的阳台移除这盆植物</view>
+</view>
+
+<!-- 快捷随笔弹窗 -->
+<view wx:if="{{showNoteSheet}}" class="sheet-backdrop" bindtap="closeNoteSheet">
+  <view class="sheet-panel" catchtap="noop">
+    <view class="sheet-handle"></view>
+    <view class="sheet-header">
+      <text class="sheet-title">给「{{plant.nickname}}」写一条随笔</text>
+      <view class="close-btn" bindtap="closeNoteSheet">×</view>
+    </view>
+    <view class="form-group">
+      <text class="form-label">养护动作</text>
+      <view class="choice-grid">
+        <view
+          wx:for="{{careActions}}"
+          wx:key="id"
+          class="choice-chip col-3 {{item.id === noteAction ? 'active' : ''}}"
+          data-action="{{item.id}}"
+          bindtap="selectNoteAction"
+        >{{item.stamp}} · {{item.shortLabel}}</view>
+      </view>
+    </view>
+    <view class="form-group">
+      <text class="form-label">观察随笔</text>
+      <textarea
+        class="form-textarea"
+        placeholder="新叶展开啦、擦拭叶片灰尘、换了透气配土..."
+        value="{{noteText}}"
+        bindinput="onNoteInput"
+      />
+    </view>
+    <view class="primary-submit-btn" bindtap="submitNote">盖章记入手账</view>
+  </view>
+</view>

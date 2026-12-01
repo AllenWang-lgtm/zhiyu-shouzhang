@@ -1,0 +1,545 @@
+/* miniprogram/pages/balcony/balcony.wxss */
+.journal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.brand-seal {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 22rpx;
+  background-color: #5B8A5E;
+  color: #FFFDF7;
+  border: 3rpx solid #4B3D31;
+  box-shadow: 4rpx 5rpx 0 rgba(58, 47, 38, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+  font-weight: 700;
+  transform: rotate(-3deg);
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-size: 38rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  line-height: 1.2;
+}
+
+.brand-subtitle {
+  font-size: 22rpx;
+  color: #6F5F51;
+  margin-top: 4rpx;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.climate-card {
+  margin-top: 12rpx;
+  padding: 30rpx 26rpx 24rpx;
+}
+
+.climate-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+  margin-bottom: 20rpx;
+  flex-wrap: wrap;
+}
+
+.city-sync-group {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.city-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 10rpx 18rpx;
+  border-radius: 18rpx;
+  background-color: #F3ECDC;
+  border: 3rpx solid #4B3D31;
+  font-size: 25rpx;
+  font-weight: 700;
+  max-width: 210rpx;
+}
+
+.city-pin {
+  font-size: 22rpx;
+}
+
+.city-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-sync-btn {
+  padding: 10rpx 16rpx;
+  border-radius: 18rpx;
+  background-color: #E5F1F7;
+  border: 2.5rpx solid #5B97B8;
+  color: #2E6482;
+  font-size: 23rpx;
+  font-weight: 600;
+}
+
+.mini-sync-btn.locate {
+  background-color: #E5EFE5;
+  border-color: #5B8A5E;
+  color: #36613A;
+}
+
+.season-pills {
+  display: inline-flex;
+  background-color: #F3ECDC;
+  border: 2.5rpx solid rgba(58, 47, 38, 0.25);
+  border-radius: 18rpx;
+  padding: 4rpx;
+  gap: 4rpx;
+}
+
+.season-pill {
+  width: 48rpx;
+  height: 46rpx;
+  line-height: 46rpx;
+  text-align: center;
+  border-radius: 14rpx;
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #6F5F51;
+}
+
+.season-pill.active {
+  background-color: #5B8A5E;
+  color: #FFFDF7;
+}
+
+.temp-hero-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+  gap: 10rpx;
+}
+
+.temp-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+}
+
+.temp-value {
+  font-size: 60rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.temp-badge {
+  font-size: 22rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background-color: #F3ECDC;
+  color: #6F5F51;
+  border: 2rpx solid rgba(58, 47, 38, 0.16);
+}
+
+.sync-meta {
+  font-size: 21rpx;
+  color: #9C8B7A;
+  text-align: right;
+}
+
+.temp-slider-wrap {
+  padding: 4rpx 0 10rpx;
+}
+
+.temp-scale-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 20rpx;
+  color: #9C8B7A;
+  margin-top: -6rpx;
+  padding: 0 6rpx;
+}
+
+.weather-row {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 18rpx;
+}
+
+.weather-chip {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+  padding: 12rpx 8rpx;
+  border-radius: 20rpx;
+  border: 2.5rpx solid rgba(58, 47, 38, 0.22);
+  background-color: #FAF5E9;
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #6F5F51;
+}
+
+.weather-emoji {
+  font-size: 24rpx;
+}
+
+.weather-chip.active {
+  background-color: #FFFDF7;
+  color: #3A2F26;
+  border-color: #4B3D31;
+  box-shadow: 4rpx 4rpx 0 rgba(58, 47, 38, 0.14);
+}
+
+/* 气候风险提示 */
+.climate-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 18rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 28rpx;
+  border: 3rpx solid #4B3D31;
+  box-shadow: 4rpx 5rpx 0 rgba(58, 47, 38, 0.12);
+  margin-bottom: 22rpx;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.climate-alert.cold {
+  background-color: #EAF3F8;
+  border-color: #5B97B8;
+  color: #254D64;
+}
+
+.climate-alert.heat {
+  background-color: #FDF0E6;
+  border-color: #D47A53;
+  color: #7D3B20;
+}
+
+.climate-alert.rain {
+  background-color: #EEF4EE;
+  border-color: #5B8A5E;
+  color: #2E5231;
+}
+
+.climate-alert-icon {
+  font-size: 32rpx;
+  flex-shrink: 0;
+}
+
+.climate-alert-title {
+  font-size: 26rpx;
+  font-weight: 700;
+  margin-bottom: 4rpx;
+}
+
+.climate-alert-msg {
+  font-size: 23rpx;
+}
+
+/* 绿植卡片列表 */
+.plant-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22rpx;
+}
+
+.plant-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22rpx;
+  padding: 24rpx 22rpx;
+  background-color: #FFFDF7;
+  border: 3rpx solid #4B3D31;
+  border-radius: 32rpx;
+  box-shadow: 6rpx 8rpx 0 rgba(58, 47, 38, 0.13);
+}
+
+.plant-card.urgency-overdue {
+  border-color: #C95B4E;
+  box-shadow: 6rpx 8rpx 0 rgba(201, 91, 78, 0.2);
+}
+
+.plant-card.urgency-today {
+  border-color: #D47A53;
+  box-shadow: 6rpx 8rpx 0 rgba(212, 122, 83, 0.2);
+}
+
+.plant-avatar-frame {
+  position: relative;
+  width: 144rpx;
+  height: 144rpx;
+  border-radius: 28rpx;
+  background-color: #FAF5E9;
+  border: 2.5rpx dashed rgba(58, 47, 38, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.plant-avatar-img {
+  width: 132rpx;
+  height: 132rpx;
+}
+
+.plant-avatar-img.is-photo {
+  width: 100%;
+  height: 100%;
+}
+
+.plant-photo-tape {
+  position: absolute;
+  top: -4rpx;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  width: 56rpx;
+  height: 16rpx;
+  background-color: rgba(212, 122, 83, 0.45);
+}
+
+.plant-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.plant-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  flex-wrap: wrap;
+}
+
+.plant-nickname {
+  font-size: 31rpx;
+  font-weight: 700;
+  color: #3A2F26;
+  max-width: 210rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plant-species-tag {
+  font-size: 21rpx;
+  color: #6F5F51;
+  background-color: #F3ECDC;
+  padding: 2rpx 12rpx;
+  border-radius: 10rpx;
+}
+
+.risk-mini-chip {
+  font-size: 20rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 10rpx;
+  font-weight: 600;
+}
+
+.risk-mini-chip.cold {
+  background-color: #E3F0F8;
+  color: #2D6282;
+}
+
+.risk-mini-chip.heat {
+  background-color: #FCEADE;
+  color: #AD4F28;
+}
+
+.badge-line {
+  margin-top: 8rpx;
+}
+
+.plant-meta-line {
+  font-size: 22rpx;
+  color: #6F5F51;
+  margin-top: 8rpx;
+  line-height: 1.4;
+}
+
+.interval-highlight {
+  color: #5B97B8;
+  font-weight: 700;
+}
+
+.water-action-btn {
+  width: 92rpx;
+  height: 104rpx;
+  border-radius: 28rpx;
+  background-color: #E5F1F7;
+  border: 3rpx solid #5B97B8;
+  box-shadow: 4rpx 5rpx 0 rgba(91, 151, 184, 0.25);
+  color: #2E6A8A;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+  flex-shrink: 0;
+}
+
+.water-action-btn.urgent {
+  background-color: #5B97B8;
+  border-color: #4B3D31;
+  color: #FFFDF7;
+  box-shadow: 4rpx 6rpx 0 rgba(58, 47, 38, 0.22);
+}
+
+.water-drop {
+  font-size: 32rpx;
+  line-height: 1;
+}
+
+.water-label {
+  font-size: 21rpx;
+  font-weight: 700;
+}
+
+.watered-stamp-overlay {
+  position: absolute;
+  right: 126rpx;
+  top: 18rpx;
+  padding: 4rpx 14rpx;
+  border: 4rpx solid #5B97B8;
+  border-radius: 14rpx;
+  color: #5B97B8;
+  font-size: 23rpx;
+  font-weight: 700;
+  transform: rotate(-12deg);
+  background-color: rgba(255, 253, 247, 0.94);
+}
+
+/* 撤销浮条 */
+.undo-pill {
+  position: fixed;
+  left: 50%;
+  bottom: 36rpx;
+  transform: translateX(-50%);
+  z-index: 800;
+  background-color: #3A2F26;
+  color: #FFFDF7;
+  padding: 18rpx 30rpx;
+  border-radius: 999rpx;
+  font-size: 25rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  box-shadow: 0 12rpx 32rpx rgba(58, 47, 38, 0.28);
+  max-width: 90vw;
+}
+
+.undo-btn {
+  color: #F4C883;
+  font-weight: 700;
+  text-decoration: underline;
+  flex-shrink: 0;
+}
+
+/* 城市抽屉 */
+.locate-full-btn {
+  margin-top: 0;
+  margin-bottom: 20rpx;
+}
+
+.city-search-input {
+  margin-bottom: 20rpx;
+}
+
+.hot-city-label {
+  font-size: 23rpx;
+  font-weight: 700;
+  color: #6F5F51;
+  margin-bottom: 14rpx;
+}
+
+.city-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.city-chip {
+  width: calc(25% - 11rpx);
+  padding: 14rpx 6rpx;
+  border-radius: 18rpx;
+  background-color: #FFFDF7;
+  border: 2.5rpx solid rgba(58, 47, 38, 0.22);
+  font-size: 24rpx;
+  font-weight: 600;
+  text-align: center;
+}
+
+.city-chip.active {
+  background-color: #5B8A5E;
+  color: #FFFDF7;
+  border-color: #4B3D31;
+}
+
+.city-result-box {
+  padding: 8rpx 22rpx;
+}
+
+.city-result-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 4rpx;
+  border-bottom: 2rpx dashed rgba(58, 47, 38, 0.16);
+}
+
+.city-result-item:last-child {
+  border-bottom: none;
+}
+
+.city-res-name {
+  font-size: 27rpx;
+  font-weight: 700;
+}
+
+.city-res-prov {
+  font-size: 23rpx;
+  color: #9C8B7A;
+}
+
+.city-res-tag {
+  font-size: 22rpx;
+  color: #5B8A5E;
+  font-weight: 600;
+}
+
+.city-empty {
+  padding: 28rpx 8rpx;
+  font-size: 25rpx;
+  color: #9C8B7A;
+  text-align: center;
+}
+
+.settings-desc {
+  font-size: 24rpx;
+  color: #6F5F51;
+  line-height: 1.65;
+}

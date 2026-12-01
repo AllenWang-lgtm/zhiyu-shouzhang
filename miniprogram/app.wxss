@@ -1,0 +1,439 @@
+/* 植愈手账 · 全局手账纸质视觉样式 */
+page {
+  background-color: #FAF5E9;
+  color: #3A2F26;
+  font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+  box-sizing: border-box;
+  min-height: 100vh;
+}
+
+view, text, scroll-view, input, textarea, button, image {
+  box-sizing: border-box;
+}
+
+.page-wrap {
+  padding: 20rpx 28rpx 48rpx;
+  min-height: 100vh;
+  background-color: #FAF5E9;
+  background-image: radial-gradient(rgba(58, 47, 38, 0.08) 2rpx, transparent 2rpx);
+  background-size: 32rpx 32rpx;
+}
+
+/* 手账卡片与和纸胶带 */
+.journal-card {
+  position: relative;
+  background-color: #FFFDF7;
+  border: 3rpx solid #4B3D31;
+  border-radius: 32rpx;
+  box-shadow: 6rpx 8rpx 0 rgba(58, 47, 38, 0.13);
+  padding: 28rpx;
+  margin-bottom: 26rpx;
+}
+
+.washi-tape {
+  position: absolute;
+  top: -16rpx;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.6deg);
+  width: 156rpx;
+  height: 32rpx;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(91, 138, 94, 0.32),
+    rgba(91, 138, 94, 0.32) 10rpx,
+    rgba(255, 253, 247, 0.78) 10rpx,
+    rgba(255, 253, 247, 0.78) 20rpx
+  );
+  border-left: 2rpx dashed rgba(58, 47, 38, 0.25);
+  border-right: 2rpx dashed rgba(58, 47, 38, 0.25);
+  pointer-events: none;
+}
+
+.washi-tape.terracotta {
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(212, 122, 83, 0.34),
+    rgba(212, 122, 83, 0.34) 10rpx,
+    rgba(255, 253, 247, 0.78) 10rpx,
+    rgba(255, 253, 247, 0.78) 20rpx
+  );
+  transform: translateX(-50%) rotate(1.4deg);
+}
+
+.washi-tape.droplet {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(91, 151, 184, 0.32),
+    rgba(91, 151, 184, 0.32) 10rpx,
+    rgba(255, 253, 247, 0.78) 10rpx,
+    rgba(255, 253, 247, 0.78) 20rpx
+  );
+}
+
+/* 通用印章按钮 */
+.stamp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  height: 66rpx;
+  padding: 0 22rpx;
+  border-radius: 22rpx;
+  background-color: #FFFDF7;
+  border: 3rpx solid #4B3D31;
+  box-shadow: 4rpx 5rpx 0 rgba(58, 47, 38, 0.13);
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #3A2F26;
+}
+
+.stamp-btn.primary {
+  background-color: #5B8A5E;
+  color: #FFFDF7;
+}
+
+.stamp-btn.ai-btn {
+  background-color: #F5ECFA;
+  border-color: #7E5B99;
+  color: #54366E;
+}
+
+.stamp-btn.droplet {
+  background-color: #E5F1F7;
+  border-color: #5B97B8;
+  color: #2E6482;
+}
+
+.stamp-btn.sage-soft {
+  background-color: #E5EFE5;
+  border-color: #5B8A5E;
+  color: #36613A;
+}
+
+.primary-submit-btn {
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  text-align: center;
+  border-radius: 28rpx;
+  background-color: #5B8A5E;
+  color: #FFFDF7;
+  border: 3rpx solid #4B3D31;
+  box-shadow: 6rpx 8rpx 0 rgba(58, 47, 38, 0.14);
+  font-size: 30rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  margin-top: 12rpx;
+}
+
+.secondary-submit-btn {
+  width: 100%;
+  height: 84rpx;
+  line-height: 84rpx;
+  text-align: center;
+  border-radius: 26rpx;
+  background-color: #FFFDF7;
+  color: #3A2F26;
+  border: 3rpx solid #4B3D31;
+  box-shadow: 4rpx 6rpx 0 rgba(58, 47, 38, 0.12);
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-top: 16rpx;
+}
+
+.danger-link-btn {
+  width: 100%;
+  height: 78rpx;
+  line-height: 78rpx;
+  text-align: center;
+  margin-top: 16rpx;
+  border-radius: 22rpx;
+  color: #C95B4E;
+  font-size: 26rpx;
+  font-weight: 600;
+  border: 2rpx dashed rgba(201, 91, 78, 0.5);
+  background-color: #FBE6E3;
+}
+
+/* 区块标题栏 */
+.section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 26rpx 4rpx 18rpx;
+  gap: 14rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #3A2F26;
+}
+
+/* 筛选胶囊 */
+.filter-pills {
+  display: flex;
+  gap: 10rpx;
+  flex-wrap: wrap;
+}
+
+.filter-pill {
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #6F5F51;
+  background-color: rgba(255, 253, 247, 0.85);
+  border: 2rpx solid rgba(58, 47, 38, 0.22);
+}
+
+.filter-pill.active {
+  background-color: #3A2F26;
+  color: #FFFDF7;
+  border-color: #3A2F26;
+}
+
+/* 状态标签 */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 22rpx;
+  font-weight: 700;
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+}
+
+.status-badge.overdue {
+  background-color: #FBE6E3;
+  color: #C95B4E;
+  border: 2rpx solid rgba(201, 91, 78, 0.35);
+}
+
+.status-badge.today {
+  background-color: #FBECE4;
+  color: #B45B35;
+  border: 2rpx solid rgba(212, 122, 83, 0.4);
+}
+
+.status-badge.soon {
+  background-color: #FBF2DC;
+  color: #9A6D1F;
+  border: 2rpx solid rgba(201, 150, 59, 0.38);
+}
+
+.status-badge.ok {
+  background-color: #E5EFE5;
+  color: #3E6C42;
+  border: 2rpx solid rgba(91, 138, 94, 0.32);
+}
+
+/* 水分进度条 */
+.moisture-bar-track {
+  margin-top: 12rpx;
+  height: 14rpx;
+  border-radius: 999rpx;
+  background-color: #F3ECDC;
+  border: 2rpx solid rgba(58, 47, 38, 0.16);
+  overflow: hidden;
+}
+
+.moisture-bar-fill {
+  height: 100%;
+  border-radius: 999rpx;
+}
+
+/* 空状态 */
+.empty-sketch {
+  text-align: center;
+  padding: 64rpx 36rpx;
+  background-color: #FFFDF7;
+  border: 3rpx dashed rgba(58, 47, 38, 0.28);
+  border-radius: 32rpx;
+  color: #6F5F51;
+  font-size: 27rpx;
+}
+
+/* 底部抽屉弹窗 */
+.sheet-backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 900;
+  background-color: rgba(58, 47, 38, 0.45);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.sheet-panel {
+  width: 100%;
+  max-height: 85vh;
+  background-color: #FAF5E9;
+  border-top: 4rpx solid #4B3D31;
+  border-radius: 44rpx 44rpx 0 0;
+  padding: 24rpx 32rpx 48rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet-handle {
+  width: 76rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background-color: rgba(58, 47, 38, 0.22);
+  margin: 0 auto 20rpx;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+.sheet-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #3A2F26;
+}
+
+.close-btn {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background-color: #FFFDF7;
+  border: 3rpx solid #4B3D31;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #3A2F26;
+}
+
+.sheet-scroll {
+  max-height: 68vh;
+}
+
+/* 因子拆解卡片 */
+.factor-slip {
+  background-color: #FFFDF7;
+  border: 3rpx solid #4B3D31;
+  border-radius: 28rpx;
+  padding: 24rpx;
+  margin-bottom: 24rpx;
+}
+
+.factor-slip-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  margin-bottom: 14rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.factor-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12rpx 0;
+  border-bottom: 2rpx dashed rgba(58, 47, 38, 0.14);
+  font-size: 25rpx;
+}
+
+.factor-row:last-child {
+  border-bottom: none;
+}
+
+.factor-detail {
+  font-size: 22rpx;
+  color: #9C8B7A;
+  margin-top: 4rpx;
+}
+
+.factor-val {
+  font-weight: 700;
+  padding: 4rpx 14rpx;
+  border-radius: 12rpx;
+  background-color: #F3ECDC;
+  font-size: 24rpx;
+  flex-shrink: 0;
+}
+
+.factor-val.faster {
+  background-color: #FBECE4;
+  color: #A64D28;
+}
+
+.factor-val.slower {
+  background-color: #E5F1F7;
+  color: #2D617D;
+}
+
+/* 表单组件 */
+.form-group {
+  margin-bottom: 24rpx;
+}
+
+.form-label {
+  display: block;
+  font-size: 25rpx;
+  font-weight: 700;
+  margin-bottom: 12rpx;
+  color: #3A2F26;
+}
+
+.form-input {
+  width: 100%;
+  height: 80rpx;
+  padding: 0 22rpx;
+  border-radius: 22rpx;
+  border: 3rpx solid #4B3D31;
+  background-color: #FFFDF7;
+  font-size: 27rpx;
+  color: #3A2F26;
+}
+
+.form-textarea {
+  width: 100%;
+  min-height: 132rpx;
+  padding: 16rpx 22rpx;
+  border-radius: 22rpx;
+  border: 3rpx solid #4B3D31;
+  background-color: #FFFDF7;
+  font-size: 26rpx;
+  color: #3A2F26;
+}
+
+.choice-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.choice-chip {
+  flex: 1 1 44%;
+  padding: 16rpx 12rpx;
+  border-radius: 20rpx;
+  border: 3rpx solid rgba(58, 47, 38, 0.24);
+  background-color: #FFFDF7;
+  font-size: 24rpx;
+  font-weight: 600;
+  text-align: center;
+  color: #3A2F26;
+}
+
+.choice-chip.col-3 {
+  flex: 1 1 28%;
+}
+
+.choice-chip.active {
+  background-color: #5B8A5E;
+  color: #FFFDF7;
+  border-color: #4B3D31;
+}

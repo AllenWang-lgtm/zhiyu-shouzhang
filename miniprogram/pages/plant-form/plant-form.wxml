@@ -1,0 +1,179 @@
+<!-- miniprogram/pages/plant-form/plant-form.wxml -->
+<view class="page-wrap">
+  <!-- 实拍照片 & AI 识花填表 -->
+  <view class="form-group">
+    <text class="form-label">实拍照片 & AI 识花填表</text>
+    <view class="photo-upload-row">
+      <view class="photo-preview-thumb">
+        <image
+          class="thumb-img {{draft.photoPath ? 'is-photo' : ''}}"
+          src="{{previewVisualSrc}}"
+          mode="{{draft.photoPath ? 'aspectFill' : 'aspectFit'}}"
+        />
+      </view>
+      <view class="photo-btn-group">
+        <view class="stamp-btn" bindtap="choosePhoto">📷 拍照/选图</view>
+        <view class="stamp-btn ai-btn" bindtap="handleCloudIdentify">
+          ✨ {{identifying ? '识图中...' : 'AI 云端识图'}}
+        </view>
+        <view class="stamp-btn" bindtap="handleDemoIdentify">演示识图</view>
+        <view wx:if="{{draft.photoPath}}" class="stamp-btn" bindtap="clearPhoto">用手绘</view>
+      </view>
+    </view>
+    <view wx:if="{{aiObservation}}" class="ai-obs-box">✨ {{aiObservation}}</view>
+  </view>
+
+  <!-- 20 种手绘植物 + 自定义选择器 -->
+  <view class="form-group">
+    <text class="form-label">选择品种（20 种手绘插画 + 自定义）</text>
+    <scroll-view scroll-y class="species-picker-scroll">
+      <view class="species-picker">
+        <view
+          wx:for="{{speciesOptions}}"
+          wx:key="id"
+          class="species-pick-btn {{item.id === draft.speciesId ? 'active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="pickSpecies"
+        >
+          <image class="species-pick-art" src="{{item.illustration}}" mode="aspectFit" />
+          <text class="species-pick-name">{{item.shortName}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 自定义品种名 -->
+  <view wx:if="{{draft.speciesId === 'custom'}}" class="form-group">
+    <text class="form-label">自定义品种名</text>
+    <input
+      class="form-input"
+      placeholder="如：镜面草、空气凤梨"
+      value="{{draft.customSpeciesName}}"
+      bindinput="onCustomSpeciesInput"
+    />
+  </view>
+
+  <!-- 爱称 -->
+  <view class="form-group">
+    <text class="form-label">给它起个爱称</text>
+    <input
+      class="form-input"
+      maxlength="16"
+      placeholder="如：小龟、窗台月季"
+      value="{{draft.nickname}}"
+      bindinput="onNicknameInput"
+    />
+  </view>
+
+  <!-- 春秋基准浇水周期微调 -->
+  <view class="form-group">
+    <text class="form-label">春秋 22°C 基准浇水周期（可单盆微调）</text>
+    <view class="stepper-row">
+      <view>
+        <view class="stepper-main">基准 每 {{draft.customBaseDays}} 天</view>
+        <view class="stepper-sub">{{selectedSpecies.name}}默认 {{selectedSpecies.baseIntervalDays}} 天</view>
+      </view>
+      <view class="stepper-ctrl">
+        <view class="step-btn" data-step="-1" bindtap="stepBaseDays">−</view>
+        <view class="step-btn" data-step="1" bindtap="stepBaseDays">+</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 摆放位置与光照 -->
+  <view class="form-group">
+    <text class="form-label">摆放位置与光照</text>
+    <view class="choice-grid">
+      <view
+        wx:for="{{lightLocations}}"
+        wx:key="id"
+        class="choice-chip col-3 {{item.id === draft.location ? 'active' : ''}}"
+        data-field="location"
+        data-val="{{item.id}}"
+        bindtap="selectDraftField"
+      >{{item.shortLabel}}</view>
+    </view>
+  </view>
+
+  <!-- 花盆材质 -->
+  <view class="form-group">
+    <text class="form-label">花盆材质</text>
+    <view class="choice-grid">
+      <view
+        wx:for="{{potMaterials}}"
+        wx:key="id"
+        class="choice-chip {{item.id === draft.potMaterial ? 'active' : ''}}"
+        data-field="potMaterial"
+        data-val="{{item.id}}"
+        bindtap="selectDraftField"
+      >{{item.label}}</view>
+    </view>
+  </view>
+
+  <!-- 配土介质 -->
+  <view class="form-group">
+    <text class="form-label">配土介质</text>
+    <view class="choice-grid">
+      <view
+        wx:for="{{soilTypes}}"
+        wx:key="id"
+        class="choice-chip {{item.id === draft.soilType ? 'active' : ''}}"
+        data-field="soilType"
+        data-val="{{item.id}}"
+        bindtap="selectDraftField"
+      >{{item.label}}</view>
+    </view>
+  </view>
+
+  <!-- 花盆大小 -->
+  <view class="form-group">
+    <text class="form-label">花盆大小</text>
+    <view class="choice-grid">
+      <view
+        wx:for="{{potSizes}}"
+        wx:key="id"
+        class="choice-chip col-3 {{item.id === draft.potSize ? 'active' : ''}}"
+        data-field="potSize"
+        data-val="{{item.id}}"
+        bindtap="selectDraftField"
+      >{{item.shortLabel}}</view>
+    </view>
+  </view>
+
+  <!-- 上次浇水日期 -->
+  <view class="form-group">
+    <text class="form-label">上次浇水日期</text>
+    <view class="quick-date-row">
+      <view class="filter-pill" data-offset="0" bindtap="setQuickDate">今天</view>
+      <view class="filter-pill" data-offset="-1" bindtap="setQuickDate">昨天</view>
+      <view class="filter-pill" data-offset="-3" bindtap="setQuickDate">3天前</view>
+      <view class="filter-pill" data-offset="-7" bindtap="setQuickDate">7天前</view>
+    </view>
+    <picker mode="date" value="{{draft.lastWateredDate}}" bindchange="onLastWateredChange">
+      <view class="form-input picker-row">
+        <text>{{draft.lastWateredDate}}</text>
+        <text class="picker-arrow">📅</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- 手账便签 -->
+  <view class="form-group">
+    <text class="form-label">手账便签（选填）</text>
+    <textarea
+      class="form-textarea"
+      placeholder="记录摆放角落、配土比例或新叶状态..."
+      value="{{draft.note}}"
+      bindinput="onNoteInput"
+    />
+  </view>
+
+  <!-- 实时动态间隔预览 -->
+  <view class="live-preview-banner">
+    💧 按当前 <text class="preview-strong">{{climateTemp}}°C</text> 与所选环境/配土，动态建议 <text class="preview-strong">每 {{previewInterval}} 天</text> 浇水一次
+  </view>
+
+  <view class="primary-submit-btn" bindtap="submitForm">
+    {{isEdit ? '保存档案修改' : '放进我的阳台'}}
+  </view>
+</view>

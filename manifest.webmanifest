@@ -1,0 +1,41 @@
+{
+  "id": "./",
+  "name": "植愈手账 · 绿植动态浇水日记",
+  "short_name": "植愈手账",
+  "description": "温暖手账插画风绿植动态浇水日记，结合全国105城定位天气、配土介质与历史习惯校准，陪伴每一盆绿植成长。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF5E9",
+  "theme_color": "#FAF5E9",
+  "categories": ["lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

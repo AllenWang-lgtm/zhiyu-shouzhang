@@ -1,0 +1,210 @@
+/* miniprogram/pages/journal/journal.wxss */
+.stats-strip {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 26rpx;
+}
+
+.stat-ticket {
+  flex: 1;
+  background-color: #FFFDF7;
+  border: 3rpx solid #4B3D31;
+  border-radius: 26rpx;
+  box-shadow: 4rpx 5rpx 0 rgba(58, 47, 38, 0.12);
+  padding: 20rpx 12rpx;
+  text-align: center;
+}
+
+.stat-num {
+  font-size: 42rpx;
+  font-weight: 700;
+  color: #5B8A5E;
+  line-height: 1.15;
+}
+
+.stat-num.droplet {
+  color: #5B97B8;
+}
+
+.stat-num.terracotta {
+  color: #D47A53;
+}
+
+.stat-label {
+  font-size: 22rpx;
+  color: #6F5F51;
+  margin-top: 6rpx;
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+}
+
+.calendar-month-title {
+  font-size: 31rpx;
+  font-weight: 700;
+}
+
+.cal-nav-btn {
+  width: 56rpx;
+  height: 56rpx;
+  line-height: 52rpx;
+  text-align: center;
+  border-radius: 16rpx;
+  border: 2.5rpx solid rgba(58, 47, 38, 0.25);
+  background-color: #FAF5E9;
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.calendar-weekdays {
+  display: flex;
+  text-align: center;
+  margin-bottom: 8rpx;
+}
+
+.cal-wd {
+  flex: 1;
+  font-size: 22rpx;
+  color: #9C8B7A;
+}
+
+.calendar-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.cal-day {
+  width: 14.285%;
+  height: 74rpx;
+  border-radius: 18rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  color: #3A2F26;
+}
+
+.cal-day.muted {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cal-day.today {
+  border: 3rpx dashed #D47A53;
+  font-weight: 700;
+}
+
+.cal-day.selected {
+  background-color: #5B8A5E;
+  color: #FFFDF7;
+  font-weight: 700;
+}
+
+.cal-dots {
+  display: flex;
+  gap: 4rpx;
+  margin-top: 4rpx;
+  min-height: 10rpx;
+}
+
+.cal-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+}
+
+.diary-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.log-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.log-card {
+  background-color: #FFFDF7;
+  border: 3rpx solid #4B3D31;
+  border-radius: 28rpx;
+  box-shadow: 4rpx 5rpx 0 rgba(58, 47, 38, 0.12);
+  padding: 22rpx 24rpx;
+  display: flex;
+  gap: 20rpx;
+  align-items: flex-start;
+}
+
+.log-stamp {
+  width: 66rpx;
+  height: 66rpx;
+  border-radius: 18rpx;
+  border: 3rpx solid #5B97B8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 700;
+  flex-shrink: 0;
+  transform: rotate(-5deg);
+  background-color: #FAF5E9;
+}
+
+.log-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.log-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+}
+
+.log-title {
+  font-weight: 700;
+  font-size: 26rpx;
+}
+
+.log-date {
+  font-size: 22rpx;
+  color: #9C8B7A;
+  flex-shrink: 0;
+}
+
+.log-note {
+  margin: 10rpx 0 12rpx;
+  font-size: 25rpx;
+  color: #6F5F51;
+  line-height: 1.5;
+}
+
+.log-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 22rpx;
+  color: #9C8B7A;
+}
+
+.log-del-btn {
+  color: #C95B4E;
+  padding: 4rpx 12rpx;
+}
+
+.picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.picker-arrow {
+  color: #9C8B7A;
+}

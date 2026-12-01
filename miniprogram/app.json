@@ -1,0 +1,53 @@
+{
+  "pages": [
+    "pages/balcony/balcony",
+    "pages/journal/journal",
+    "pages/guide/guide",
+    "pages/detail/detail",
+    "pages/plant-form/plant-form"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "backgroundColor": "#FAF5E9",
+    "navigationBarBackgroundColor": "#FAF5E9",
+    "navigationBarTitleText": "植愈手账",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "color": "#9C8B7A",
+    "selectedColor": "#5B8A5E",
+    "backgroundColor": "#FFFDF7",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/balcony/balcony",
+        "text": "我的阳台",
+        "iconPath": "images/tab-balcony.png",
+        "selectedIconPath": "images/tab-balcony-active.png"
+      },
+      {
+        "pagePath": "pages/journal/journal",
+        "text": "浇水手账",
+        "iconPath": "images/tab-journal.png",
+        "selectedIconPath": "images/tab-journal-active.png"
+      },
+      {
+        "pagePath": "pages/guide/guide",
+        "text": "养护小抄",
+        "iconPath": "images/tab-guide.png",
+        "selectedIconPath": "images/tab-guide-active.png"
+      }
+    ]
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于匹配您所在城市的实时气温与湿度，动态校准每盆绿植的建议浇水间隔"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getLocation"
+  ],
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

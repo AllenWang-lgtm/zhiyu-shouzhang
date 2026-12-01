@@ -1,0 +1,104 @@
+<!-- miniprogram/pages/guide/guide.wxml -->
+<view class="page-wrap">
+  <!-- 季节气候贴士 & 算法公式 -->
+  <view class="journal-card">
+    <view class="washi-tape terracotta"></view>
+    <view class="season-tip-head">
+      <text class="season-tip-title">{{seasonObj.fullLabel}} · 气候贴士</text>
+      <text class="season-tip-badge">{{climate.temperature}}°C · {{weatherLabel}}</text>
+    </view>
+    <view class="season-tip-body">{{seasonObj.tip}}</view>
+    <view class="formula-box">
+      <view class="formula-title">动态间隔算法公式 v2：</view>
+      <view>建议天数 = 品种/自定义基准 × 气温 × 天气 × 季节 × 光照 × 花盆材质 × 配土介质 × 盆径</view>
+    </view>
+  </view>
+
+  <!-- 图鉴标题栏 -->
+  <view class="section-bar">
+    <view class="section-title">手绘植物图鉴 ({{builtInCount}}种)</view>
+    <text class="guide-temp-hint">按 {{climate.temperature}}°C 实时估算</text>
+  </view>
+
+  <!-- 搜索与分类 -->
+  <input
+    class="form-input guide-search"
+    placeholder="搜植物名或习性（如：绣球、薄荷、多肉、仙人球）"
+    value="{{searchQuery}}"
+    bindinput="onSearchInput"
+  />
+
+  <scroll-view scroll-x class="category-strip">
+    <view class="category-row">
+      <view
+        wx:for="{{categories}}"
+        wx:key="id"
+        class="filter-pill {{item.id === activeCategory ? 'active' : ''}}"
+        data-cat="{{item.id}}"
+        bindtap="selectCategory"
+      >{{item.label}}</view>
+    </view>
+  </scroll-view>
+
+  <!-- 20 种手绘植物双列网格 -->
+  <view wx:if="{{!speciesList.length}}" class="empty-sketch">
+    没有找到匹配的绿植品种，试试换个关键词～
+  </view>
+
+  <view wx:else class="species-grid">
+    <view
+      wx:for="{{speciesList}}"
+      wx:key="id"
+      class="species-card"
+      data-id="{{item.id}}"
+      bindtap="openSpeciesSheet"
+    >
+      <image class="species-card-art" src="{{item.illustration}}" mode="aspectFit" />
+      <view class="species-card-name">{{item.name}}</view>
+      <view class="species-card-principle">{{item.wateringPrinciple}}</view>
+      <view class="species-card-dynamic">今日约 每 {{item.recommendedInterval}} 天</view>
+    </view>
+  </view>
+</view>
+
+<!-- 品种小抄弹窗 -->
+<view wx:if="{{activeSpecies}}" class="sheet-backdrop" bindtap="closeSpeciesSheet">
+  <view class="sheet-panel" catchtap="noop">
+    <view class="sheet-handle"></view>
+    <view class="sheet-header">
+      <text class="sheet-title">{{activeSpecies.name}} · 养护小抄</text>
+      <view class="close-btn" bindtap="closeSpeciesSheet">×</view>
+    </view>
+
+    <scroll-view scroll-y class="sheet-scroll">
+      <view class="species-hero">
+        <view class="species-hero-art">
+          <image class="species-hero-img" src="{{activeSpecies.illustration}}" mode="aspectFit" />
+        </view>
+        <view class="species-hero-meta">
+          <view class="species-latin">{{activeSpecies.latin}}</view>
+          <view class="species-principle">{{activeSpecies.wateringPrinciple}}</view>
+          <view class="species-line">春秋基准：每 {{activeSpecies.baseIntervalDays}} 天</view>
+          <view class="species-line">当前 {{climate.temperature}}°C 建议：<text class="strong-num">每 {{activeSpecies.recommendedInterval}} 天</text></view>
+          <view class="species-line">耐寒底线：{{activeSpecies.coldTolerance}}°C</view>
+        </view>
+      </view>
+
+      <view class="factor-slip">
+        <view class="species-summary">{{activeSpecies.summary}}</view>
+        <view class="species-light">☀️ 光照偏好：{{activeSpecies.lightPreference}}</view>
+      </view>
+
+      <view class="factor-slip">
+        <view class="factor-slip-title">
+          <text>养护要点</text>
+        </view>
+        <view wx:for="{{activeSpecies.tips}}" wx:key="*this" class="tip-item">• {{item}}</view>
+      </view>
+
+      <view class="primary-submit-btn" data-id="{{activeSpecies.id}}" bindtap="adoptSpecies">
+        把「{{activeSpecies.name}}」加入我的阳台
+      </view>
+    </scroll-view>
+  </view>
+</view>

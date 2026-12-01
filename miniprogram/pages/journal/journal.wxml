@@ -1,0 +1,142 @@
+<!-- miniprogram/pages/journal/journal.wxml -->
+<view class="page-wrap">
+  <!-- 顶部三格统计票券 -->
+  <view class="stats-strip">
+    <view class="stat-ticket">
+      <view class="stat-num droplet">{{monthWaterCount}}</view>
+      <view class="stat-label">本月浇水</view>
+    </view>
+    <view class="stat-ticket">
+      <view class="stat-num">{{totalLogCount}}</view>
+      <view class="stat-label">手账总笔数</view>
+    </view>
+    <view class="stat-ticket">
+      <view class="stat-num terracotta">{{uniqueDaysCount}}</view>
+      <view class="stat-label">记录天数</view>
+    </view>
+  </view>
+
+  <!-- 手账月历 -->
+  <view class="journal-card">
+    <view class="washi-tape droplet"></view>
+    <view class="calendar-header">
+      <view class="cal-nav-btn" data-shift="-1" bindtap="shiftMonth">‹</view>
+      <view class="calendar-month-title">{{calendarYear}}年 {{calendarMonth}}月</view>
+      <view class="cal-nav-btn" data-shift="1" bindtap="shiftMonth">›</view>
+    </view>
+    <view class="calendar-weekdays">
+      <text wx:for="{{weekdays}}" wx:key="*this" class="cal-wd">{{item}}</text>
+    </view>
+    <view class="calendar-grid">
+      <view
+        wx:for="{{calendarCells}}"
+        wx:key="key"
+        class="cal-day {{item.muted ? 'muted' : ''}} {{item.isToday ? 'today' : ''}} {{item.isSelected ? 'selected' : ''}}"
+        data-iso="{{item.iso}}"
+        bindtap="selectCalendarDate"
+      >
+        <text>{{item.dayLabel}}</text>
+        <view class="cal-dots">
+          <view
+            wx:for="{{item.dots}}"
+            wx:for-item="dotColor"
+            wx:key="*this"
+            class="cal-dot"
+            style="background-color: {{dotColor}};"
+          ></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 日记列表标题栏 -->
+  <view class="section-bar">
+    <view class="section-title">{{selectedDateLabel || '近期养护日记'}}</view>
+    <view class="diary-bar-actions">
+      <view wx:if="{{selectedDate}}" class="filter-pill" bindtap="clearSelectedDate">看全部</view>
+      <view class="stamp-btn primary" bindtap="openDiarySheet">+ 记一笔</view>
+    </view>
+  </view>
+
+  <!-- 时间轴 -->
+  <view wx:if="{{!displayLogs.length}}" class="empty-sketch">
+    这一天还没有留下植物足迹。
+  </view>
+
+  <view wx:else class="log-timeline">
+    <view wx:for="{{displayLogs}}" wx:key="id" class="log-card">
+      <view class="log-stamp" style="color: {{item.actionColor}}; border-color: {{item.actionColor}};">
+        {{item.actionStamp}}
+      </view>
+      <view class="log-body">
+        <view class="log-top">
+          <text class="log-title">{{item.plantName}} · {{item.actionLabel}}</text>
+          <text class="log-date">{{item.shortDate}} {{item.time}}</text>
+        </view>
+        <view class="log-note">{{item.note}}</view>
+        <view class="log-foot">
+          <text>气候印记：{{item.temperature}}°C · {{item.weatherLabel}}</text>
+          <text class="log-del-btn" data-id="{{item.id}}" bindtap="deleteLog">删除</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 记一笔抽屉 -->
+<view wx:if="{{showDiarySheet}}" class="sheet-backdrop" bindtap="closeDiarySheet">
+  <view class="sheet-panel" catchtap="noop">
+    <view class="sheet-handle"></view>
+    <view class="sheet-header">
+      <text class="sheet-title">写一条植愈手账</text>
+      <view class="close-btn" bindtap="closeDiarySheet">×</view>
+    </view>
+
+    <scroll-view scroll-y class="sheet-scroll">
+      <view class="form-group">
+        <text class="form-label">选择植物</text>
+        <picker mode="selector" range="{{plantNames}}" value="{{diaryPlantIndex}}" bindchange="onDiaryPlantChange">
+          <view class="form-input picker-row">
+            <text>{{plantNames[diaryPlantIndex] || '请选择植物'}}</text>
+            <text class="picker-arrow">▾</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">养护动作印章</text>
+        <view class="choice-grid">
+          <view
+            wx:for="{{careActions}}"
+            wx:key="id"
+            class="choice-chip col-3 {{item.id === diaryAction ? 'active' : ''}}"
+            data-action="{{item.id}}"
+            bindtap="selectDiaryAction"
+          >{{item.stamp}} · {{item.shortLabel}}</view>
+        </view>
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">日期</text>
+        <picker mode="date" value="{{diaryDate}}" bindchange="onDiaryDateChange">
+          <view class="form-input picker-row">
+            <text>{{diaryDate}}</text>
+            <text class="picker-arrow">📅</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">观察随笔</text>
+        <textarea
+          class="form-textarea"
+          placeholder="抽新芽啦、花苞鼓起来了..."
+          value="{{diaryNote}}"
+          bindinput="onDiaryNoteInput"
+        />
+      </view>
+
+      <view class="primary-submit-btn" bindtap="submitDiary">盖章记入手账</view>
+    </scroll-view>
+  </view>
+</view>

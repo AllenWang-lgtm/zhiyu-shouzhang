@@ -1,0 +1,176 @@
+/* miniprogram/pages/detail/detail.wxss */
+.detail-hero {
+  display: flex;
+  gap: 24rpx;
+  align-items: center;
+  background-color: #FFFDF7;
+  border: 3rpx solid #4B3D31;
+  border-radius: 34rpx;
+  box-shadow: 6rpx 8rpx 0 rgba(58, 47, 38, 0.13);
+  padding: 26rpx;
+  margin-bottom: 24rpx;
+}
+
+.detail-art-box {
+  width: 172rpx;
+  height: 172rpx;
+  border-radius: 28rpx;
+  background-color: #FAF5E9;
+  border: 2.5rpx dashed rgba(58, 47, 38, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.detail-art-img {
+  width: 158rpx;
+  height: 158rpx;
+}
+
+.detail-art-img.is-photo {
+  width: 100%;
+  height: 100%;
+}
+
+.detail-hero-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.detail-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.detail-nickname {
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.detail-species {
+  font-size: 24rpx;
+  color: #6F5F51;
+  margin-top: 4rpx;
+}
+
+.detail-dates {
+  font-size: 23rpx;
+  color: #6F5F51;
+  margin-top: 8rpx;
+}
+
+.bold-txt {
+  font-weight: 700;
+  color: #3A2F26;
+}
+
+.detail-principle {
+  font-size: 23rpx;
+  color: #5B8A5E;
+  font-weight: 600;
+  margin-top: 6rpx;
+}
+
+/* 4 个快捷养护按钮 */
+.quick-actions-row {
+  display: flex;
+  gap: 14rpx;
+  margin-bottom: 24rpx;
+}
+
+.quick-care-btn {
+  flex: 1;
+  padding: 18rpx 8rpx;
+  border-radius: 24rpx;
+  background-color: #FFFDF7;
+  border: 3rpx solid #4B3D31;
+  box-shadow: 4rpx 5rpx 0 rgba(58, 47, 38, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+  font-size: 23rpx;
+  font-weight: 700;
+}
+
+.quick-care-btn.water-main {
+  background-color: #5B97B8;
+  color: #FFFDF7;
+}
+
+.qc-icon {
+  font-size: 32rpx;
+  line-height: 1;
+}
+
+/* 习惯校准提示 */
+.calibration-banner {
+  background-color: #FBF2DC;
+  border: 3rpx solid #C9963B;
+  border-radius: 28rpx;
+  padding: 22rpx 24rpx;
+  margin-bottom: 24rpx;
+  color: #6E4F12;
+}
+
+.calib-title {
+  font-size: 26rpx;
+  font-weight: 700;
+  margin-bottom: 8rpx;
+}
+
+.calib-msg {
+  font-size: 24rpx;
+  line-height: 1.55;
+  margin-bottom: 16rpx;
+}
+
+.droplet-highlight {
+  color: #5B97B8;
+  font-size: 25rpx;
+}
+
+.factor-left {
+  flex: 1;
+  padding-right: 16rpx;
+}
+
+.factor-label {
+  font-weight: 600;
+  font-size: 25rpx;
+}
+
+.action-hint-box {
+  margin-top: 16rpx;
+  font-size: 23rpx;
+  color: #6F5F51;
+  background-color: #FAF5E9;
+  padding: 16rpx 20rpx;
+  border-radius: 18rpx;
+  line-height: 1.5;
+}
+
+.plant-note-text {
+  font-size: 25rpx;
+  color: #6F5F51;
+  line-height: 1.6;
+}
+
+.empty-logs-hint {
+  font-size: 24rpx;
+  color: #9C8B7A;
+}
+
+.log-item-row {
+  align-items: flex-start;
+}
+
+.log-temp {
+  font-size: 22rpx;
+  color: #9C8B7A;
+  flex-shrink: 0;
+}

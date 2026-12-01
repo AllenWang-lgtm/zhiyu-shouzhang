@@ -1,0 +1,351 @@
+// miniprogram/pages/balcony/balcony.js
+const { SEASONS, WEATHERS, CITIES, getCityById } = require('../../utils/data');
+const { getPlantIllustrationUri } = require('../../utils/plantSvg');
+const {
+  evaluatePlantWatering,
+  buildClimateAlerts,
+  tempTag,
+  urgRank
+} = require('../../utils/watering');
+const {
+  searchLocalCities,
+  searchRemoteCities,
+  fetchWeatherByLocation,
+  autoLocateAndFetchWeather
+} = require('../../utils/weather');
+const storage = require('../../utils/storage');
+
+const WEATHER_EMOJIS = {
+  sunny: '☀️',
+  cloudy: '⛅',
+  rainy: '🌧️',
+  dry: '💨'
+};
+
+Page({
+  data: {
+    todayLabel: '',
+    seasons: SEASONS,
+    weathers: WEATHERS.map((w) => Object.assign({}, w, { emoji: WEATHER_EMOJIS[w.id] || '☀️' })),
+    climate: {},
+    tempBadge: '',
+    syncMetaText: '',
+    alerts: [],
+    filter: 'all',
+    totalCount: 0,
+    urgentCount: 0,
+    okCount: 0,
+    displayPlants: [],
+    syncingWeather: false,
+    locatingCity: false,
+    recentlyWateredId: '',
+    undoBanner: null,
+    showCitySheet: false,
+    showSettingsSheet: false,
+    citySearch: '',
+    hotCities: CITIES.filter((c) => c.hot),
+    totalCitiesCount: CITIES.length,
+    cityResults: [],
+    searchingRemoteCity: false
+  },
+
+  onLoad() {
+    this._undoTimer = null;
+    this._stampTimer = null;
+    this._citySearchTimer = null;
+  },
+
+  onShow() {
+    this.refreshView();
+  },
+
+  onUnload() {
+    if (this._undoTimer) clearTimeout(this._undoTimer);
+    if (this._stampTimer) clearTimeout(this._stampTimer);
+    if (this._citySearchTimer) clearTimeout(this._citySearchTimer);
+  },
+
+  onPullDownRefresh() {
+    this.handleSyncWeather().finally(() => {
+      wx.stopPullDownRefresh();
+    });
+  },
+
+  refreshView(overrideState) {
+    const state = overrideState || storage.loadState();
+    const today = new Date();
+    const weekChars = '日一二三四五六';
+    const todayLabel = `${today.getMonth() + 1}月${today.getDate()}日 · 周${weekChars[today.getDay()]}`;
+
+    const c = state.climate;
+    const cityName = c.cityName || getCityById(c.cityId).name;
+    const syncMetaText = c.syncSource === 'open-meteo'
+      ? `Open-Meteo · 湿度${c.humidity}%`
+      : c.syncSource === 'fallback'
+        ? `季节参考气候 · 湿度约${c.humidity}%`
+        : '手动模拟气候 · 拖动滑块实时算';
+
+    const evaluated = state.plants.map((p) => {
+      const ev = evaluatePlantWatering(p, c);
+      return Object.assign({}, p, {
+        ev,
+        isPhoto: Boolean(p.photoPath),
+        visualSrc: p.photoPath || getPlantIllustrationUri(p.speciesId)
+      });
+    }).sort((a, b) => urgRank(a.ev.urgency) - urgRank(b.ev.urgency) || a.ev.daysUntilNext - b.ev.daysUntilNext);
+
+    const urgentCount = evaluated.filter((x) => x.ev.isUrgent).length;
+    const filter = this.data.filter;
+    const displayPlants = evaluated.filter((x) => {
+      if (filter === 'urgent') return x.ev.isUrgent;
+      if (filter === 'ok') return !x.ev.isUrgent;
+      return true;
+    });
+
+    this.setData({
+      todayLabel,
+      climate: Object.assign({}, c, { cityName }),
+      tempBadge: tempTag(c.temperature),
+      syncMetaText,
+      alerts: buildClimateAlerts(state.plants, c),
+      totalCount: evaluated.length,
+      urgentCount,
+      okCount: evaluated.length - urgentCount,
+      displayPlants
+    });
+  },
+
+  onTempChanging(e) {
+    const temp = Number(e.detail.value);
+    const state = storage.updateClimate({ temperature: temp, syncSource: 'manual' });
+    this.refreshView(state);
+  },
+
+  onTempChange(e) {
+    const temp = Number(e.detail.value);
+    const state = storage.updateClimate({ temperature: temp, syncSource: 'manual' });
+    this.refreshView(state);
+  },
+
+  selectSeason(e) {
+    const season = e.currentTarget.dataset.season;
+    const state = storage.updateClimate({ season });
+    this.refreshView(state);
+  },
+
+  selectWeather(e) {
+    const weather = e.currentTarget.dataset.weather;
+    const state = storage.updateClimate({ weather, syncSource: 'manual' });
+    this.refreshView(state);
+  },
+
+  setFilter(e) {
+    this.setData({ filter: e.currentTarget.dataset.filter }, () => {
+      this.refreshView();
+    });
+  },
+
+  handleWaterPlant(e) {
+    const plantId = e.currentTarget.dataset.id;
+    const res = storage.waterPlantById(plantId);
+    if (!res) return;
+
+    this.setData({
+      recentlyWateredId: plantId,
+      undoBanner: {
+        message: `已给「${res.plant.nickname}」记上浇水印章`,
+        token: res.undoToken
+      }
+    });
+    this.refreshView(res.state);
+
+    if (this._stampTimer) clearTimeout(this._stampTimer);
+    this._stampTimer = setTimeout(() => {
+      this.setData({ recentlyWateredId: '' });
+    }, 1800);
+
+    if (this._undoTimer) clearTimeout(this._undoTimer);
+    this._undoTimer = setTimeout(() => {
+      this.setData({ undoBanner: null });
+    }, 4500);
+  },
+
+  handleUndoWater() {
+    const banner = this.data.undoBanner;
+    if (!banner || !banner.token) return;
+    if (this._undoTimer) clearTimeout(this._undoTimer);
+    const state = storage.undoWaterAction(banner.token);
+    this.setData({ undoBanner: null, recentlyWateredId: '' });
+    this.refreshView(state);
+    wx.showToast({ title: '已撤销浇水记录', icon: 'none' });
+  },
+
+  applyCity(cityObj) {
+    const curState = storage.loadState();
+    const cityName = cityObj.locatedLabel || cityObj.name;
+    storage.updateClimate({
+      cityId: cityObj.id,
+      cityName,
+      cityLat: cityObj.lat,
+      cityLon: cityObj.lon
+    });
+    this.setData({ syncingWeather: true, showCitySheet: false });
+    this.refreshView();
+
+    return fetchWeatherByLocation(cityObj, curState.climate.season).then((r) => {
+      const nextState = storage.updateClimate({
+        temperature: r.temperature,
+        weather: r.weather,
+        humidity: r.humidity,
+        syncSource: r.source,
+        lastSyncedAt: r.syncedAt
+      });
+      this.setData({ syncingWeather: false });
+      this.refreshView(nextState);
+      wx.showToast({
+        title: r.ok
+          ? `已同步${cityName}实时天气 ${r.temperature}°C`
+          : `已载入${cityName}参考气候 ${r.temperature}°C`,
+        icon: 'none'
+      });
+    });
+  },
+
+  handleSyncWeather() {
+    const c = this.data.climate;
+    const baseCity = getCityById(c.cityId);
+    return this.applyCity({
+      id: c.cityId,
+      name: c.cityName || baseCity.name,
+      lat: c.cityLat || baseCity.lat,
+      lon: c.cityLon || baseCity.lon,
+      zone: baseCity.zone
+    });
+  },
+
+  handleAutoLocate() {
+    if (this.data.locatingCity) return;
+    this.setData({ locatingCity: true });
+    autoLocateAndFetchWeather(this.data.climate.season)
+      .then((r) => {
+        const cityName = r.city.locatedLabel || r.city.name;
+        const nextState = storage.updateClimate({
+          cityId: r.city.id,
+          cityName,
+          cityLat: r.city.lat,
+          cityLon: r.city.lon,
+          temperature: r.temperature,
+          weather: r.weather,
+          humidity: r.humidity,
+          syncSource: r.source,
+          lastSyncedAt: r.syncedAt
+        });
+        this.setData({ locatingCity: false, showCitySheet: false });
+        this.refreshView(nextState);
+        wx.showToast({
+          title: `已定位至「${cityName}」· ${r.temperature}°C`,
+          icon: 'none'
+        });
+      })
+      .catch((err) => {
+        this.setData({ locatingCity: false });
+        wx.showToast({
+          title: (err && err.message) || '定位失败，请直接搜索城市',
+          icon: 'none',
+          duration: 2600
+        });
+      });
+  },
+
+  openCitySheet() {
+    this.setData({
+      showCitySheet: true,
+      citySearch: '',
+      cityResults: [],
+      searchingRemoteCity: false
+    });
+  },
+
+  onCitySearchInput(e) {
+    const q = e.detail.value || '';
+    const localList = searchLocalCities(q);
+    this.setData({
+      citySearch: q,
+      cityResults: localList
+    });
+    if (this._citySearchTimer) clearTimeout(this._citySearchTimer);
+    const trimmed = q.trim();
+    if (trimmed.length >= 2) {
+      this._citySearchTimer = setTimeout(() => {
+        this.setData({ searchingRemoteCity: true });
+        searchRemoteCities(trimmed).then((remoteList) => {
+          if (this.data.citySearch.trim() !== trimmed) return;
+          const merged = localList.slice();
+          remoteList.forEach((rc) => {
+            if (!merged.some((x) => x.name === rc.name)) merged.push(rc);
+          });
+          this.setData({
+            cityResults: merged,
+            searchingRemoteCity: false
+          });
+        });
+      }, 360);
+    }
+  },
+
+  selectHotCity(e) {
+    const id = e.currentTarget.dataset.id;
+    this.applyCity(getCityById(id));
+  },
+
+  selectSearchCity(e) {
+    const idx = Number(e.currentTarget.dataset.index);
+    const city = this.data.cityResults[idx];
+    if (city) this.applyCity(city);
+  },
+
+  openSettings() {
+    this.setData({ showSettingsSheet: true });
+  },
+
+  closeSheets() {
+    this.setData({ showCitySheet: false, showSettingsSheet: false });
+  },
+
+  noop() {},
+
+  handleCopyBackup() {
+    const state = storage.loadState();
+    wx.setClipboardData({
+      data: JSON.stringify(state, null, 2),
+      success() {
+        wx.showToast({ title: 'JSON 备份已复制', icon: 'success' });
+      }
+    });
+  },
+
+  handleResetDemo() {
+    wx.showModal({
+      title: '恢复示例阳台',
+      content: '确认重置为初次示例绿植与手账记录吗？当前本地记录将被覆盖。',
+      confirmColor: '#C95B4E',
+      success: (res) => {
+        if (res.confirm) {
+          const next = storage.resetDemoState();
+          this.setData({ showSettingsSheet: false, undoBanner: null });
+          this.refreshView(next);
+          wx.showToast({ title: '已恢复示例阳台', icon: 'none' });
+        }
+      }
+    });
+  },
+
+  goDetail(e) {
+    const id = e.currentTarget.dataset.id;
+    wx.navigateTo({ url: `/pages/detail/detail?id=${encodeURIComponent(id)}` });
+  },
+
+  goAddPlant() {
+    wx.navigateTo({ url: '/pages/plant-form/plant-form' });
+  }
+});

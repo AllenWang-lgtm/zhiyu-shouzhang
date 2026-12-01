@@ -1,0 +1,9 @@
+{
+  "name": "identifyPlant",
+  "version": "1.0.0",
+  "description": "植愈手账 AI 拍照识花安全代理云函数（API Key 仅存云端环境变量）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

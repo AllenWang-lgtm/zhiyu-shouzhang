@@ -1,0 +1,162 @@
+/* miniprogram/pages/plant-form/plant-form.wxss */
+.photo-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 20rpx;
+  border-radius: 26rpx;
+  border: 2.5rpx dashed rgba(58, 47, 38, 0.32);
+  background-color: #FFFDF7;
+}
+
+.photo-preview-thumb {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 22rpx;
+  background-color: #FAF5E9;
+  border: 2rpx solid rgba(58, 47, 38, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.thumb-img {
+  width: 110rpx;
+  height: 110rpx;
+}
+
+.thumb-img.is-photo {
+  width: 100%;
+  height: 100%;
+}
+
+.photo-btn-group {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.ai-obs-box {
+  margin-top: 12rpx;
+  font-size: 23rpx;
+  color: #54366E;
+  background-color: #F5ECFA;
+  padding: 14rpx 18rpx;
+  border-radius: 18rpx;
+  line-height: 1.5;
+}
+
+.species-picker-scroll {
+  max-height: 416rpx;
+  border-radius: 26rpx;
+  border: 2.5rpx dashed rgba(58, 47, 38, 0.22);
+  background-color: rgba(255, 253, 247, 0.65);
+  padding: 12rpx;
+}
+
+.species-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.species-pick-btn {
+  width: calc(25% - 9rpx);
+  padding: 10rpx 4rpx;
+  border-radius: 20rpx;
+  border: 2.5rpx solid rgba(58, 47, 38, 0.18);
+  background-color: #FFFDF7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.species-pick-btn.active {
+  border-color: #5B8A5E;
+  background-color: #E5EFE5;
+  font-weight: 700;
+}
+
+.species-pick-art {
+  width: 76rpx;
+  height: 76rpx;
+}
+
+.species-pick-name {
+  font-size: 21rpx;
+  color: #3A2F26;
+}
+
+.stepper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 24rpx;
+  border-radius: 22rpx;
+  background-color: #FFFDF7;
+  border: 3rpx solid #4B3D31;
+}
+
+.stepper-main {
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.stepper-sub {
+  font-size: 21rpx;
+  color: #9C8B7A;
+  margin-top: 4rpx;
+}
+
+.stepper-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.step-btn {
+  width: 60rpx;
+  height: 60rpx;
+  line-height: 54rpx;
+  text-align: center;
+  border-radius: 16rpx;
+  background-color: #F3ECDC;
+  border: 3rpx solid #4B3D31;
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.quick-date-row {
+  display: flex;
+  gap: 12rpx;
+  margin-bottom: 14rpx;
+  flex-wrap: wrap;
+}
+
+.picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.picker-arrow {
+  color: #9C8B7A;
+}
+
+.live-preview-banner {
+  padding: 20rpx 24rpx;
+  border-radius: 22rpx;
+  background-color: #E5F1F7;
+  color: #265975;
+  font-size: 24rpx;
+  margin-bottom: 18rpx;
+  line-height: 1.5;
+}
+
+.preview-strong {
+  font-weight: 700;
+}
