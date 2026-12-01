@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html class="light" lang="zh-CN" data-immersive-translate-page-theme="light"><head><meta http-equiv="Content-Security-Policy" content="script-src 'unsafe-inline' https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js; frame-src 'none'; object-src 'none'"><script>(function(){var MAX_BLOBS=16,blobOrder=[],blobMap=typeof Map==="function"?new Map():null;var EXT_MIMES=[[".csv","text/csv"],[".tsv","text/tab-separated-values"],[".json","application/json"],[".txt","text/plain"],[".md","text/markdown"],[".svg","image/svg+xml"]];var winUrl=window.URL;var sched=typeof window.setTimeout==="function"?window.setTimeout.bind(window):setTimeout;if(blobMap&&winUrl&&typeof winUrl.createObjectURL==="function"){var origCreate=winUrl.createObjectURL;winUrl.createObjectURL=function(obj){var u=origCreate.apply(this,arguments);try{if(typeof u==="string"&&obj instanceof Blob){if(!blobMap.has(u)){blobOrder.push(u);while(blobOrder.length>MAX_BLOBS){var old=blobOrder.shift();if(old)blobMap.delete(old);}}blobMap.set(u,obj);}}catch(e){}return u;};if(typeof winUrl.revokeObjectURL==="function"){var origRevoke=winUrl.revokeObjectURL;winUrl.revokeObjectURL=function(u){if(typeof u==="string"){sched(function(){try{blobMap.delete(u);var idx=blobOrder.indexOf(u);if(idx!==-1)blobOrder.splice(idx,1);}catch(e){}},0);}return origRevoke.apply(this,arguments);};}}function hasUserActivation(){var ua=window.navigator&&window.navigator.userActivation;return Boolean(ua&&ua.isActive);}function inferMime(fileName){var low=String(fileName||"").trim().toLowerCase();for(var i=0;i<EXT_MIMES.length;i++){var e=EXT_MIMES[i][0];if(low.length>e.length&&low.slice(-e.length)===e)return EXT_MIMES[i][1];}return "";}function postDataUrl(dataUrl,fileName){if(typeof dataUrl!=="string"||dataUrl.slice(0,5).toLowerCase()!=="data:")return;window.parent.postMessage({type:"DOWNLOAD",dataUrl:dataUrl,fileName:fileName||""},"*");}function sendBlob(blob,fileName){if(!(blob instanceof Blob)||typeof FileReader!=="function")return;var bt=String(blob.type||"").trim().toLowerCase();if(!bt||bt==="application/octet-stream"){var inf=inferMime(fileName);if(inf){try{blob=new Blob([blob],{type:inf});}catch(e){}}}var reader=new FileReader();reader.onload=function(){if(typeof reader.result==="string")postDataUrl(reader.result,fileName);};try{reader.readAsDataURL(blob);}catch(e){}}function isDownloadAnchor(el){if(!el||el.nodeType!==1||typeof el.hasAttribute!=="function")return false;var tag=String(el.localName||el.tagName||"").toLowerCase();return (tag==="a"||tag==="area")&&el.hasAttribute("download");}function forwardAnchor(el){if(!isDownloadAnchor(el)||!hasUserActivation())return false;var rawHref=(el.getAttribute("href")||"").trim();if(!rawHref)return false;var scheme=rawHref.slice(0,5).toLowerCase();var fileName=el.getAttribute("download")||"";if(scheme==="data:"){postDataUrl(rawHref,fileName);return true;}if(scheme==="blob:"){var tracked=blobMap?blobMap.get(rawHref):null;if(tracked){sendBlob(tracked,fileName);return true;}if(typeof fetch==="function"){fetch(rawHref).then(function(r){return r.blob();}).then(function(b){sendBlob(b,fileName);}).catch(function(){});return true;}}return false;}function wrapClick(proto){if(!proto||typeof proto.click!=="function")return;var origClick=proto.click;proto.click=function(){if(forwardAnchor(this))return;return origClick.apply(this,arguments);};}var htmlProto=window.HTMLElement&&window.HTMLElement.prototype;var anchorProto=window.HTMLAnchorElement&&window.HTMLAnchorElement.prototype;wrapClick(htmlProto);if(anchorProto&&Object.prototype.hasOwnProperty.call(anchorProto,"click")){wrapClick(anchorProto);}document.addEventListener("click",function(e){if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var path=typeof e.composedPath==="function"?e.composedPath():null;var link=null;if(path&&path.length){for(var i=0;i<path.length;i++){if(isDownloadAnchor(path[i])){link=path[i];break;}}}else{var n=e.target;while(n){if(isDownloadAnchor(n)){link=n;break;}n=n.parentElement||n.parentNode||null;}}if(link&&forwardAnchor(link)){e.preventDefault();}},true);})();</script><style data-host-theme="">:root { --background: #FFFFFF; --foreground: #0A0A0C; --primary: #2F75C3; --primary-foreground: #FFFFFF; --secondary: rgb(10 10 12 / 0.06); --secondary-foreground: #3F3F46; --muted: rgb(10 10 12 / 0.038); --muted-foreground: #71717A; --placeholder: #8E8E95; --sidebar: #FAFAFA; --sidebar-secondary: rgb(10 10 12 / 0.075); --sidebar-muted: rgb(10 10 12 / 0.042); --content: #FFFFFF; --card: #FFFFFF; --card-border: rgb(10 10 12 / 0.07); --border: rgb(10 10 12 / 0.06); --code-foreground: color-mix(in oklab, #3F3F46 65%, #2F75C3); --link: #1d588e; --success: #58983f; --warning: #ac830b; --error: #f05151; --chart-1: #1d4ed8; --chart-2: #b45309; --chart-3: #15803d; --chart-4: #7e22ce; --chart-5: #be123c; --chart-6: #0369a1; --accent: #2F75C3; --editor-font-family: 'Google Sans Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; --font-size: 14px; --theme-type: light; } html, body { margin: 0; padding: 0; overflow: hidden; color-scheme: light; background-color: transparent; color: var(--foreground, inherit); font-family: var(--font-family, sans-serif); } html { font-size: 16px; } body { font-size: var(--font-size, 14px); } body :is(code, pre, kbd, samp), body .font-mono { font-family: var(--editor-font-family, ui-monospace, monospace); }</style><style>html, body { overflow: auto; }</style><script>(function(){var t=window.tailwind=window.tailwind||{};if(!t.config){t.config={darkMode:'class'};}else if(t.config.darkMode!=='class'){t.config.darkMode='class';}})();document.addEventListener('DOMContentLoaded',function(){(function(){var t=window.tailwind=window.tailwind||{};if(!t.config){t.config={darkMode:'class'};}else if(t.config.darkMode!=='class'){t.config.darkMode='class';}})();});window.addEventListener('load',function(){(function(){var t=window.tailwind=window.tailwind||{};if(!t.config){t.config={darkMode:'class'};}else if(t.config.darkMode!=='class'){t.config.darkMode='class';}})();});</script><style data-id="immersive-translate-input-injected-css"></style></head><body>
+
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+  <title>植愈手账 · 绿植动态浇水日记</title>
+  <meta name="theme-color" content="#FAF5E9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="植愈手账">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%23FAF5E9'/%3E%3Crect x='8' y='8' width='104' height='104' rx='22' fill='%23FFFDF7' stroke='%234B3D31' stroke-width='3'/%3E%3Cpath d='M57 52 C40 52,31 35,38 22 C44 12,55 12,58 18 C62 11,75 13,80 24 C86 38,76 53,57 52 Z' fill='%23639664' stroke='%233A2F26' stroke-width='2.4'/%3E%3Cpath d='M39 76 L81 76 L76 102 C75 105 73 106 70 106 L50 106 C47 106 45 105 44 102 Z' fill='%23D98B66' stroke='%233A2F26' stroke-width='2.4'/%3E%3Crect x='35' y='70' width='50' height='9' rx='4' fill='%23E39D7B' stroke='%233A2F26' stroke-width='2.4'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --paper-bg:#FAF5E9; --paper-card:#FFFDF7; --paper-soft:#F3ECDC; --desk-bg:#EAE1CE;
+      --ink:#3A2F26; --ink-soft:#6F5F51; --ink-muted:#9C8B7A; --ink-border:#4B3D31;
+      --sage:#5B8A5E; --sage-soft:#E5EFE5; --terracotta:#D47A53; --terracotta-soft:#FBECE4;
+      --caramel:#C95B4E; --caramel-soft:#FBE6E3; --droplet:#5B97B8; --droplet-soft:#E5F1F7;
+      --honey:#C9963B; --honey-soft:#FBF2DC;
+      --stamp-shadow:3px 4px 0 rgba(58,47,38,0.13); --stamp-shadow-sm:2px 2.5px 0 rgba(58,47,38,0.12);
+      --radius-hand:18px 22px 19px 17px / 20px 17px 21px 18px; --radius-pill:999px;
+      --font-serif:"LXGW WenKai","Kaiti SC","STKaiti","Songti SC","Noto Serif SC","PingFang SC",Georgia,serif;
+      --font-sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+    *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+    html,body{margin:0;padding:0;min-height:100%;background-color:var(--desk-bg);background-image:radial-gradient(rgba(58,47,38,0.06) 1px,transparent 1px),linear-gradient(160deg,#EFE7D6 0%,#E5DAC4 100%);background-size:20px 20px,100% 100%;color:var(--ink);font-family:var(--font-sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+    button,input,select,textarea{font-family:inherit;color:inherit;}
+    button{cursor:pointer;border:none;background:none;padding:0;}
+    .desk-stage{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:14px 10px;}
+    .phone-shell{position:relative;width:100%;max-width:430px;height:min(860px,calc(100vh - 28px));background-color:var(--paper-bg);background-image:radial-gradient(rgba(58,47,38,0.09) 1px,transparent 1px),radial-gradient(circle at 12% 8%,rgba(255,253,247,0.9),transparent 52%),radial-gradient(circle at 88% 92%,rgba(226,212,184,0.32),transparent 55%);background-size:18px 18px,100% 100%,100% 100%;border:1.5px solid rgba(58,47,38,0.22);border-radius:28px;box-shadow:0 20px 50px rgba(58,47,38,0.14),0 4px 14px rgba(58,47,38,0.08);display:flex;flex-direction:column;overflow:hidden;}
+    @media (max-width:480px){.desk-stage{padding:0;align-items:stretch;background:var(--paper-bg);}.phone-shell{max-width:100%;height:100vh;height:100dvh;border-radius:0;border:none;box-shadow:none;}.journal-header{padding-top:calc(14px + env(safe-area-inset-top,0px));}.bottom-nav{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));}}
+    .journal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px;flex-shrink:0;}
+    .brand-block{display:flex;align-items:center;gap:10px;}
+    .brand-seal{width:38px;height:38px;border-radius:12px 14px 13px 11px;background:var(--sage);color:#FFFDF7;border:1.5px solid var(--ink-border);box-shadow:2px 2.5px 0 rgba(58,47,38,0.18);display:grid;place-items:center;font-family:var(--font-serif);font-size:19px;font-weight:700;transform:rotate(-3deg);flex-shrink:0;}
+    .brand-title{margin:0;font-family:var(--font-serif);font-size:20px;font-weight:700;letter-spacing:0.04em;line-height:1.2;}
+    .brand-subtitle{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+    .header-actions{display:flex;align-items:center;gap:8px;}
+    .icon-stamp-btn{height:34px;padding:0 11px;border-radius:12px;background:var(--paper-card);border:1.5px solid var(--ink-border);box-shadow:var(--stamp-shadow-sm);display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink);}
+    .icon-stamp-btn:active{transform:translate(1.5px,2px);box-shadow:none;}
+    .icon-stamp-btn svg{width:15px;height:15px;}
+    .icon-stamp-btn.primary{background:var(--sage);color:#FFFDF7;}
+    .icon-stamp-btn.ai-btn{background:#F5ECFA;border-color:#7E5B99;color:#54366E;}
+    .main-content{flex:1;min-height:0;padding:4px 16px 24px;overflow-y:auto;scrollbar-width:thin;}
+    .journal-card{position:relative;background:var(--paper-card);border:1.5px solid var(--ink-border);border-radius:var(--radius-hand);box-shadow:var(--stamp-shadow);padding:15px;margin-bottom:14px;}
+    .washi-tape{position:absolute;top:-9px;left:50%;transform:translateX(-50%) rotate(-1.6deg);width:82px;height:18px;background:repeating-linear-gradient(-45deg,rgba(91,138,94,0.32),rgba(91,138,94,0.32) 6px,rgba(255,253,247,0.72) 6px,rgba(255,253,247,0.72) 12px);border-left:1px dashed rgba(58,47,38,0.22);border-right:1px dashed rgba(58,47,38,0.22);pointer-events:none;}
+    .washi-tape.terracotta{background:repeating-linear-gradient(45deg,rgba(212,122,83,0.32),rgba(212,122,83,0.32) 6px,rgba(255,253,247,0.72) 6px,rgba(255,253,247,0.72) 12px);transform:translateX(-50%) rotate(1.4deg);}
+    .washi-tape.droplet{background:repeating-linear-gradient(-45deg,rgba(91,151,184,0.3),rgba(91,151,184,0.3) 6px,rgba(255,253,247,0.75) 6px,rgba(255,253,247,0.75) 12px);}
+    .climate-card{margin-top:8px;padding:16px 15px 14px;}
+    .climate-top-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:11px;flex-wrap:wrap;}
+    .city-sync-group{display:flex;align-items:center;gap:5px;min-width:0;}
+    .city-pill-btn{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:10px;background:var(--paper-soft);border:1.5px solid var(--ink-border);font-size:13px;font-weight:700;color:var(--ink);max-width:116px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .city-pill-btn svg{width:13px;height:13px;color:var(--terracotta);flex-shrink:0;}
+    .sync-btn{display:inline-flex;align-items:center;gap:3px;padding:5px 8px;border-radius:10px;background:var(--droplet-soft);border:1.4px solid var(--droplet);color:#2E6482;font-size:12px;font-weight:600;}
+    .sync-btn.locate{background:var(--sage-soft);border-color:var(--sage);color:#36613A;}
+    .sync-btn svg{width:13px;height:13px;}
+    .sync-btn.loading svg{animation:spin 0.9s linear infinite;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+    .season-pills{display:inline-flex;background:var(--paper-soft);border:1.3px solid rgba(58,47,38,0.25);border-radius:10px;padding:2px;gap:2px;}
+    .season-pill{width:25px;height:24px;border-radius:7px;font-size:12px;font-weight:600;color:var(--ink-soft);}
+    .season-pill.active{background:var(--sage);color:#FFFDF7;}
+    .temp-hero-row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;gap:6px;}
+    .temp-readout{display:flex;align-items:baseline;gap:6px;}
+    .temp-value{font-family:var(--font-serif);font-size:32px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;}
+    .temp-badge{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--paper-soft);color:var(--ink-soft);border:1px solid rgba(58,47,38,0.16);}
+    .sync-meta{font-size:11px;color:var(--ink-muted);text-align:right;}
+    .temp-slider-wrap{padding:4px 0 6px;}
+    .temp-slider{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:999px;border:1.4px solid var(--ink-border);background:linear-gradient(90deg,#6EA3C3 0%,#8CB89A 38%,#E6C873 68%,#D67552 100%);outline:none;cursor:pointer;}
+    .temp-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;background:#FFFDF7;border:2px solid var(--ink);box-shadow:1.5px 2px 0 rgba(58,47,38,0.25);cursor:grab;}
+    .temp-slider::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#FFFDF7;border:2px solid var(--ink);box-shadow:1.5px 2px 0 rgba(58,47,38,0.25);}
+    .temp-scale-ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-muted);margin-top:2px;padding:0 2px;}
+    .weather-row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px;}
+    .weather-chip{display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 4px;border-radius:11px;border:1.4px solid rgba(58,47,38,0.22);background:var(--paper-bg);font-size:12px;font-weight:600;color:var(--ink-soft);}
+    .weather-chip svg{width:15px;height:15px;flex-shrink:0;}
+    .weather-chip.active{background:#FFFDF7;color:var(--ink);border-color:var(--ink-border);box-shadow:2px 2px 0 rgba(58,47,38,0.14);transform:translateY(-1px);}
+    .climate-alert{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border-radius:15px 18px 16px 14px;border:1.5px solid var(--ink-border);box-shadow:var(--stamp-shadow-sm);margin-bottom:13px;font-size:12.5px;line-height:1.48;}
+    .climate-alert.cold{background:#EAF3F8;border-color:#5B97B8;color:#254D64;}
+    .climate-alert.heat{background:#FDF0E6;border-color:#D47A53;color:#7D3B20;}
+    .climate-alert.rain{background:#EEF4EE;border-color:#5B8A5E;color:#2E5231;}
+    .climate-alert-icon{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;margin-top:1px;background:rgba(255,253,247,0.78);}
+    .climate-alert-icon svg{width:15px;height:15px;}
+    .climate-alert strong{display:block;font-size:13px;margin-bottom:2px;}
+    .section-bar{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 10px;gap:8px;}
+    .section-title{font-family:var(--font-serif);font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px;}
+    .filter-pills{display:flex;gap:5px;flex-wrap:wrap;}
+    .filter-pill{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;color:var(--ink-soft);background:rgba(255,253,247,0.75);border:1.2px solid rgba(58,47,38,0.2);}
+    .filter-pill.active{background:var(--ink);color:#FFFDF7;border-color:var(--ink);}
+    .filter-pill .pill-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:middle;}
+    .plant-list{display:flex;flex-direction:column;gap:12px;}
+    .plant-card{position:relative;display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:12px;padding:13px 13px 12px 12px;background:var(--paper-card);border:1.5px solid var(--ink-border);border-radius:var(--radius-hand);box-shadow:var(--stamp-shadow);cursor:pointer;}
+    .plant-card.urgency-overdue{border-color:var(--caramel);box-shadow:3px 4px 0 rgba(201,91,78,0.2);}
+    .plant-card.urgency-today{border-color:var(--terracotta);box-shadow:3px 4px 0 rgba(212,122,83,0.2);}
+    .plant-avatar-frame{position:relative;width:76px;height:76px;border-radius:16px;background:var(--paper-bg);border:1.3px dashed rgba(58,47,38,0.25);display:grid;place-items:center;overflow:hidden;flex-shrink:0;}
+    .plant-avatar-frame svg{width:70px;height:70px;}
+    .plant-avatar-frame img{width:100%;height:100%;object-fit:cover;}
+    .plant-photo-tape{position:absolute;top:-3px;left:50%;transform:translateX(-50%) rotate(-3deg);width:30px;height:9px;background:rgba(212,122,83,0.45);pointer-events:none;}
+    .plant-info{min-width:0;}
+    .plant-name-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+    .plant-nickname{font-family:var(--font-serif);font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:118px;}
+    .plant-species-tag{font-size:11px;color:var(--ink-soft);background:var(--paper-soft);padding:1px 6px;border-radius:6px;}
+    .status-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin-top:4px;}
+    .status-badge.overdue{background:var(--caramel-soft);color:var(--caramel);border:1px solid rgba(201,91,78,0.35);}
+    .status-badge.today{background:var(--terracotta-soft);color:#B45B35;border:1px solid rgba(212,122,83,0.4);}
+    .status-badge.soon{background:var(--honey-soft);color:#9A6D1F;border:1px solid rgba(201,150,59,0.35);}
+    .status-badge.ok{background:var(--sage-soft);color:#3E6C42;border:1px solid rgba(91,138,94,0.32);}
+    .plant-meta-line{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11.5px;color:var(--ink-soft);margin-top:5px;}
+    .interval-highlight{color:var(--droplet);font-weight:700;}
+    .moisture-bar-track{margin-top:7px;height:7px;border-radius:999px;background:var(--paper-soft);border:1px solid rgba(58,47,38,0.16);overflow:hidden;}
+    .moisture-bar-fill{height:100%;border-radius:999px;transition:width 0.35s ease,background 0.3s ease;}
+    .water-action-btn{width:48px;height:54px;border-radius:15px 17px 14px 16px;background:var(--droplet-soft);border:1.5px solid var(--droplet);box-shadow:2px 2.5px 0 rgba(91,151,184,0.25);color:#2E6A8A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;flex-shrink:0;}
+    .water-action-btn svg{width:19px;height:19px;}
+    .water-action-btn.urgent{background:var(--droplet);border-color:var(--ink-border);color:#FFFDF7;box-shadow:2px 3px 0 rgba(58,47,38,0.22);}
+    .watered-stamp-overlay{position:absolute;right:68px;top:10px;padding:2px 8px;border:2px solid var(--droplet);border-radius:8px;color:var(--droplet);font-family:var(--font-serif);font-size:12px;font-weight:700;transform:rotate(-12deg);background:rgba(255,253,247,0.92);pointer-events:none;}
+    .risk-mini-chip{font-size:11px;padding:1px 6px;border-radius:6px;font-weight:600;}
+    .risk-mini-chip.cold{background:#E3F0F8;color:#2D6282;}
+    .risk-mini-chip.heat{background:#FCEADE;color:#AD4F28;}
+    .empty-sketch{text-align:center;padding:34px 20px;background:var(--paper-card);border:1.5px dashed rgba(58,47,38,0.3);border-radius:var(--radius-hand);color:var(--ink-soft);}
+    .stats-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px;}
+    .stat-ticket{background:var(--paper-card);border:1.5px solid var(--ink-border);border-radius:14px;box-shadow:var(--stamp-shadow-sm);padding:10px 8px;text-align:center;}
+    .stat-num{font-family:var(--font-serif);font-size:22px;font-weight:700;color:var(--sage);line-height:1.15;}
+    .stat-label{font-size:11.5px;color:var(--ink-soft);margin-top:2px;}
+    .calendar-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+    .calendar-month-title{font-family:var(--font-serif);font-size:16px;font-weight:700;}
+    .cal-nav-btn{width:28px;height:28px;border-radius:8px;border:1.3px solid rgba(58,47,38,0.25);background:var(--paper-bg);font-weight:700;}
+    .calendar-weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;}
+    .calendar-weekdays span{font-size:11px;color:var(--ink-muted);padding-bottom:4px;}
+    .cal-day{position:relative;height:36px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--ink);}
+    .cal-day.muted{color:transparent;pointer-events:none;}
+    .cal-day.today{border:1.5px dashed var(--terracotta);font-weight:700;}
+    .cal-day.selected{background:var(--sage);color:#FFFDF7;font-weight:700;}
+    .cal-dots{display:flex;gap:2px;margin-top:1px;min-height:5px;}
+    .cal-dot{width:5px;height:5px;border-radius:50%;}
+    .log-timeline{display:flex;flex-direction:column;gap:11px;}
+    .log-card{background:var(--paper-card);border:1.5px solid var(--ink-border);border-radius:16px;box-shadow:var(--stamp-shadow-sm);padding:12px 13px;display:flex;gap:11px;align-items:flex-start;}
+    .log-stamp{width:34px;height:34px;border-radius:10px;border:1.6px solid currentColor;display:grid;place-items:center;font-family:var(--font-serif);font-size:15px;font-weight:700;flex-shrink:0;transform:rotate(-5deg);background:var(--paper-bg);}
+    .log-body{flex:1;min-width:0;}
+    .log-top{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+    .log-title{font-weight:700;font-size:13.5px;}
+    .log-date{font-size:11.5px;color:var(--ink-muted);white-space:nowrap;}
+    .log-note{margin:5px 0 6px;font-size:13px;color:var(--ink-soft);line-height:1.5;}
+    .log-foot{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--ink-muted);}
+    .log-del-btn{color:var(--ink-muted);font-size:11.5px;padding:2px 6px;border-radius:6px;}
+    .guide-search{width:100%;padding:10px 14px;border-radius:14px;border:1.5px solid var(--ink-border);background:var(--paper-card);box-shadow:var(--stamp-shadow-sm);font-size:13.5px;margin-bottom:10px;outline:none;}
+    .category-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none;}
+    .formula-box{background:var(--paper-soft);border:1.3px dashed rgba(58,47,38,0.3);border-radius:13px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-top:8px;}
+    .species-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;}
+    .species-card{background:var(--paper-card);border:1.5px solid var(--ink-border);border-radius:17px;box-shadow:var(--stamp-shadow-sm);padding:12px 11px;display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;}
+    .species-card-art{width:76px;height:76px;margin-bottom:6px;}
+    .species-card-name{font-family:var(--font-serif);font-size:15px;font-weight:700;}
+    .species-card-principle{font-size:11.5px;color:var(--sage);margin-top:2px;font-weight:600;}
+    .species-card-dynamic{margin-top:6px;font-size:11.5px;padding:3px 8px;border-radius:999px;background:var(--droplet-soft);color:#2E6482;font-weight:600;}
+    .rule-list{margin:8px 0 0;padding-left:18px;font-size:12.5px;color:var(--ink-soft);}
+    .rule-list li{margin-bottom:6px;}
+    .bottom-nav{flex-shrink:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);background:rgba(255,253,247,0.96);backdrop-filter:blur(8px);border-top:1.5px solid var(--ink-border);padding:7px 10px 10px;}
+    .nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 4px;border-radius:13px;color:var(--ink-muted);font-size:11.5px;font-weight:600;}
+    .nav-item svg{width:21px;height:21px;}
+    .nav-item.active{color:var(--sage);background:var(--sage-soft);}
+    .sheet-backdrop{position:absolute;inset:0;z-index:40;background:rgba(58,47,38,0.42);display:flex;align-items:flex-end;justify-content:center;}
+    .sheet-panel{width:100%;max-height:88%;background:var(--paper-bg);border-top:2px solid var(--ink-border);border-radius:24px 24px 0 0;padding:14px 18px 24px;overflow-y:auto;box-shadow:0 -10px 30px rgba(58,47,38,0.18);}
+    .sheet-handle{width:40px;height:4px;border-radius:999px;background:rgba(58,47,38,0.22);margin:0 auto 12px;}
+    .sheet-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+    .sheet-title{margin:0;font-family:var(--font-serif);font-size:18px;font-weight:700;}
+    .close-btn{width:32px;height:32px;border-radius:50%;background:var(--paper-card);border:1.4px solid var(--ink-border);display:grid;place-items:center;}
+    .close-btn svg{width:16px;height:16px;}
+    .detail-hero{display:flex;gap:14px;align-items:center;background:var(--paper-card);border:1.5px solid var(--ink-border);border-radius:18px;padding:13px;margin-bottom:13px;}
+    .detail-art-box{width:90px;height:90px;border-radius:16px;background:var(--paper-bg);border:1.4px dashed rgba(58,47,38,0.25);display:grid;place-items:center;overflow:hidden;flex-shrink:0;}
+    .detail-art-box svg{width:84px;height:84px;}
+    .detail-art-box img{width:100%;height:100%;object-fit:cover;}
+    .quick-actions-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+    .quick-care-btn{padding:9px 6px;border-radius:13px;background:var(--paper-card);border:1.5px solid var(--ink-border);box-shadow:var(--stamp-shadow-sm);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700;}
+    .quick-care-btn.water-main{background:var(--droplet);color:#FFFDF7;}
+    .calibration-banner{background:var(--honey-soft);border:1.5px solid var(--honey);border-radius:15px;padding:11px 13px;margin-bottom:13px;font-size:12.5px;color:#6E4F12;}
+    .factor-slip{background:var(--paper-card);border:1.5px solid var(--ink-border);border-radius:16px;padding:13px;margin-bottom:13px;}
+    .factor-slip-title{font-family:var(--font-serif);font-size:14.5px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;}
+    .factor-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed rgba(58,47,38,0.14);font-size:12.5px;}
+    .factor-row:last-child{border-bottom:none;}
+    .factor-detail{font-size:11px;color:var(--ink-muted);}
+    .factor-val{font-weight:700;font-variant-numeric:tabular-nums;padding:2px 7px;border-radius:7px;background:var(--paper-soft);}
+    .factor-val.faster{background:var(--terracotta-soft);color:#A64D28;}
+    .factor-val.slower{background:var(--droplet-soft);color:#2D617D;}
+    .form-group{margin-bottom:13px;}
+    .form-label{display:block;font-size:12.5px;font-weight:700;margin-bottom:6px;color:var(--ink);}
+    .form-input,.form-textarea{width:100%;padding:9px 12px;border-radius:12px;border:1.5px solid var(--ink-border);background:var(--paper-card);font-size:13.5px;outline:none;}
+    .form-textarea{resize:vertical;min-height:64px;}
+    .species-picker-scroll{max-height:208px;overflow-y:auto;padding:2px;border-radius:14px;border:1.2px dashed rgba(58,47,38,0.22);background:rgba(255,253,247,0.55);}
+    .species-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px;}
+    .species-pick-btn{padding:5px 2px;border-radius:11px;border:1.4px solid rgba(58,47,38,0.18);background:var(--paper-card);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;}
+    .species-pick-btn svg{width:38px;height:38px;}
+    .species-pick-btn.active{border-color:var(--sage);background:var(--sage-soft);box-shadow:0 0 0 1.5px var(--sage);font-weight:700;}
+    .choice-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;}
+    .choice-grid.cols-3{grid-template-columns:repeat(3,1fr);}
+    .choice-chip{padding:8px 6px;border-radius:11px;border:1.4px solid rgba(58,47,38,0.24);background:var(--paper-card);font-size:12px;font-weight:600;text-align:center;}
+    .choice-chip.active{background:var(--sage);color:#FFFDF7;border-color:var(--ink-border);}
+    .stepper-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:12px;background:var(--paper-card);border:1.5px solid var(--ink-border);}
+    .stepper-ctrl{display:inline-flex;align-items:center;gap:10px;}
+    .step-btn{width:30px;height:30px;border-radius:9px;background:var(--paper-soft);border:1.4px solid var(--ink-border);font-size:16px;font-weight:700;}
+    .photo-upload-row{display:flex;align-items:center;gap:11px;padding:10px;border-radius:14px;border:1.4px dashed rgba(58,47,38,0.32);background:var(--paper-card);}
+    .photo-preview-thumb{width:58px;height:58px;border-radius:12px;background:var(--paper-bg);border:1.2px solid rgba(58,47,38,0.2);display:grid;place-items:center;overflow:hidden;flex-shrink:0;}
+    .photo-preview-thumb svg{width:54px;height:54px;}
+    .photo-preview-thumb img{width:100%;height:100%;object-fit:cover;}
+    .city-chip-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px;}
+    .city-chip{padding:7px 4px;border-radius:10px;background:var(--paper-card);border:1.3px solid rgba(58,47,38,0.22);font-size:12.5px;font-weight:600;text-align:center;}
+    .city-chip.active{background:var(--sage);color:#FFFDF7;border-color:var(--ink-border);}
+    .city-result-item{width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px dashed rgba(58,47,38,0.16);text-align:left;font-size:13.5px;}
+    .city-result-item:last-child{border-bottom:none;}
+    .primary-submit-btn{width:100%;padding:12px;border-radius:15px;background:var(--sage);color:#FFFDF7;border:1.5px solid var(--ink-border);box-shadow:var(--stamp-shadow);font-size:15px;font-weight:700;letter-spacing:0.04em;margin-top:6px;}
+    .danger-link-btn{width:100%;padding:10px;margin-top:8px;border-radius:12px;color:var(--caramel);font-size:13px;font-weight:600;border:1.3px dashed rgba(201,91,78,0.45);background:var(--caramel-soft);}
+    .toast-pill{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#FFFDF7;padding:9px 15px;border-radius:999px;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:10px;box-shadow:0 8px 22px rgba(58,47,38,0.28);white-space:nowrap;max-width:calc(100% - 32px);}
+    .toast-undo{color:#F4C883;font-weight:700;text-decoration:underline;}
+    .hidden{display:none !important;}
+  </style>
+
+
+  <div id="app-root"></div>
+  <script>
+  (function(){
+    'use strict';
+    const SEASONS=[{id:'spring',label:'春',fullLabel:'春季 · 萌发期',factor:0.95,tip:'春风回暖，新芽萌发，可逐步恢复正常浇水并开始施薄肥。'},{id:'summer',label:'夏',fullLabel:'夏季 · 蒸腾期',factor:0.90,tip:'高温蒸发快，避开正午浇水，建议清晨或傍晚凉爽时浇透；多肉类注意控水遮阴防黑腐。'},{id:'autumn',label:'秋',fullLabel:'秋季 · 舒缓期',factor:1.02,tip:'昼夜温差变大，空气转干，是多数植物二次生长的好时节，注意观察表土干湿。'},{id:'winter',label:'冬',fullLabel:'冬季 · 休眠期',factor:1.22,tip:'低温生长放缓，遵循“宁干勿湿”，宜在晴朗中午用接近室温的水少量沿盆边浇灌。'}];
+    const WEATHERS=[{id:'sunny',label:'晴朗',factor:0.92,desc:'光照足、水分蒸发较快'},{id:'cloudy',label:'多云',factor:1.05,desc:'温和散射、蒸发平稳'},{id:'rainy',label:'阴雨',factor:1.32,desc:'湿度高、盆土难干，宜延后浇水'},{id:'dry',label:'干燥',factor:0.82,desc:'空调/暖气/大风，水分流失快'}];
+    const LIGHT_LOCATIONS=[{id:'south_balcony',label:'南阳台暴晒',shortLabel:'南阳台',factor:0.78,desc:'全日照/直射光强，盆土干得很快'},{id:'bright_window',label:'窗边散光',shortLabel:'窗边散光',factor:1.00,desc:'明亮柔和散射光，最适合大多数室内绿植'},{id:'indoor_shade',label:'室内偏暗',shortLabel:'室内偏暗',factor:1.28,desc:'远离窗户光线弱，水分消耗慢，切忌积水'}];
+    const POT_MATERIALS=[{id:'terracotta',label:'红陶盆',shortLabel:'红陶盆',factor:0.82,desc:'微孔透气极佳，水分蒸发快，不易烂根'},{id:'ceramic',label:'陶瓷釉面盆',shortLabel:'陶瓷盆',factor:1.00,desc:'美观保湿适中，适合常见观叶植物'},{id:'plastic',label:'塑料/青山盆',shortLabel:'塑料盆',factor:1.10,desc:'轻便保水，侧壁不透气，干湿略慢于红陶'},{id:'glass',label:'玻璃/无孔盆',shortLabel:'无孔盆',factor:1.30,desc:'几乎无侧壁蒸发，需严格控水防积水'}];
+    const POT_SIZES=[{id:'small',label:'小盆 (<12cm)',shortLabel:'小盆',factor:0.88},{id:'medium',label:'中盆 (12-20cm)',shortLabel:'中盆',factor:1.00},{id:'large',label:'大盆 (>20cm)',shortLabel:'大盆',factor:1.18}];
+    const SOIL_TYPES=[{id:'universal',label:'通用营养土',shortLabel:'营养土',factor:1.00,desc:'泥炭配少量珍珠岩，疏松保水均衡'},{id:'gritty',label:'高颗粒透气土',shortLabel:'颗粒土',factor:0.84,desc:'火山石/赤玉土/珍珠岩占比高，沥水快干'},{id:'peat',label:'保水泥炭土',shortLabel:'保水土',factor:1.16,desc:'细腻保水力强，干湿节奏偏慢'},{id:'moss',label:'水苔/树皮介质',shortLabel:'水苔',factor:1.06,desc:'兰科/附生植物专用，透气且保润'}];
+    const CARE_ACTIONS=[{id:'water',label:'浇透水',shortLabel:'浇水',color:'#5B97B8',stamp:'润'},{id:'mist',label:'喷雾保湿',shortLabel:'喷雾',color:'#6E9E8D',stamp:'雾'},{id:'fertilize',label:'施薄肥',shortLabel:'施肥',color:'#D49A4A',stamp:'肥'},{id:'prune',label:'修剪擦叶',shortLabel:'修剪',color:'#5B8A5E',stamp:'修'},{id:'note',label:'成长随笔',shortLabel:'随笔',color:'#9B7B65',stamp:'记'}];
+    const PLANT_CATEGORIES=[{id:'all',label:'全部'},{id:'foliage',label:'观叶'},{id:'flower',label:'开花'},{id:'drought',label:'耐旱多肉'},{id:'herb',label:'香草'}];
+    const CLIMATE_ZONE_DEFAULTS={northeast:{temp:{spring:12,summer:26,autumn:11,winter:-1},weather:{spring:'dry',summer:'sunny',autumn:'sunny',winter:'dry'}},north:{temp:{spring:18,summer:30,autumn:17,winter:2},weather:{spring:'dry',summer:'sunny',autumn:'sunny',winter:'dry'}},northwest:{temp:{spring:16,summer:28,autumn:15,winter:1},weather:{spring:'dry',summer:'sunny',autumn:'dry',winter:'dry'}},east:{temp:{spring:19,summer:32,autumn:20,winter:7},weather:{spring:'cloudy',summer:'sunny',autumn:'sunny',winter:'cloudy'}},central:{temp:{spring:20,summer:33,autumn:20,winter:7},weather:{spring:'rainy',summer:'sunny',autumn:'cloudy',winter:'cloudy'}},south:{temp:{spring:23,summer:32,autumn:25,winter:16},weather:{spring:'rainy',summer:'sunny',autumn:'sunny',winter:'sunny'}},tropical:{temp:{spring:26,summer:32,autumn:27,winter:22},weather:{spring:'sunny',summer:'rainy',autumn:'sunny',winter:'sunny'}},southwest:{temp:{spring:19,summer:29,autumn:19,winter:9},weather:{spring:'cloudy',summer:'rainy',autumn:'cloudy',winter:'cloudy'}},plateau:{temp:{spring:17,summer:22,autumn:16,winter:10},weather:{spring:'sunny',summer:'rainy',autumn:'sunny',winter:'sunny'}}};
+    const RAW_CITIES=[['shanghai','上海','上海',31.2304,121.4737,'east',1],['beijing','北京','北京',39.9042,116.4074,'north',1],['guangzhou','广州','广东',23.1291,113.2644,'south',1],['shenzhen','深圳','广东',22.5431,114.0579,'south',1],['hangzhou','杭州','浙江',30.2741,120.1551,'east',1],['chengdu','成都','四川',30.5728,104.0668,'southwest',1],['nanjing','南京','江苏',32.0603,118.7969,'east',1],['wuhan','武汉','湖北',30.5928,114.3055,'central',1],['chongqing','重庆','重庆',29.5630,106.5516,'southwest',1],['xian','西安','陕西',34.3416,108.9398,'northwest',1],['suzhou','苏州','江苏',31.2989,120.5853,'east',1],['tianjin','天津','天津',39.0842,117.2010,'north',1],['changsha','长沙','湖南',28.2282,112.9388,'central',1],['xiamen','厦门','福建',24.4798,118.0894,'south',1],['kunming','昆明','云南',25.0389,102.7183,'plateau',1],['qingdao','青岛','山东',36.0671,120.3826,'north',1],['zhengzhou','郑州','河南',34.7466,113.6253,'north',1],['harbin','哈尔滨','黑龙江',45.8038,126.5350,'northeast',1],['sanya','三亚','海南',18.2528,109.5119,'tropical',1],['ningbo','宁波','浙江',29.8683,121.5440,'east',0],['wuxi','无锡','江苏',31.4912,120.3119,'east',0],['changzhou','常州','江苏',31.8107,119.9741,'east',0],['nantong','南通','江苏',31.9802,120.8943,'east',0],['yangzhou','扬州','江苏',32.3942,119.4129,'east',0],['xuzhou','徐州','江苏',34.2058,117.2841,'east',0],['wenzhou','温州','浙江',27.9938,120.6994,'east',0],['jiaxing','嘉兴','浙江',30.7468,120.7555,'east',0],['shaoxing','绍兴','浙江',30.0303,120.5802,'east',0],['jinhua','金华','浙江',29.0791,119.6474,'east',0],['taizhou_zj','台州','浙江',28.6564,121.4208,'east',0],['huzhou','湖州','浙江',30.8943,120.0868,'east',0],['hefei','合肥','安徽',31.8206,117.2272,'east',0],['wuhu','芜湖','安徽',31.3529,118.4329,'east',0],['huangshan','黄山','安徽',29.7147,118.3375,'east',0],['fuzhou','福州','福建',26.0745,119.2965,'south',0],['quanzhou','泉州','福建',24.8741,118.6757,'south',0],['zhangzhou','漳州','福建',24.5130,117.6471,'south',0],['nanchang','南昌','江西',28.6829,115.8582,'central',0],['ganzhou','赣州','江西',25.8318,114.9350,'central',0],['jiujiang','九江','江西',29.7051,115.9999,'central',0],['jinan','济南','山东',36.6512,117.1201,'north',0],['yantai','烟台','山东',37.4638,121.4479,'north',0],['weihai','威海','山东',37.5131,122.1204,'north',0],['weifang','潍坊','山东',36.7067,119.1618,'north',0],['linyi','临沂','山东',35.1047,118.3564,'north',0],['shijiazhuang','石家庄','河北',38.0428,114.5149,'north',0],['tangshan','唐山','河北',39.6309,118.1802,'north',0],['baoding','保定','河北',38.8740,115.4646,'north',0],['qinhuangdao','秦皇岛','河北',39.9354,119.5996,'north',0],['taiyuan','太原','山西',37.8706,112.5489,'north',0],['datong','大同','山西',40.0768,113.3001,'north',0],['hohhot','呼和浩特','内蒙古',40.8426,111.7492,'north',0],['baotou','包头','内蒙古',40.6574,109.8404,'north',0],['shenyang','沈阳','辽宁',41.8057,123.4315,'northeast',0],['dalian','大连','辽宁',38.9140,121.6147,'north',0],['changchun','长春','吉林',43.8171,125.3235,'northeast',0],['jilin','吉林','吉林',43.8379,126.5496,'northeast',0],['daqing','大庆','黑龙江',46.5893,125.1038,'northeast',0],['luoyang','洛阳','河南',34.6197,112.4540,'north',0],['kaifeng','开封','河南',34.7973,114.3076,'north',0],['nanyang','南阳','河南',32.9906,112.5283,'central',0],['yichang','宜昌','湖北',30.6919,111.2865,'central',0],['xiangyang','襄阳','湖北',32.0090,112.1224,'central',0],['zhuzhou','株洲','湖南',27.8274,113.1338,'central',0],['hengyang','衡阳','湖南',26.8932,112.5719,'central',0],['zhangjiajie','张家界','湖南',29.1171,110.4792,'central',0],['dongguan','东莞','广东',23.0207,113.7518,'south',0],['foshan','佛山','广东',23.0215,113.1214,'south',0],['zhuhai','珠海','广东',22.2710,113.5767,'south',0],['zhongshan','中山','广东',22.5176,113.3928,'south',0],['huizhou','惠州','广东',23.1118,114.4162,'south',0],['shantou','汕头','广东',23.3541,116.6820,'south',0],['zhanjiang','湛江','广东',21.2707,110.3594,'tropical',0],['nanning','南宁','广西',22.8170,108.3665,'south',0],['guilin','桂林','广西',25.2736,110.2902,'south',0],['liuzhou','柳州','广西',24.3255,109.4159,'south',0],['beihai','北海','广西',21.4811,109.1199,'tropical',0],['haikou','海口','海南',20.0440,110.1999,'tropical',0],['mianyang','绵阳','四川',31.4675,104.6791,'southwest',0],['leshan','乐山','四川',29.5521,103.7656,'southwest',0],['yibin','宜宾','四川',28.7518,104.6434,'southwest',0],['guiyang','贵阳','贵州',26.6470,106.6302,'southwest',0],['zunyi','遵义','贵州',27.7257,106.9274,'southwest',0],['dali','大理','云南',25.6065,100.2676,'plateau',0],['lijiang','丽江','云南',26.8550,100.2278,'plateau',0],['xishuangbanna','西双版纳','云南',22.0089,100.7974,'tropical',0],['lhasa','拉萨','西藏',29.6500,91.1000,'plateau',0],['baoji','宝鸡','陕西',34.3620,107.2375,'northwest',0],['xianyang','咸阳','陕西',34.3296,108.7090,'northwest',0],['lanzhou','兰州','甘肃',36.0611,103.8343,'northwest',0],['xining','西宁','青海',36.6171,101.7782,'northwest',0],['yinchuan','银川','宁夏',38.4872,106.2309,'northwest',0],['urumqi','乌鲁木齐','新疆',43.8256,87.6168,'northwest',0],['kashgar','喀什','新疆',39.4677,75.9898,'northwest',0],['hongkong','香港','香港',22.3193,114.1694,'south',0],['macau','澳门','澳门',22.1987,113.5439,'south',0],['taipei','台北','台湾',25.0330,121.5654,'south',0],['kaohsiung','高雄','台湾',22.6273,120.3014,'tropical',0],['taichung','台中','台湾',24.1477,120.6736,'south',0],['taizhou_js','泰州','江苏',32.4558,119.9231,'east',0],['lianyungang','连云港','江苏',34.5967,119.2216,'east',0],['yancheng','盐城','江苏',33.3474,120.1636,'east',0],['zhenjiang','镇江','江苏',32.1879,119.4258,'east',0],['quzhou','衢州','浙江',28.9358,118.8744,'east',0],['lishui','丽水','浙江',28.4676,119.9228,'east',0]];
+    const CITIES=RAW_CITIES.map(([id,name,province,lat,lon,zone,hot])=>{const d=CLIMATE_ZONE_DEFAULTS[zone]||CLIMATE_ZONE_DEFAULTS.east;return{id,name,province,lat,lon,zone,hot:Boolean(hot),seasonalTemp:d.temp,seasonalWeather:d.weather};});
+    function getCityById(id){return CITIES.find((c)=>c.id===id)||CITIES[0];}
+
+    const PLANT_SPECIES=[
+      {id:'monstera',name:'龟背竹',latin:'Monstera deliciosa',category:'foliage',categoryLabel:'观叶绿植',baseIntervalDays:7,dormancyProfile:'tropical',moistureProfile:'balanced',coldTolerance:8,heatAlertTemp:34,wateringPrinciple:'见干见湿',lightPreference:'明亮散射光，忌烈日直晒',defaultLocation:'bright_window',defaultPot:'terracotta',defaultSize:'large',defaultSoil:'universal',summary:'耐阴好养的热带大叶精灵，表土下 2-3cm 干透再浇透，喜擦叶与微湿空气。',tips:['插入手指第二关节，干爽不粘泥再浇透。','气生根不要剪断，可顺攀爬柱引导。','冬季低于 10°C 明显停长，拉长周期防黑叶。']},
+      {id:'pothos',name:'绿萝',latin:'Epipremnum aureum',category:'foliage',categoryLabel:'垂吊绿植',baseIntervalDays:5,dormancyProfile:'tropical',moistureProfile:'balanced',coldTolerance:10,heatAlertTemp:34,wateringPrinciple:'表土微干即浇',lightPreference:'耐半阴，窗边散光叶色更亮',defaultLocation:'indoor_shade',defaultPot:'ceramic',defaultSize:'medium',defaultSoil:'universal',summary:'生命力旺盛的室内瀑布，缺水时叶片轻微发软低垂，浇透后几小时挺立。',tips:['叶片微蔫是缺水信号，及时补水即可。','10°C 以下极易受冻，冬夜远离冷风窗缝。','干燥季可给叶面喷雾减少焦尖。']},
+      {id:'succulent',name:'多肉植物',latin:'Echeveria elegans',category:'drought',categoryLabel:'多肉多浆',baseIntervalDays:14,dormancyProfile:'succulent',moistureProfile:'drought',coldTolerance:5,heatAlertTemp:33,wateringPrinciple:'干透浇透 · 宁干勿湿',lightPreference:'喜充足直射光与大温差',defaultLocation:'south_balcony',defaultPot:'terracotta',defaultSize:'small',defaultSoil:'gritty',summary:'肥厚叶片自带小水库，轻捏底层叶片微皱变软再给水，最怕闷热潮湿。',tips:['高于 33°C 半休眠，请控水通风避开叶心。','红陶盆配高颗粒土能大幅降低黑腐风险。','春秋多晒太阳温差大，叶尖易出果冻色。']},
+      {id:'snake_plant',name:'虎皮兰',latin:'Dracaena trifasciata',category:'drought',categoryLabel:'耐旱观叶',baseIntervalDays:16,dormancyProfile:'succulent',moistureProfile:'drought',coldTolerance:8,heatAlertTemp:36,wateringPrinciple:'彻底干透再浇',lightPreference:'散光或半阴均可，极耐旱',defaultLocation:'indoor_shade',defaultPot:'ceramic',defaultSize:'medium',defaultSoil:'gritty',summary:'公认的“懒人守护神”，肉质根系极怕积水，宁干勿湿。',tips:['沿盆边慢慢浇，千万不要倒进叶芯。','冬天低于 12°C 可 25-30 天少量给水。','湿软布擦拭叶片保持虎纹清晰。']},
+      {id:'fiddle_leaf',name:'琴叶榕',latin:'Ficus lyrata',category:'foliage',categoryLabel:'网红乔木',baseIntervalDays:7,dormancyProfile:'tropical',moistureProfile:'balanced',coldTolerance:10,heatAlertTemp:35,wateringPrinciple:'干湿交替 · 怕涝',lightPreference:'明亮柔和散光，忌频繁换位',defaultLocation:'bright_window',defaultPot:'ceramic',defaultSize:'large',defaultSoil:'universal',summary:'小提琴般的舒展大叶，喜欢稳定的光照位置与干湿分明的浇水节奏。',tips:['盆土七八成干浇透，及时倒空底托积水。','每两周转盆 90° 让株型更挺拔。','保持规律浇水可减少新叶水肿红斑。']},
+      {id:'money_tree',name:'发财树',latin:'Pachira aquatica',category:'foliage',categoryLabel:'木本绿植',baseIntervalDays:11,dormancyProfile:'tropical',moistureProfile:'drought',coldTolerance:10,heatAlertTemp:35,wateringPrinciple:'宁干勿湿 · 控水',lightPreference:'明亮散射光，忌强光暴晒',defaultLocation:'bright_window',defaultPot:'ceramic',defaultSize:'large',defaultSoil:'gritty',summary:'粗壮树干能储水，根系浅小，宁可晚两天也不要积水烂干。',tips:['轻捏树干基部应坚实；发软需停水查根。','平时多喷雾增湿，浇土要克制。','冬季忌冷风直吹，移至温暖室内。']},
+      {id:'orchid',name:'蝴蝶兰',latin:'Phalaenopsis',category:'flower',categoryLabel:'气质花卉',baseIntervalDays:8,dormancyProfile:'tropical',moistureProfile:'balanced',coldTolerance:12,heatAlertTemp:32,wateringPrinciple:'看根浇水 · 水苔微干',lightPreference:'柔和散光，忌阳光直射',defaultLocation:'bright_window',defaultPot:'plastic',defaultSize:'small',defaultSoil:'moss',summary:'透明盆最方便观察：气根由翠绿变银白就是想喝水了。',tips:['水苔干爽不潮、根系泛银白时沿盆边浸润。','花苞和叶心严禁沾水防烂心。','耐寒线较高（12°C），降温早搬回室内。']},
+      {id:'rose',name:'开花月季',latin:'Rosa chinensis',category:'flower',categoryLabel:'阳台花卉',baseIntervalDays:3,dormancyProfile:'temperate',moistureProfile:'thirsty',coldTolerance:0,heatAlertTemp:35,wateringPrinciple:'大水大肥 · 见干即浇',lightPreference:'全日照南阳台，越晒越爱开',defaultLocation:'south_balcony',defaultPot:'terracotta',defaultSize:'medium',defaultSoil:'universal',summary:'阳台勤花小水牛！阳光越足、花苞越多，需水量越大。',tips:['表土发白即浇透，避免花苞垂头。','耐寒力强，冬季落叶休眠可大幅减水。','尽量浇土里，减少夜间打湿叶片防黑斑。']},
+      {id:'peace_lily',name:'白掌',latin:'Spathiphyllum',category:'flower',categoryLabel:'净叶观花',baseIntervalDays:4,dormancyProfile:'tropical',moistureProfile:'thirsty',coldTolerance:10,heatAlertTemp:33,wateringPrinciple:'喜湿润 · 微垂即浇',lightPreference:'室内柔和散光，耐阴极佳',defaultLocation:'indoor_shade',defaultPot:'ceramic',defaultSize:'medium',defaultSoil:'peat',summary:'自带“渴了会低头”的贴心提醒功能，给水后很快挺拔如初。',tips:['叶片微垂时浇透，几小时内立刻精神。','干燥季可在盆旁放小碟水增湿。','避开强光暴晒，防止白花变绿黄叶。']},
+      {id:'calathea',name:'孔雀竹芋',latin:'Goeppertia makoyana',category:'foliage',categoryLabel:'彩叶观叶',baseIntervalDays:5,dormancyProfile:'tropical',moistureProfile:'balanced',coldTolerance:12,heatAlertTemp:32,wateringPrinciple:'保持微润 · 喜高湿',lightPreference:'柔和散光，忌强光直晒',defaultLocation:'bright_window',defaultPot:'ceramic',defaultSize:'medium',defaultSoil:'peat',summary:'会“祈祷”的油画叶片，偏爱晾晒过的温和软水与湿润空气。',tips:['自来水静置一天后再浇，减少焦边。','表土微干深处略潮时补水，别彻底干透。','怕干风与 12°C 以下低温。']},
+      {id:'spider_plant',name:'吊兰',latin:'Chlorophytum comosum',category:'foliage',categoryLabel:'垂吊观叶',baseIntervalDays:5,dormancyProfile:'tropical',moistureProfile:'balanced',coldTolerance:6,heatAlertTemp:35,wateringPrinciple:'见干见湿 · 肉根蓄水',lightPreference:'散射光最佳，较耐阴',defaultLocation:'bright_window',defaultPot:'ceramic',defaultSize:'medium',defaultSoil:'universal',summary:'飘逸弧形叶与可爱小走茎，地下肉质根蓄水力强，新手入门首选。',tips:['表土干了再浇透，积水易黑尖。','空气太干时轻喷水雾缓解干尖。','走茎长气生根后剪下即可轻松繁殖。']},
+      {id:'aloe',name:'芦荟',latin:'Aloe vera',category:'drought',categoryLabel:'多浆药用',baseIntervalDays:14,dormancyProfile:'succulent',moistureProfile:'drought',coldTolerance:5,heatAlertTemp:36,wateringPrinciple:'干透浇透 · 极怕涝',lightPreference:'喜明亮阳光，耐半阴',defaultLocation:'south_balcony',defaultPot:'terracotta',defaultSize:'medium',defaultSoil:'gritty',summary:'叶片 95% 都是水的天然急救小绿植，控水晒太阳长得更紧凑。',tips:['叶片微微变薄发软再浇水。','冬季低于 8°C 几乎断水防化水。','采摘时从外围基部干净切取。']},
+      {id:'rubber_plant',name:'橡皮树',latin:'Ficus elastica',category:'foliage',categoryLabel:'厚叶观叶',baseIntervalDays:8,dormancyProfile:'tropical',moistureProfile:'balanced',coldTolerance:8,heatAlertTemp:35,wateringPrinciple:'干透大半再浇透',lightPreference:'明亮散光或早晚温和直射',defaultLocation:'bright_window',defaultPot:'ceramic',defaultSize:'large',defaultSoil:'universal',summary:'革质厚叶自带油亮光泽，酒红色新芽鞘优雅大气且极耐造。',tips:['盆土七八成干再浇透，切忌长期潮湿。','光照越足叶色越深邃发亮。','湿布擦叶可保持打蜡般质感。']},
+      {id:'cactus',name:'仙人球',latin:'Echinopsis',category:'drought',categoryLabel:'沙漠仙人掌',baseIntervalDays:20,dormancyProfile:'succulent',moistureProfile:'drought',coldTolerance:4,heatAlertTemp:38,wateringPrinciple:'彻底干透再浇',lightPreference:'全日照南阳台，越晒越爱开花',defaultLocation:'south_balcony',defaultPot:'terracotta',defaultSize:'small',defaultSoil:'gritty',summary:'圆滚滚的阳光小刺猬，不怕忘浇水，只怕爱得太满。',tips:['彻底干透再等两三天浇透，别淋球体绒毛。','冬季休眠可断水 1 个月利促花。','红陶盆 + 高颗粒土通风第一。']},
+      {id:'hydrangea',name:'绣球花',latin:'Hydrangea macrophylla',category:'flower',categoryLabel:'喜水花灌木',baseIntervalDays:2,dormancyProfile:'temperate',moistureProfile:'thirsty',coldTolerance:0,heatAlertTemp:31,wateringPrinciple:'大水伺候 · 绝不旱着',lightPreference:'早晚柔和直射，盛夏必须遮阴',defaultLocation:'bright_window',defaultPot:'plastic',defaultSize:'large',defaultSoil:'peat',summary:'鼎鼎大名的“水桶花”，花期晴热甚至需早晚查土补水。',tips:['春夏蒸腾惊人，缺水几小时就会垂头。','30°C 以上及时遮阴避开正午烈日。','冬季落叶休眠后大幅减水即可过冬。']},
+      {id:'jasmine',name:'茉莉花',latin:'Jasminum sambac',category:'flower',categoryLabel:'芳香花卉',baseIntervalDays:3,dormancyProfile:'tropical',moistureProfile:'thirsty',coldTolerance:5,heatAlertTemp:37,wateringPrinciple:'见干即浇 · 喜阳喜水',lightPreference:'晒不死的茉莉，全日照最香',defaultLocation:'south_balcony',defaultPot:'terracotta',defaultSize:'medium',defaultSoil:'universal',summary:'晒太阳就会满阳台飘香的夏日限定，花后轻剪迅速复花。',tips:['盛夏晴天常需每天清晨浇透。','喜微酸土，偶尔补铁防新叶发黄。','冬天低于 6°C 搬入室内控水。']},
+      {id:'clivia',name:'君子兰',latin:'Clivia miniata',category:'flower',categoryLabel:'肉根观花',baseIntervalDays:10,dormancyProfile:'tropical',moistureProfile:'drought',coldTolerance:8,heatAlertTemp:31,wateringPrinciple:'宁干勿湿 · 忌浇叶心',lightPreference:'柔和散射光，忌强光灼伤',defaultLocation:'bright_window',defaultPot:'terracotta',defaultSize:'medium',defaultSoil:'gritty',summary:'叶片如折扇的儒雅花友，白胖肉质根极怕闷烂。',tips:['沿盆边浇，绝对不要灌进叶芯防烂心。','每周转盆 180° 避免叶片歪长。','夏季高于 30°C 阴凉通风控水停肥。']},
+      {id:'mint',name:'薄荷',latin:'Mentha',category:'herb',categoryLabel:'清凉香草',baseIntervalDays:2,dormancyProfile:'temperate',moistureProfile:'thirsty',coldTolerance:0,heatAlertTemp:35,wateringPrinciple:'喜大水 · 盆土常润',lightPreference:'充足阳光 + 良好通风',defaultLocation:'south_balcony',defaultPot:'plastic',defaultSize:'medium',defaultSoil:'peat',summary:'随手掐两片就能泡饮的阳台小霸王，越掐越爆盆！',tips:['喝水狂魔，晴天 1-2 天浇透。','常给顶端打顶摘心防徒长。','极耐寒，春天浇水就能重新冒芽。']},
+      {id:'bird_of_paradise',name:'天堂鸟',latin:'Strelitzia nicolai',category:'foliage',categoryLabel:'大型观叶',baseIntervalDays:7,dormancyProfile:'tropical',moistureProfile:'balanced',coldTolerance:8,heatAlertTemp:35,wateringPrinciple:'见干见湿 · 透水防积',lightPreference:'喜明亮阳光与散射光',defaultLocation:'bright_window',defaultPot:'ceramic',defaultSize:'large',defaultSoil:'universal',summary:'自带度假酒店氛围感的优雅阔叶，叶片轻裂是自然天性。',tips:['盆深土厚，用木筷插 5cm 测干湿最准。','卷边多因缺水或过干，及时浇透喷雾。','冬季保持 10°C 以上才能油绿挺拔。']},
+      {id:'kalanchoe',name:'长寿花',latin:'Kalanchoe blossfeldiana',category:'drought',categoryLabel:'多浆开花',baseIntervalDays:10,dormancyProfile:'succulent',moistureProfile:'drought',coldTolerance:6,heatAlertTemp:33,wateringPrinciple:'干透浇透 · 控水促花',lightPreference:'秋冬春多晒太阳，夏遮阴',defaultLocation:'south_balcony',defaultPot:'terracotta',defaultSize:'small',defaultSoil:'gritty',summary:'花期超长的冬日小太阳，肉质叶片耐旱，满头花球超治愈。',tips:['宁干勿湿，叶片微软再浇透。','夏休眠遮阴通风控水防黑腐。','花败及时剪残花可再憋二茬花苞。']},
+      {id:'custom',name:'自定义植物',latin:'Custom Plant',category:'foliage',categoryLabel:'自定义',baseIntervalDays:7,dormancyProfile:'tropical',moistureProfile:'balanced',coldTolerance:8,heatAlertTemp:34,wateringPrinciple:'见干见湿 · 自由设定',lightPreference:'根据植物习性自由调整',defaultLocation:'bright_window',defaultPot:'ceramic',defaultSize:'medium',defaultSoil:'universal',summary:'可自由命名、调整基准天数，或用 AI 拍照识花自动填充！',tips:['可用 +/- 微调单盆春秋基准天数。','记满 3 次以上浇水可触发习惯校准。']}
+    ];
+    function getSpeciesById(id){return PLANT_SPECIES.find((s)=>s.id===id)||PLANT_SPECIES[0];}
+
+    const INK='#3A2F26';
+    const PLANT_SVGS={
+      monstera:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="28" ry="5" fill="#E6DAC4"/><path d="M58 76 C52 60,34 50,26 36 C21 27,29 19,39 24 C49 29,56 44,58 60" fill="#75A372" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 31 L46 39 M34 38 L42 44" stroke="#FAF5E9" stroke-width="2.2" stroke-linecap="round"/><path d="M62 74 C67 54,79 34,93 29 C104 25,107 40,99 52 C92 63,76 70,64 74" fill="#5B8A5E" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M97 38 L85 45 M96 47 L84 52" stroke="#FAF5E9" stroke-width="2.4" stroke-linecap="round"/><path d="M60 76 C60 64,58 52,57 44" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><path d="M57 52 C40 52,31 35,38 22 C44 12,55 12,58 18 C62 11,75 13,80 24 C86 38,76 53,57 52 Z" fill="#639664" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M39 30 L48 33 M40 40 L49 39 M78 29 L68 33 M76 40 L67 40" stroke="#FAF5E9" stroke-width="2.6" stroke-linecap="round"/><path d="M58 50 L58 21" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/><path d="M39 76 L81 76 L76 104 C75.5 106.5 73 108 70 108 L50 108 C47 108 44.5 106.5 44 104 Z" fill="#D98B66" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><rect x="35" y="70" width="50" height="9" rx="4" fill="#E39D7B" stroke="${INK}" stroke-width="2"/></svg>`,
+      pothos:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="26" ry="5" fill="#E6DAC4"/><path d="M40 66 L80 66 L76 102 C75 106 72 108 68 108 L52 108 C48 108 45 106 44 102 Z" fill="#F4ECDC" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M43 87 Q60 93 77 87" stroke="#D4B483" stroke-width="2" stroke-linecap="round"/><rect x="36" y="60" width="48" height="8" rx="4" fill="#FFFDF7" stroke="${INK}" stroke-width="2"/><path d="M58 60 C55 44,42 36,46 27 C50 20,61 25,60 35 C63 24,75 23,76 32 C77 41,64 49,60 60" fill="#7AB06F" stroke="${INK}" stroke-width="1.9" stroke-linejoin="round"/><path d="M46 60 C35 51,25 41,31 33 C37 26,48 35,48 47" fill="#5B8A5E" stroke="${INK}" stroke-width="1.9" stroke-linejoin="round"/><path d="M72 60 C82 48,93 41,88 33 C83 26,72 34,70 46" fill="#689B65" stroke="${INK}" stroke-width="1.9" stroke-linejoin="round"/><path d="M42 64 C32 72,26 84,30 98" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/><path d="M35 73 C24 70,20 79,27 84 C32 87,36 80,35 73 Z" fill="#7AB06F" stroke="${INK}" stroke-width="1.8"/><path d="M31 89 C22 92,24 103,33 102 C38 101,37 92,31 89 Z" fill="#5B8A5E" stroke="${INK}" stroke-width="1.8"/><path d="M77 65 C88 73,93 85,86 99" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/><path d="M84 74 C95 72,98 81,91 86 C85 89,82 81,84 74 Z" fill="#89BD7A" stroke="${INK}" stroke-width="1.8"/><path d="M87 90 C96 94,92 104,83 102 C79 100,81 92,87 90 Z" fill="#639664" stroke="${INK}" stroke-width="1.8"/><path d="M55 62 C49 52,60 44,66 53 C70 59,61 67,55 62 Z" fill="#89BD7A" stroke="${INK}" stroke-width="1.8"/></svg>`,
+      succulent:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="28" ry="5" fill="#E6DAC4"/><path d="M60 72 C42 74,24 62,26 51 C28 43,44 46,56 58" fill="#88AE95" stroke="${INK}" stroke-width="2"/><path d="M60 72 C78 74,96 62,94 51 C92 43,76 46,64 58" fill="#88AE95" stroke="${INK}" stroke-width="2"/><path d="M58 68 C45 58,35 42,42 34 C48 28,59 38,60 54" fill="#9BBFA6" stroke="${INK}" stroke-width="2"/><path d="M62 68 C75 58,85 42,78 34 C72 28,61 38,60 54" fill="#9BBFA6" stroke="${INK}" stroke-width="2"/><path d="M60 70 C50 66,37 58,41 49 C45 42,56 50,60 62" fill="#A9CCB4" stroke="${INK}" stroke-width="1.9"/><path d="M60 70 C70 66,83 58,79 49 C75 42,64 50,60 62" fill="#A9CCB4" stroke="${INK}" stroke-width="1.9"/><path d="M60 68 C53 56,53 40,60 35 C67 40,67 56,60 68 Z" fill="#B9D7C2" stroke="${INK}" stroke-width="1.9"/><circle cx="60" cy="36" r="2.2" fill="#DC877E"/><circle cx="42" cy="35" r="2" fill="#DC877E"/><circle cx="78" cy="35" r="2" fill="#DC877E"/><path d="M34 74 L86 74 L80 103 C79 106.5 76 108 72 108 L48 108 C44 108 41 106.5 40 103 Z" fill="#D59B78" stroke="${INK}" stroke-width="2"/><rect x="31" y="68" width="58" height="9" rx="4.5" fill="#E3AE8E" stroke="${INK}" stroke-width="2"/><path d="M48 89 Q54 85 60 89 T72 89" stroke="#FAF5E9" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+      snake_plant:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="26" ry="5" fill="#E6DAC4"/><path d="M47 74 C43 52,41 34,46 18 C51 31,55 52,54 74 Z" fill="#5D845B" stroke="${INK}" stroke-width="2"/><path d="M68 74 C67 52,71 32,77 20 C81 35,79 56,75 74 Z" fill="#5D845B" stroke="${INK}" stroke-width="2"/><path d="M53 76 C51 48,54 24,60 12 C67 24,69 48,67 76 Z" fill="#77A16E" stroke="#D9B65B" stroke-width="3.2"/><path d="M53 76 C51 48,54 24,60 12 C67 24,69 48,67 76 Z" stroke="${INK}" stroke-width="1.8"/><path d="M56 32 Q60 29 64 32 M55 44 Q60 41 65 44 M54 57 Q60 54 66 57" stroke="#3E6140" stroke-width="2.2" stroke-linecap="round"/><path d="M42 75 C36 58,34 45,37 35 C43 44,48 58,49 75 Z" fill="#6D9868" stroke="${INK}" stroke-width="1.9"/><path d="M72 75 C78 60,84 48,84 38 C76 47,71 59,68 75 Z" fill="#6D9868" stroke="${INK}" stroke-width="1.9"/><path d="M39 74 L81 74 L77 104 C76.5 106.5 74 108 71 108 L49 108 C46 108 43.5 106.5 43 104 Z" fill="#EFE6D5" stroke="${INK}" stroke-width="2"/><path d="M41 85 L79 85 M42 95 L78 95" stroke="#5B8A5E" stroke-width="2.2" opacity="0.65"/><rect x="36" y="69" width="48" height="8" rx="3.5" fill="#FFFDF7" stroke="${INK}" stroke-width="2"/></svg>`,
+      fiddle_leaf:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="26" ry="5" fill="#E6DAC4"/><path d="M60 76 L60 34" stroke="#7A5A43" stroke-width="4.2" stroke-linecap="round"/><path d="M58 57 C45 55,31 54,29 44 C28 37,36 37,34 32 C32 26,44 25,51 34 C56 41,56 50,58 57 Z" fill="#548255" stroke="${INK}" stroke-width="1.9"/><path d="M62 55 C75 54,89 52,91 42 C92 35,84 35,86 30 C88 24,76 23,69 32 C64 39,64 48,62 55 Z" fill="#639664" stroke="${INK}" stroke-width="1.9"/><path d="M60 38 C52 33,47 22,52 16 C56 11,64 11,68 16 C73 22,68 33,60 38 Z" fill="#73A86E" stroke="${INK}" stroke-width="1.9"/><path d="M40 74 L80 74 L76 104 C75.5 106.5 73 108 70 108 L50 108 C47 108 44.5 106.5 44 104 Z" fill="#DFC195" stroke="${INK}" stroke-width="2"/><path d="M42 84 L78 84 M43 94 L77 94 M52 74 L50 108 M68 74 L70 108" stroke="#A88455" stroke-width="1.4" opacity="0.7"/><rect x="37" y="69" width="46" height="7" rx="3.5" fill="#EAD1AA" stroke="${INK}" stroke-width="2"/></svg>`,
+      money_tree:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="26" ry="5" fill="#E6DAC4"/><path d="M51 75 C49 62,56 54,58 44 C60 54,68 62,66 75 Z" fill="#C19A72" stroke="${INK}" stroke-width="2"/><path d="M55 74 C60 66,63 58,60 45 M63 74 C58 66,55 58,59 48" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/><path d="M60 45 C47 45,34 39,32 32 C39 29,50 33,60 42" fill="#639664" stroke="${INK}" stroke-width="1.8"/><path d="M60 45 C73 45,86 39,88 32 C81 29,70 33,60 42" fill="#639664" stroke="${INK}" stroke-width="1.8"/><path d="M60 44 C49 34,41 22,46 15 C53 18,59 29,60 42" fill="#77AA6F" stroke="${INK}" stroke-width="1.8"/><path d="M60 44 C71 34,79 22,74 15 C67 18,61 29,60 42" fill="#77AA6F" stroke="${INK}" stroke-width="1.8"/><path d="M60 43 C55 29,56 15,60 11 C64 15,65 29,60 43 Z" fill="#89BC7A" stroke="${INK}" stroke-width="1.8"/><path d="M39 75 L81 75 C83 90,79 105,68 108 L52 108 C41 105,37 90,39 75 Z" fill="#B9CFC0" stroke="${INK}" stroke-width="2"/><rect x="37" y="70" width="46" height="7" rx="3.5" fill="#CFE0D4" stroke="${INK}" stroke-width="2"/></svg>`,
+      orchid:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="26" ry="5" fill="#E6DAC4"/><path d="M58 75 C44 74,29 66,31 58 C34 52,49 60,58 71" fill="#5B8A5E" stroke="${INK}" stroke-width="1.9"/><path d="M62 75 C76 74,91 66,89 58 C86 52,71 60,62 71" fill="#6A9A6B" stroke="${INK}" stroke-width="1.9"/><path d="M60 73 C58 50,58 26,73 20 C84 16,92 22,92 31" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><g transform="translate(65,29)"><ellipse cx="-8" cy="0" rx="8" ry="6" fill="#F4C7CF" stroke="${INK}" stroke-width="1.6"/><ellipse cx="8" cy="0" rx="8" ry="6" fill="#F4C7CF" stroke="${INK}" stroke-width="1.6"/><ellipse cx="0" cy="-7" rx="5" ry="6" fill="#FADEE3" stroke="${INK}" stroke-width="1.6"/><circle cx="0" cy="1" r="3.4" fill="#D97A8B" stroke="${INK}" stroke-width="1.3"/></g><g transform="translate(83,21) scale(0.85)"><ellipse cx="-8" cy="0" rx="8" ry="6" fill="#F4C7CF" stroke="${INK}" stroke-width="1.7"/><ellipse cx="8" cy="0" rx="8" ry="6" fill="#F4C7CF" stroke="${INK}" stroke-width="1.7"/><ellipse cx="0" cy="-7" rx="5" ry="6" fill="#FADEE3" stroke="${INK}" stroke-width="1.7"/><circle cx="0" cy="1" r="3.4" fill="#D97A8B" stroke="${INK}" stroke-width="1.4"/></g><circle cx="92" cy="34" r="4.2" fill="#E89FAD" stroke="${INK}" stroke-width="1.6"/><path d="M40 75 L80 75 L75 104 C74.5 106.5 72 108 69 108 L51 108 C48 108 45.5 106.5 45 104 Z" fill="#F2ECE0" stroke="${INK}" stroke-width="2"/><path d="M51 86 C54 94,58 98,63 92 C67 88,69 95,67 101" stroke="#8EB387" stroke-width="2" stroke-linecap="round" opacity="0.75"/><rect x="37" y="70" width="46" height="7" rx="3.5" fill="#FFFDF7" stroke="${INK}" stroke-width="2"/></svg>`,
+      rose:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="26" ry="5" fill="#E6DAC4"/><path d="M60 74 L60 36 M60 60 L42 44 M60 56 L79 42" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><path d="M46 57 C36 56,30 50,35 46 C41 44,48 49,48 56 Z" fill="#5B8A5E" stroke="${INK}" stroke-width="1.7"/><path d="M74 55 C84 54,90 48,85 44 C79 42,72 47,72 54 Z" fill="#5B8A5E" stroke="${INK}" stroke-width="1.7"/><circle cx="60" cy="27" r="12" fill="#E8887F" stroke="${INK}" stroke-width="2"/><path d="M54 27 C54 22,65 21,66 27 C66 32,57 33,57 27 C57 24,62 24,62 27" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/><circle cx="40" cy="39" r="8.5" fill="#F0A597" stroke="${INK}" stroke-width="1.8"/><path d="M80 43 C74 39,74 30,81 28 C87 30,87 39,80 43 Z" fill="#DF776E" stroke="${INK}" stroke-width="1.8"/><path d="M39 74 L81 74 L76 104 C75.5 106.5 73 108 70 108 L50 108 C47 108 44.5 106.5 44 104 Z" fill="#D47A53" stroke="${INK}" stroke-width="2"/><rect x="36" y="69" width="48" height="8" rx="4" fill="#E3926D" stroke="${INK}" stroke-width="2"/></svg>`,
+      peace_lily:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="26" ry="5" fill="#E6DAC4"/><path d="M56 75 C39 67,27 52,33 40 C42 42,54 55,58 72" fill="#4E7E56" stroke="${INK}" stroke-width="1.9"/><path d="M64 75 C81 67,93 52,87 40 C78 42,66 55,62 72" fill="#5B8A5E" stroke="${INK}" stroke-width="1.9"/><path d="M63 72 L68 35" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M68 38 C59 35,59 18,70 14 C79 19,77 35,68 38 Z" fill="#FFFDF7" stroke="${INK}" stroke-width="1.9"/><path d="M68 34 L69 22" stroke="#E5C068" stroke-width="3.2" stroke-linecap="round"/><path d="M54 72 L45 40" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/><path d="M45 42 C38 39,39 26,47 23 C54 27,52 40,45 42 Z" fill="#FFFDF7" stroke="${INK}" stroke-width="1.8"/><path d="M45 38 L46 30" stroke="#E5C068" stroke-width="2.6" stroke-linecap="round"/><path d="M40 75 L80 75 L76 104 C75.5 106.5 73 108 70 108 L50 108 C47 108 44.5 106.5 44 104 Z" fill="#F2E9D8" stroke="${INK}" stroke-width="2"/><rect x="37" y="70" width="46" height="7" rx="3.5" fill="#FFFDF7" stroke="${INK}" stroke-width="2"/></svg>`,
+      calathea:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="26" ry="5" fill="#E6DAC4"/><path d="M58 75 L42 46 M62 75 L78 46 M60 75 L60 36" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><ellipse cx="39" cy="40" rx="11" ry="17" transform="rotate(-24 39 40)" fill="#7EB082" stroke="${INK}" stroke-width="1.9"/><ellipse cx="81" cy="40" rx="11" ry="17" transform="rotate(24 81 40)" fill="#6C9E72" stroke="${INK}" stroke-width="1.9"/><ellipse cx="60" cy="30" rx="13" ry="19" fill="#9BC497" stroke="${INK}" stroke-width="2"/><path d="M60 16 L60 44 M54 24 L60 27 L66 24 M53 32 L60 35 L67 32" stroke="#3B6142" stroke-width="2" stroke-linecap="round"/><ellipse cx="60" cy="56" rx="9" ry="11" fill="#8B5A68" stroke="${INK}" stroke-width="1.8"/><path d="M40 75 L80 75 L76 104 C75.5 106.5 73 108 70 108 L50 108 C47 108 44.5 106.5 44 104 Z" fill="#9EB6A1" stroke="${INK}" stroke-width="2"/><rect x="37" y="70" width="46" height="7" rx="3.5" fill="#B5C9B7" stroke="${INK}" stroke-width="2"/></svg>`,
+      spider_plant:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="26" ry="5" fill="#E6DAC4"/><path d="M58 66 C44 46,26 42,18 54 C30 52,44 57,54 70" fill="#79AD70" stroke="${INK}" stroke-width="1.8"/><path d="M62 66 C76 46,94 42,102 54 C90 52,76 57,66 70" fill="#79AD70" stroke="${INK}" stroke-width="1.8"/><path d="M56 66 C46 38,34 26,27 31 C36 39,46 51,55 68" fill="#8CC07E" stroke="${INK}" stroke-width="1.8"/><path d="M64 66 C74 38,86 26,93 31 C84 39,74 51,65 68" fill="#8CC07E" stroke="${INK}" stroke-width="1.8"/><path d="M59 66 C56 38,56 22,60 15 C64 22,64 38,61 66" fill="#9DD08E" stroke="${INK}" stroke-width="1.8"/><path d="M35 39 C42 46,48 54,53 63 M85 39 C78 46,72 54,67 63 M60 22 L60 58" stroke="#FAF5E9" stroke-width="1.8" stroke-linecap="round"/><path d="M74 58 C88 64,96 76,93 88" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/><path d="M93 88 L86 94 M93 88 L93 97 M93 88 L100 94" stroke="#689B65" stroke-width="2.2" stroke-linecap="round"/><path d="M40 71 L80 71 L76 104 C75.5 106.5 73 108 70 108 L50 108 C47 108 44.5 106.5 44 104 Z" fill="#E8DFCE" stroke="${INK}" stroke-width="2"/><rect x="36" y="66" width="48" height="8" rx="4" fill="#FFFDF7" stroke="${INK}" stroke-width="2"/></svg>`,
+      aloe:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="26" ry="5" fill="#E6DAC4"/><path d="M53 74 C40 60,28 46,26 32 C38 40,49 54,57 72 Z" fill="#6F9F7B" stroke="${INK}" stroke-width="1.9"/><path d="M67 74 C80 60,92 46,94 32 C82 40,71 54,63 72 Z" fill="#6F9F7B" stroke="${INK}" stroke-width="1.9"/><path d="M55 74 C49 52,48 30,52 16 C60 32,62 52,62 74 Z" fill="#82B28D" stroke="${INK}" stroke-width="1.9"/><path d="M60 74 C63 50,68 30,75 20 C75 38,70 56,65 74 Z" fill="#8CC096" stroke="${INK}" stroke-width="1.9"/><path d="M44 74 C35 66,26 58,22 52 C33 54,44 62,52 74 Z" fill="#95C59E" stroke="${INK}" stroke-width="1.8"/><path d="M76 74 C85 66,94 58,98 52 C87 54,76 62,68 74 Z" fill="#95C59E" stroke="${INK}" stroke-width="1.8"/><path d="M38 74 L82 74 L77 104 C76.5 106.5 74 108 71 108 L49 108 C46 108 43.5 106.5 43 104 Z" fill="#D4845E" stroke="${INK}" stroke-width="2"/><rect x="34" y="69" width="52" height="8" rx="4" fill="#E39B76" stroke="${INK}" stroke-width="2"/></svg>`,
+      rubber_plant:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="26" ry="5" fill="#E6DAC4"/><path d="M60 75 L60 28" stroke="#6E4E3D" stroke-width="4" stroke-linecap="round"/><ellipse cx="42" cy="54" rx="16" ry="9" transform="rotate(-20 42 54)" fill="#3F6046" stroke="${INK}" stroke-width="1.9"/><path d="M30 58 L54 50" stroke="#C87E78" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="78" cy="51" rx="16" ry="9" transform="rotate(20 78 51)" fill="#4B6E52" stroke="${INK}" stroke-width="1.9"/><path d="M90 55 L66 47" stroke="#C87E78" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="45" cy="36" rx="14" ry="8" transform="rotate(-32 45 36)" fill="#527758" stroke="${INK}" stroke-width="1.9"/><ellipse cx="75" cy="35" rx="14" ry="8" transform="rotate(30 75 35)" fill="#3D5C44" stroke="${INK}" stroke-width="1.9"/><path d="M60 32 C56 23,57 14,60 11 C63 14,64 23,60 32 Z" fill="#B85F5A" stroke="${INK}" stroke-width="1.8"/><path d="M40 75 L80 75 L76 104 C75.5 106.5 73 108 70 108 L50 108 C47 108 44.5 106.5 44 104 Z" fill="#EFE6D5" stroke="${INK}" stroke-width="2"/><rect x="37" y="70" width="46" height="7" rx="3.5" fill="#FFFDF7" stroke="${INK}" stroke-width="2"/></svg>`,
+      cactus:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="26" ry="5" fill="#E6DAC4"/><circle cx="60" cy="56" r="24" fill="#6F9F6E" stroke="${INK}" stroke-width="2"/><path d="M60 32 V80 M47 36 C43 48,43 64,47 76 M73 36 C77 48,77 64,73 76" stroke="#466F47" stroke-width="1.6" stroke-linecap="round"/><path d="M35 50 L31 48 M35 60 L30 60 M85 50 L89 48 M85 60 L90 60" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/><circle cx="60" cy="29" r="6" fill="#EB8B86" stroke="${INK}" stroke-width="1.6"/><circle cx="53" cy="31" r="4.2" fill="#F4B2A9" stroke="${INK}" stroke-width="1.5"/><circle cx="67" cy="31" r="4.2" fill="#F4B2A9" stroke="${INK}" stroke-width="1.5"/><circle cx="60" cy="29" r="2.2" fill="#F3D06B"/><path d="M36 74 L84 74 L79 103 C78.5 106.5 76 108 72 108 L48 108 C44 108 41.5 106.5 41 103 Z" fill="#D5865E" stroke="${INK}" stroke-width="2"/><rect x="33" y="69" width="54" height="8" rx="4" fill="#E39B76" stroke="${INK}" stroke-width="2"/></svg>`,
+      hydrangea:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="27" ry="5" fill="#E6DAC4"/><path d="M44 69 C30 66,22 54,28 46 C37 45,47 54,48 67 Z" fill="#5B8A5E" stroke="${INK}" stroke-width="1.8"/><path d="M76 69 C90 66,98 54,92 46 C83 45,73 54,72 67 Z" fill="#5B8A5E" stroke="${INK}" stroke-width="1.8"/><circle cx="48" cy="40" r="11" fill="#9BBFE0" stroke="${INK}" stroke-width="1.7"/><circle cx="72" cy="40" r="11" fill="#A9C8E4" stroke="${INK}" stroke-width="1.7"/><circle cx="60" cy="28" r="12" fill="#B5D1EB" stroke="${INK}" stroke-width="1.7"/><circle cx="60" cy="46" r="11" fill="#C6BCE3" stroke="${INK}" stroke-width="1.7"/><circle cx="48" cy="40" r="2.4" fill="#FFFDF7"/><circle cx="72" cy="40" r="2.4" fill="#FFFDF7"/><circle cx="60" cy="28" r="2.5" fill="#FFFDF7"/><circle cx="60" cy="46" r="2.4" fill="#FFFDF7"/><path d="M40 73 L80 73 L76 104 C75.5 106.5 73 108 70 108 L50 108 C47 108 44.5 106.5 44 104 Z" fill="#8FA8B8" stroke="${INK}" stroke-width="2"/><rect x="37" y="68" width="46" height="7" rx="3.5" fill="#A6BDCB" stroke="${INK}" stroke-width="2"/></svg>`,
+      jasmine:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="26" ry="5" fill="#E6DAC4"/><path d="M60 74 L60 36 M60 58 L41 42 M60 56 L79 41" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><ellipse cx="43" cy="56" rx="10" ry="6" transform="rotate(-25 43 56)" fill="#5B8A5E" stroke="${INK}" stroke-width="1.7"/><ellipse cx="77" cy="55" rx="10" ry="6" transform="rotate(25 77 55)" fill="#5B8A5E" stroke="${INK}" stroke-width="1.7"/><g transform="translate(60,26)"><circle cx="0" cy="-6" r="4.5" fill="#FFFDF7" stroke="${INK}" stroke-width="1.5"/><circle cx="6" cy="0" r="4.5" fill="#FFFDF7" stroke="${INK}" stroke-width="1.5"/><circle cx="0" cy="6" r="4.5" fill="#FFFDF7" stroke="${INK}" stroke-width="1.5"/><circle cx="-6" cy="0" r="4.5" fill="#FFFDF7" stroke="${INK}" stroke-width="1.5"/><circle cx="0" cy="0" r="2.8" fill="#EBC86B"/></g><g transform="translate(39,38) scale(0.8)"><circle cx="0" cy="-6" r="4.5" fill="#FFFDF7" stroke="${INK}" stroke-width="1.6"/><circle cx="6" cy="0" r="4.5" fill="#FFFDF7" stroke="${INK}" stroke-width="1.6"/><circle cx="0" cy="6" r="4.5" fill="#FFFDF7" stroke="${INK}" stroke-width="1.6"/><circle cx="-6" cy="0" r="4.5" fill="#FFFDF7" stroke="${INK}" stroke-width="1.6"/><circle cx="0" cy="0" r="2.8" fill="#EBC86B"/></g><g transform="translate(80,38) scale(0.8)"><circle cx="0" cy="-6" r="4.5" fill="#FFFDF7" stroke="${INK}" stroke-width="1.6"/><circle cx="6" cy="0" r="4.5" fill="#FFFDF7" stroke="${INK}" stroke-width="1.6"/><circle cx="0" cy="6" r="4.5" fill="#FFFDF7" stroke="${INK}" stroke-width="1.6"/><circle cx="-6" cy="0" r="4.5" fill="#FFFDF7" stroke="${INK}" stroke-width="1.6"/><circle cx="0" cy="0" r="2.8" fill="#EBC86B"/></g><path d="M40 74 L80 74 L76 104 C75.5 106.5 73 108 70 108 L50 108 C47 108 44.5 106.5 44 104 Z" fill="#D89B75" stroke="${INK}" stroke-width="2"/><rect x="37" y="69" width="46" height="7" rx="3.5" fill="#E5AE8A" stroke="${INK}" stroke-width="2"/></svg>`,
+      clivia:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="26" ry="5" fill="#E6DAC4"/><path d="M56 75 C42 64,24 58,17 64 C28 70,42 74,54 76 Z" fill="#46754B" stroke="${INK}" stroke-width="1.8"/><path d="M64 75 C78 64,96 58,103 64 C92 70,78 74,66 76 Z" fill="#46754B" stroke="${INK}" stroke-width="1.8"/><path d="M57 74 C44 56,30 44,24 46 C34 55,44 66,55 75 Z" fill="#56885A" stroke="${INK}" stroke-width="1.8"/><path d="M63 74 C76 56,90 44,96 46 C86 55,76 66,65 75 Z" fill="#56885A" stroke="${INK}" stroke-width="1.8"/><path d="M60 72 L60 32" stroke="#5B8A5E" stroke-width="3.2" stroke-linecap="round"/><circle cx="51" cy="23" r="6" fill="#E4844C" stroke="${INK}" stroke-width="1.6"/><circle cx="69" cy="23" r="6" fill="#E4844C" stroke="${INK}" stroke-width="1.6"/><circle cx="60" cy="18" r="6.5" fill="#EC9A54" stroke="${INK}" stroke-width="1.6"/><circle cx="60" cy="18" r="2.2" fill="#F8DE86"/><path d="M40 75 L80 75 L76 104 C75.5 106.5 73 108 70 108 L50 108 C47 108 44.5 106.5 44 104 Z" fill="#C97B56" stroke="${INK}" stroke-width="2"/><rect x="37" y="70" width="46" height="7" rx="3.5" fill="#DA906C" stroke="${INK}" stroke-width="2"/></svg>`,
+      mint:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="26" ry="5" fill="#E6DAC4"/><path d="M52 74 L46 34 M68 74 L74 36 M60 74 L60 24" stroke="${INK}" stroke-width="1.9" stroke-linecap="round"/><ellipse cx="38" cy="54" rx="10" ry="6.5" transform="rotate(-24 38 54)" fill="#6DA86D" stroke="${INK}" stroke-width="1.7"/><ellipse cx="82" cy="54" rx="10" ry="6.5" transform="rotate(24 82 54)" fill="#6DA86D" stroke="${INK}" stroke-width="1.7"/><ellipse cx="44" cy="39" rx="9.5" ry="6" transform="rotate(-30 44 39)" fill="#7EB97A" stroke="${INK}" stroke-width="1.7"/><ellipse cx="76" cy="40" rx="9.5" ry="6" transform="rotate(30 76 40)" fill="#7EB97A" stroke="${INK}" stroke-width="1.7"/><ellipse cx="53" cy="27" rx="8.5" ry="5.5" transform="rotate(-22 53 27)" fill="#90C988" stroke="${INK}" stroke-width="1.7"/><ellipse cx="67" cy="27" rx="8.5" ry="5.5" transform="rotate(22 67 27)" fill="#90C988" stroke="${INK}" stroke-width="1.7"/><circle cx="60" cy="19" r="5" fill="#A1D696" stroke="${INK}" stroke-width="1.6"/><path d="M40 74 L80 74 L76 104 C75.5 106.5 73 108 70 108 L50 108 C47 108 44.5 106.5 44 104 Z" fill="#C4D8C7" stroke="${INK}" stroke-width="2"/><rect x="37" y="69" width="46" height="7" rx="3.5" fill="#D7E6D9" stroke="${INK}" stroke-width="2"/></svg>`,
+      bird_of_paradise:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="26" ry="5" fill="#E6DAC4"/><path d="M58 75 L46 42 M62 75 L76 44 M60 75 L60 28" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="40" cy="36" rx="10" ry="20" transform="rotate(-26 40 36)" fill="#56875A" stroke="${INK}" stroke-width="1.9"/><ellipse cx="81" cy="38" rx="10" ry="20" transform="rotate(26 81 38)" fill="#639664" stroke="${INK}" stroke-width="1.9"/><ellipse cx="60" cy="25" rx="11" ry="19" fill="#70A46C" stroke="${INK}" stroke-width="2"/><path d="M60 11 L60 40" stroke="#B6DAB0" stroke-width="1.4" stroke-linecap="round"/><path d="M40 75 L80 75 L76 104 C75.5 106.5 73 108 70 108 L50 108 C47 108 44.5 106.5 44 104 Z" fill="#EFE6D5" stroke="${INK}" stroke-width="2"/><rect x="37" y="70" width="46" height="7" rx="3.5" fill="#FFFDF7" stroke="${INK}" stroke-width="2"/></svg>`,
+      kalanchoe:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="26" ry="5" fill="#E6DAC4"/><ellipse cx="40" cy="64" rx="14" ry="8" transform="rotate(-18 40 64)" fill="#5D8D60" stroke="${INK}" stroke-width="1.9"/><ellipse cx="80" cy="64" rx="14" ry="8" transform="rotate(18 80 64)" fill="#5D8D60" stroke="${INK}" stroke-width="1.9"/><ellipse cx="60" cy="62" rx="15" ry="8" fill="#6FA06C" stroke="${INK}" stroke-width="1.9"/><path d="M60 58 L60 36 M54 58 L46 40 M66 58 L74 40" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/><circle cx="46" cy="37" r="7" fill="#E87D64" stroke="${INK}" stroke-width="1.6"/><circle cx="74" cy="37" r="7" fill="#E87D64" stroke="${INK}" stroke-width="1.6"/><circle cx="60" cy="30" r="8" fill="#F2946D" stroke="${INK}" stroke-width="1.6"/><circle cx="53" cy="43" r="6" fill="#F0A576" stroke="${INK}" stroke-width="1.5"/><circle cx="67" cy="43" r="6" fill="#F0A576" stroke="${INK}" stroke-width="1.5"/><circle cx="60" cy="30" r="2.2" fill="#F8DE86"/><path d="M39 74 L81 74 L76 104 C75.5 106.5 73 108 70 108 L50 108 C47 108 44.5 106.5 44 104 Z" fill="#D58A63" stroke="${INK}" stroke-width="2"/><rect x="36" y="69" width="48" height="8" rx="4" fill="#E4A07B" stroke="${INK}" stroke-width="2"/></svg>`,
+      custom:`<svg viewBox="0 0 120 120" fill="none"><ellipse cx="60" cy="108" rx="26" ry="5" fill="#E6DAC4"/><path d="M60 74 L60 38" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><path d="M60 52 C44 50,34 38,39 29 C47 26,58 36,60 50 Z" fill="#7AB06F" stroke="${INK}" stroke-width="2"/><path d="M60 46 C76 44,86 32,81 23 C73 20,62 30,60 44 Z" fill="#5B8A5E" stroke="${INK}" stroke-width="2"/><circle cx="60" cy="24" r="3" fill="#E9C46A" stroke="${INK}" stroke-width="1.5"/><path d="M39 74 L81 74 L76 104 C75.5 106.5 73 108 70 108 L50 108 C47 108 44.5 106.5 44 104 Z" fill="#D99870" stroke="${INK}" stroke-width="2"/><rect x="36" y="69" width="48" height="8" rx="4" fill="#E8B08B" stroke="${INK}" stroke-width="2"/></svg>`
+    };
+    const UI_ICONS={
+      droplet:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" fill="currentColor" fill-opacity="0.22"/></svg>`,
+      sunny:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="#F2C864" fill-opacity="0.65"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>`,
+      cloudy:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10.5a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.6 8.8 4.2 4.2 0 0 0 7 18z" fill="#E3DAC8" fill-opacity="0.7"/></svg>`,
+      rainy:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 14.5h11a3.5 3.5 0 0 0 .7-6.9A5 5 0 0 0 8.5 6.4 3.8 3.8 0 0 0 6.5 14.5z" fill="#B9D1DF" fill-opacity="0.6"/><path d="M8.5 18l-1 2.5M12.5 18l-1 2.5M16.5 18l-1 2.5" stroke="#5B97B8"/></svg>`,
+      dry:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9h11.5a2.5 2.5 0 1 0-2.5-2.5M3 13.5h15.5a2.5 2.5 0 1 1-2.5 2.5M3 18h8.5"/></svg>`,
+      sync:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-15.5-6.3L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.3L21 16"/><path d="M21 21v-5h-5"/></svg>`,
+      pin:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.5-6-10.5a6 6 0 1 1 12 0C18 15.5 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg>`,
+      sparkle:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6z"/></svg>`,
+      balcony:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19h10l-1-6H8l-1 6z"/><path d="M12 13V7"/><path d="M12 10c-3.5 0-5-2.5-4.5-5 2.5-.5 4.5 1.5 4.5 5z"/><path d="M12 9c3.5 0 5-2.5 4.5-5-2.5-.5-4.5 1.5-4.5 5z"/></svg>`,
+      journal:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7.5h8M8 12h8M8 16.5h5"/></svg>`,
+      guide:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 8h6M9 12h4"/></svg>`,
+      plus:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+      close:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+      camera:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h2.5l1.5-2h4l1.5 2H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z"/><circle cx="12" cy="12.5" r="3.2"/></svg>`,
+      snowflake:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg>`,
+      flame:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.5 3.5 5 6 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4.5 2.5-6 0 2 1.2 2.8 1.5 2.8.8-2.3.5-4.5 1-6.8z"/></svg>`,
+      sliders:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.2" fill="#FFFDF7"/><circle cx="15" cy="17" r="2.2" fill="#FFFDF7"/></svg>`
+    };
+    function getPlantIllustration(id){return PLANT_SVGS[id]||PLANT_SVGS.custom;}
+
+    function round2(n){return Math.round(n*100)/100;}
+    function detectSeason(d=new Date()){const m=d.getMonth()+1;return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter';}
+    function haversineKm(a1,o1,a2,o2){const r=(x)=>x*Math.PI/180,dA=r(a2-a1),dO=r(o2-o1),h=Math.sin(dA/2)**2+Math.cos(r(a1))*Math.cos(r(a2))*Math.sin(dO/2)**2;return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));}
+    function findNearestCity(lat,lon){let b=CITIES[0],bd=Infinity;for(const c of CITIES){const d=haversineKm(lat,lon,c.lat,c.lon);if(d<bd){bd=d;b=c;}}return{city:b,distanceKm:Math.round(bd)};}
+    function parseLocalDate(s){if(!s){const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());}const p=String(s).slice(0,10).split('-').map(Number);if(p.length===3&&!p.some(Number.isNaN))return new Date(p[0],p[1]-1,p[2]);const d=new Date(s);return new Date(d.getFullYear(),d.getMonth(),d.getDate());}
+    function daysBetween(f,t=new Date()){return Math.floor((new Date(t.getFullYear(),t.getMonth(),t.getDate())-parseLocalDate(f))/86400000);}
+    function formatDateISO(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+    function addDaysISO(s,days){const b=parseLocalDate(s);b.setDate(b.getDate()+days);return formatDateISO(b);}
+    function formatShortCNDate(s){const d=parseLocalDate(s);return `${d.getMonth()+1}月${d.getDate()}日`;}
+    function calcTemperatureFactor(tempC,dp='tropical',mp='balanced'){
+      const t=Math.max(-2,Math.min(40,Number(tempC)));
+      if(dp==='succulent'){
+        if(t>=33)return{factor:round2(1.28+((t-33)/7)*0.37),note:'高温半休眠 · 需控水防黑腐'};
+        if(t>=22)return{factor:round2(1-((t-22)/11)*0.22),note:t>=28?'偏热 · 通风控水':'温和生长期'};
+        if(t>=10)return{factor:round2(1+((22-t)/12)*0.58),note:t<=14?'微凉 · 蒸发放缓':'凉爽适生'};
+        return{factor:round2(1.58+((10-t)/12)*1.15),note:'低温休眠 · 严格控水防冻根'};
+      }
+      if(t>=22){const sl=mp==='thirsty'?0.58:dp==='temperate'?0.54:0.48;return{factor:round2(Math.max(0.4,1-((t-22)/18)*sl)),note:t>=32?'酷暑强蒸腾 · 间隔大幅缩短':t>=27?'偏热 · 蒸发加快':'舒适生长温区'};}
+      if(t>=12)return{factor:round2(1+((22-t)/10)*(mp==='drought'?0.56:0.48)),note:t<=15?'偏凉 · 需水减缓':'温和舒爽'};
+      return{factor:round2(1.48+((12-t)/14)*(mp==='drought'?1.3:1.17)),note:t<=6?'严寒休眠 · 宁干勿湿':'低温慢长 · 拉长间隔'};
+    }
+    function evaluatePlantWatering(plant,climate,now=new Date()){
+      const species=getSpeciesById(plant.speciesId);
+      const speciesDisplayName=plant.speciesId==='custom'&&plant.customSpeciesName?plant.customSpeciesName:species.name;
+      const baseDays=Math.max(1,Math.min(45,Number(plant.customBaseDays||species.baseIntervalDays||7)));
+      const isCustomBase=Boolean(plant.customBaseDays&&Number(plant.customBaseDays)!==species.baseIntervalDays);
+      const dp=species.dormancyProfile||'tropical',mp=species.moistureProfile||'balanced';
+      const tempInfo=calcTemperatureFactor(climate.temperature,dp,mp);
+      const weatherObj=WEATHERS.find((w)=>w.id===climate.weather)||WEATHERS[0];
+      const seasonObj=SEASONS.find((s)=>s.id===climate.season)||SEASONS[0];
+      const lightObj=LIGHT_LOCATIONS.find((l)=>l.id===plant.location)||LIGHT_LOCATIONS[1];
+      const potObj=POT_MATERIALS.find((p)=>p.id===plant.potMaterial)||POT_MATERIALS[1];
+      const sizeObj=POT_SIZES.find((sz)=>sz.id===(plant.potSize||'medium'))||POT_SIZES[1];
+      const soilObj=SOIL_TYPES.find((so)=>so.id===(plant.soilType||species.defaultSoil||'universal'))||SOIL_TYPES[0];
+      let sf=seasonObj.factor;if(dp==='succulent'&&climate.season==='summer')sf=1.12;
+      let wf=weatherObj.factor;if(mp==='drought'&&climate.weather==='rainy')wf=1.42;
+      const raw=baseDays*tempInfo.factor*wf*sf*lightObj.factor*potObj.factor*sizeObj.factor*soilObj.factor;
+      const recommendedInterval=Math.max(1,Math.min(45,Math.round(raw)));
+      const daysSinceWatered=Math.max(0,daysBetween(plant.lastWateredDate,now));
+      const daysUntilNext=recommendedInterval-daysSinceWatered;
+      const nextWaterDate=addDaysISO(plant.lastWateredDate,recommendedInterval);
+      const moisturePercent=Math.round(Math.max(0,Math.min(1,1-daysSinceWatered/Math.max(1,recommendedInterval)))*100);
+      let urgency='ok',statusText=`还剩 ${daysUntilNext} 天`,actionHint='状态舒展，静静欣赏就好';
+      if(daysUntilNext<0){urgency='overdue';statusText=`已超期 ${Math.abs(daysUntilNext)} 天`;actionHint=`表土大概率已干透，建议尽快检查并${species.wateringPrinciple}`;}
+      else if(daysUntilNext===0){urgency='today';statusText='今日待看';actionHint=`摸摸盆土，若干爽不粘手就可以浇水啦（${species.wateringPrinciple}）`;}
+      else if(daysUntilNext===1){urgency='soon';statusText='明天该浇';actionHint='盆土正在变干，明天记得来看看它';}
+      const coldTolerance=plant.coldTolerance??species.coldTolerance??8,heatAlertTemp=species.heatAlertTemp??34;
+      return{species,speciesDisplayName,soilObj,lightObj,potObj,sizeObj,baseDays,isCustomBase,recommendedInterval,daysSinceWatered,daysUntilNext,nextWaterDate,nextWaterLabel:formatShortCNDate(nextWaterDate),lastWateredLabel:daysSinceWatered===0?'今天刚浇过':daysSinceWatered===1?'昨天浇过':`${daysSinceWatered}天前浇过`,moisturePercent,urgency,statusText,actionHint,isColdRisk:climate.temperature<=coldTolerance,isHeatRisk:climate.temperature>=heatAlertTemp,coldTolerance,factors:[{label:isCustomBase?'个人微调基准':'品种春秋基准',detail:`${speciesDisplayName} (${baseDays}天)`,value:`${baseDays}天`,factor:baseDays,isBase:true},{label:`气温 ${climate.temperature}°C`,detail:tempInfo.note,value:`×${tempInfo.factor.toFixed(2)}`,factor:tempInfo.factor},{label:`天气 · ${weatherObj.label}`,detail:weatherObj.desc,value:`×${wf.toFixed(2)}`,factor:wf},{label:`${seasonObj.label}季物候`,detail:seasonObj.fullLabel,value:`×${sf.toFixed(2)}`,factor:sf},{label:lightObj.label,detail:lightObj.desc,value:`×${lightObj.factor.toFixed(2)}`,factor:lightObj.factor},{label:potObj.label,detail:potObj.desc,value:`×${potObj.factor.toFixed(2)}`,factor:potObj.factor},{label:soilObj.label,detail:soilObj.desc,value:`×${soilObj.factor.toFixed(2)}`,factor:soilObj.factor},{label:sizeObj.label,detail:'大盆保水久，小盆干得快',value:`×${sizeObj.factor.toFixed(2)}`,factor:sizeObj.factor}]};
+    }
+    function analyzeWateringHistory(plant,logs,curEv){
+      const dates=[...new Set((logs||[]).filter((l)=>l.plantId===plant.id&&l.action==='water'&&l.date).map((l)=>l.date))].sort();
+      if(dates.length<3)return null;
+      const rec=dates.slice(-5),gaps=[];
+      for(let i=1;i<rec.length;i++){const g=daysBetween(rec[i-1],parseLocalDate(rec[i]));if(g>=1&&g<=45)gaps.push(g);}
+      if(gaps.length<2)return null;
+      const avg=Math.round(gaps.reduce((a,b)=>a+b,0)/gaps.length),diff=avg-curEv.recommendedInterval;
+      if(Math.abs(diff)<2)return null;
+      const sug=Math.max(1,Math.min(40,Math.round(curEv.baseDays*(avg/Math.max(1,curEv.recommendedInterval)))));
+      if(sug===curEv.baseDays)return null;
+      return{avgActualDays:avg,diff,suggestedBaseDays:sug,message:diff>0?`你最近 ${gaps.length+1} 次实际平均每 ${avg} 天浇一次，比系统建议略晚 ${diff} 天；可微调基准为 ${sug} 天。`:`你最近 ${gaps.length+1} 次实际平均每 ${avg} 天浇一次，比系统建议更勤 ${Math.abs(diff)} 天；可微调基准为 ${sug} 天。`};
+    }
+    function buildClimateAlerts(plants,climate){
+      const alerts=[],t=Number(climate.temperature);
+      const cold=plants.filter((p)=>t<=(p.coldTolerance??getSpeciesById(p.speciesId).coldTolerance??8));
+      if(cold.length)alerts.push({type:'cold',title:t<=4?'严寒防冻提醒':'低温防冻提醒',message:`当前 ${t}°C 已低于「${cold.slice(0,3).map((p)=>p.nickname).join('、')}」${cold.length>3?` 等 ${cold.length} 盆`:''}耐寒线，请及时移入温暖室内并减少浇水。`});
+      else if(t<=10)alerts.push({type:'cold',title:'微寒控水提醒',message:`当前仅 ${t}°C，多数植物慢长，建议晴朗中午用温水沿盆边少量给水。`});
+      const heat=plants.filter((p)=>t>=(getSpeciesById(p.speciesId).heatAlertTemp??34)||(t>=32&&p.location==='south_balcony'));
+      if(heat.length)alerts.push({type:'heat',title:'酷暑遮阴提醒',message:`当前 ${t}°C 偏高，「${heat.slice(0,3).map((p)=>p.nickname).join('、')}」${heat.length>3?` 等 ${heat.length} 盆`:''}请注意正午遮阴与通风，切勿烈日下浇水。`});
+      else if(t>=33)alerts.push({type:'heat',title:'高温养护提醒',message:`气温达 ${t}°C，建议清晨或傍晚浇透，多肉注意通风控水。`});
+      if(climate.weather==='rainy'&&!alerts.length)alerts.push({type:'rain',title:'阴雨潮湿提示',message:'近期空气湿度高、盆土干得慢，系统已自动为你拉长所有植物的建议间隔。'});
+      return alerts;
+    }
+
+    function createInitialState(now=new Date()){
+      const today=formatDateISO(now),season=detectSeason(now),initialTemp={spring:21,summer:29,autumn:20,winter:12}[season]??21;
+      const climate={cityId:'shanghai',cityName:'上海',cityLat:31.2304,cityLon:121.4737,temperature:initialTemp,weather:season==='winter'?'cloudy':'sunny',season,humidity:55,syncSource:'manual',lastSyncedAt:null};
+      const bps=[
+        {id:'plant_monstera_1',speciesId:'monstera',nickname:'小龟',location:'bright_window',potMaterial:'terracotta',potSize:'large',soilType:'universal',targetOffset:2,note:'客厅落地窗旁，上周刚抽出了一片带开背的新卷叶。',wNote:'表土下三厘米都干透了，痛痛快快浇到盆底渗水。'},
+        {id:'plant_pothos_2',speciesId:'pothos',nickname:'垂瀑绿萝',location:'indoor_shade',potMaterial:'ceramic',potSize:'medium',soilType:'universal',targetOffset:0,note:'放在书架顶层，藤蔓已经垂下来快半米长啦。',wNote:'浇透水并给垂下来的叶片轻轻喷了水雾。'},
+        {id:'plant_rose_3',speciesId:'rose',nickname:'蜜桃雪山',location:'south_balcony',potMaterial:'terracotta',potSize:'medium',soilType:'universal',targetOffset:-1,note:'南阳台C位，枝头冒了 4 个粉扑扑的小花苞。',wNote:'清晨浇透水，顺手掐掉了两片底部老叶。'},
+        {id:'plant_succulent_4',speciesId:'succulent',nickname:'糯米莲',location:'south_balcony',potMaterial:'terracotta',potSize:'small',soilType:'gritty',targetOffset:-5,note:'叶尖晒出了一点温柔的蜜桃红边，高颗粒土控养中。',wNote:'底层叶片捏起来软软的，傍晚沿红陶盆边溜了一圈水。'},
+        {id:'plant_orchid_5',speciesId:'orchid',nickname:'翩翩',location:'bright_window',potMaterial:'plastic',potSize:'small',soilType:'moss',targetOffset:-4,note:'透明盆里根系还泛着青绿色，水苔摸起来微微湿润。',wNote:'看到透明盆里气根泛白，沿盆边慢慢浸润了水苔。'}
+      ];
+      const plants=[],logs=[];
+      bps.forEach((bp,i)=>{
+        const p={id:bp.id,speciesId:bp.speciesId,nickname:bp.nickname,location:bp.location,potMaterial:bp.potMaterial,potSize:bp.potSize,soilType:bp.soilType,customBaseDays:null,customSpeciesName:'',lastWateredDate:today,photoDataUrl:null,note:bp.note};
+        const ev=evaluatePlantWatering(p,climate,now);
+        p.lastWateredDate=addDaysISO(today,-Math.max(1,ev.recommendedInterval+bp.targetOffset));
+        plants.push(p);
+        logs.push({id:`log_w_${i}`,plantId:bp.id,plantName:bp.nickname,speciesId:bp.speciesId,action:'water',date:p.lastWateredDate,time:i%2===0?'08:30':'17:25',temperature:initialTemp,weather:climate.weather,note:bp.wNote});
+      });
+      const rose=plants.find((p)=>p.id==='plant_rose_3');
+      if(rose){
+        logs.push({id:'log_r1',plantId:rose.id,plantName:rose.nickname,speciesId:rose.speciesId,action:'water',date:addDaysISO(rose.lastWateredDate,-6),time:'08:15',temperature:initialTemp,weather:'sunny',note:'表土微干时浇透了一次水。'});
+        logs.push({id:'log_r2',plantId:rose.id,plantName:rose.nickname,speciesId:rose.speciesId,action:'water',date:addDaysISO(rose.lastWateredDate,-12),time:'08:40',temperature:initialTemp+1,weather:'cloudy',note:'南阳台风大，顺手检查并浇透。'});
+      }
+      logs.push({id:'log_p',plantId:'plant_monstera_1',plantName:'小龟',speciesId:'monstera',action:'prune',date:addDaysISO(today,-2),time:'15:20',temperature:initialTemp,weather:'sunny',note:'湿软布擦拭叶片灰尘，发现叶柄里藏着新芽！'});
+      logs.push({id:'log_f',plantId:'plant_rose_3',plantName:'蜜桃雪山',speciesId:'rose',action:'fertilize',date:addDaysISO(today,-4),time:'09:10',temperature:initialTemp+1,weather:'sunny',note:'兑了一小壶 1:1000 磷钾花肥，期待爆花。'});
+      logs.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+      return{climate,plants,logs};
+    }
+
+    const STORAGE_KEY='zhiyu_botanical_journal_v2',AI_KEY='zhiyu_ai_vision_config_v1';
+    const DEFAULT_AI={provider:'openai_compat',endpoint:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',model:'qwen-vl-plus',apiKey:''};
+    const storage={
+      load(){try{const p=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');return p&&Array.isArray(p.plants)&&p.climate?p:null;}catch(_){return null;}},
+      save(s){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(s));}catch(_){}},
+      clear(){try{localStorage.removeItem(STORAGE_KEY);}catch(_){}},
+      loadAi(){try{return{...DEFAULT_AI,...JSON.parse(localStorage.getItem(AI_KEY)||'{}')};}catch(_){return{...DEFAULT_AI};}},
+      saveAi(c){try{localStorage.setItem(AI_KEY,JSON.stringify({...DEFAULT_AI,...c}));}catch(_){}}
+    };
+
+    function searchLocalCities(q){const s=String(q||'').trim().toLowerCase();if(!s)return CITIES.filter((c)=>c.hot);return CITIES.filter((c)=>c.name.toLowerCase().includes(s)||c.province.toLowerCase().includes(s)||c.id.toLowerCase().includes(s)).slice(0,16);}
+    async function searchRemoteCities(q){if(String(q||'').trim().length<2)return[];const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),3500);try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=zh&format=json`,{signal:ctrl.signal});clearTimeout(tm);const d=await r.json();return Array.isArray(d.results)?d.results.map((x)=>({id:`geo_${x.id}`,name:x.name,province:x.admin1||x.country||'',lat:Number(x.latitude),lon:Number(x.longitude),zone:'east',isRemote:true})):[];}catch(_){clearTimeout(tm);return[];}}
+    async function fetchWeatherByLocation(cityObj,seasonOverride){
+      const city=cityObj&&typeof cityObj.lat==='number'?cityObj:getCityById(cityObj?.id||cityObj);
+      const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),4200);
+      try{
+        const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto`,{signal:ctrl.signal});
+        clearTimeout(tm);if(!r.ok)throw new Error();const cur=(await r.json()).current;
+        const temperature=Math.max(-2,Math.min(40,Math.round(cur.temperature_2m))),humidity=Math.round(cur.relative_humidity_2m??55),code=Number(cur.weather_code);
+        const weather=((code>=51&&code<=67)||(code>=71&&code<=86)||code>=95)?'rainy':humidity<=36?'dry':(code===0||code===1)?'sunny':'cloudy';
+        return{ok:true,source:'open-meteo',city,temperature,humidity,weather,syncedAt:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})};
+      }catch(_){
+        clearTimeout(tm);const season=seasonOverride||detectSeason(new Date()),def=CLIMATE_ZONE_DEFAULTS[city.zone]||CLIMATE_ZONE_DEFAULTS.east;
+        const temperature=city.seasonalTemp?.[season]??def.temp[season]??20,weather=city.seasonalWeather?.[season]??def.weather[season]??'cloudy';
+        return{ok:false,source:'fallback',city,temperature,humidity:weather==='rainy'?82:weather==='dry'?32:weather==='sunny'?48:62,weather,syncedAt:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})};
+      }
+    }
+    async function autoLocateAndFetchWeather(seasonOverride){
+      const coords=await new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('当前环境不支持定位，请直接搜索城市'));navigator.geolocation.getCurrentPosition((p)=>res({lat:Number(p.coords.latitude.toFixed(4)),lon:Number(p.coords.longitude.toFixed(4))}),()=>rej(new Error('定位未授权或受限，请直接搜索全国城市')),{timeout:5500});});
+      const near=findNearestCity(coords.lat,coords.lon);
+      return fetchWeatherByLocation({...near.city,lat:coords.lat,lon:coords.lon,locatedLabel:near.distanceKm<=60?near.city.name:`${near.city.name}附近`},seasonOverride);
+    }
+    async function identifyPlantFromPhoto(photoDataUrl){
+      const cfg=storage.loadAi();
+      if(!cfg.apiKey?.trim()){const e=new Error('NEED_API_KEY');e.code='NEED_API_KEY';throw e;}
+      const spList=PLANT_SPECIES.filter((s)=>s.id!=='custom').map((s)=>`${s.id}:${s.name}`).join(', ');
+      const prompt=`你是家庭园艺师。识别照片盆栽，严格返回纯JSON：{ "speciesName":"中文名","matchedSpeciesId":"从[${spList}]选最接近id否则custom","recommendedBaseDays":1-30整数,"coldTolerance":0-15整数,"suggestedPot":"terracotta/ceramic/plastic/glass","suggestedSoil":"universal/gritty/peat/moss","suggestedLocation":"south_balcony/bright_window/indoor_shade","healthObservation":"一句话温和观察" }`;
+      let text='';
+      if(cfg.provider==='gemini'){
+        const b64=photoDataUrl.split(',')[1]||'',mime=(photoDataUrl.match(/^data:([^;]+);/)||[])[1]||'image/jpeg';
+        const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model||'gemini-2.0-flash')}:generateContent?key=${encodeURIComponent(cfg.apiKey.trim())}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:mime,data:b64}}]}]})});
+        if(!r.ok)throw new Error(`Gemini 返回 ${r.status}`);
+        text=(await r.json())?.candidates?.[0]?.content?.parts?.[0]?.text||'';
+      }else{
+        const r=await fetch(cfg.endpoint.trim(),{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${cfg.apiKey.trim()}`},body:JSON.stringify({model:cfg.model||'qwen-vl-plus',temperature:0.2,messages:[{role:'user',content:[{type:'text',text:prompt},{type:'image_url',image_url:{url:photoDataUrl}}]}]})});
+        if(!r.ok)throw new Error(`接口返回 ${r.status}`);
+        text=(await r.json())?.choices?.[0]?.message?.content||'';
+      }
+      const c=text.replace(/```json|```/gi,'').trim(),raw=JSON.parse(c.slice(c.indexOf('{'),c.lastIndexOf('}')+1));
+      const ids=new Set(PLANT_SPECIES.map((s)=>s.id));
+      return{speciesName:raw.speciesName||'未知绿植',matchedSpeciesId:ids.has(raw.matchedSpeciesId)?raw.matchedSpeciesId:'custom',recommendedBaseDays:Math.max(1,Math.min(35,Math.round(Number(raw.recommendedBaseDays)||7))),coldTolerance:Math.max(0,Math.min(18,Math.round(Number(raw.coldTolerance)||8))),suggestedPot:['terracotta','ceramic','plastic','glass'].includes(raw.suggestedPot)?raw.suggestedPot:'ceramic',suggestedSoil:['universal','gritty','peat','moss'].includes(raw.suggestedSoil)?raw.suggestedSoil:'universal',suggestedLocation:['south_balcony','bright_window','indoor_shade'].includes(raw.suggestedLocation)?raw.suggestedLocation:'bright_window',healthObservation:raw.healthObservation||'已为你匹配推荐养护参数。'};
+    }
+    async function simulateIdentify(){await new Promise((r)=>setTimeout(r,600));const d=[{speciesName:'橡皮树',matchedSpeciesId:'rubber_plant',recommendedBaseDays:8,coldTolerance:8,suggestedPot:'ceramic',suggestedSoil:'universal',suggestedLocation:'bright_window',healthObservation:'（演示结果）革质叶片油亮厚实，已自动匹配橡皮树养护档案。'},{speciesName:'吊兰',matchedSpeciesId:'spider_plant',recommendedBaseDays:5,coldTolerance:6,suggestedPot:'ceramic',suggestedSoil:'universal',suggestedLocation:'bright_window',healthObservation:'（演示结果）弧形细叶状态清爽，建议见干见湿、适当喷雾。'},{speciesName:'长寿花',matchedSpeciesId:'kalanchoe',recommendedBaseDays:10,coldTolerance:6,suggestedPot:'terracotta',suggestedSoil:'gritty',suggestedLocation:'south_balcony',healthObservation:'（演示结果）肉质叶片饱满，已自动匹配红陶盆与高颗粒透气土。'}];return d[Math.floor(Math.random()*d.length)];}
+
+    const appState={data:storage.load()||createInitialState(),activeTab:'balcony',balconyFilter:'all',syncingWeather:false,locatingCity:false,identifyingPhoto:false,recentlyWateredId:null,calendarCursor:new Date(new Date().getFullYear(),new Date().getMonth(),1),selectedLogDate:null,guideSearch:'',guideCategory:'all',citySearch:'',remoteCityResults:[],searchingRemoteCity:false,sheet:null,toast:null,lastUndo:null};
+    let toastTimer=null,stampTimer=null,cityTimer=null;
+    const persist=()=>storage.save(appState.data);
+    const esc=(s)=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    const nowTime=()=>new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
+    const tempTag=(t)=>t<=4?'严寒 · 严防冻伤':t<=11?'偏冷 · 控水慢养':t<=17?'凉爽微寒':t<=25?'温润适宜':t<=31?'偏热 · 蒸发加快':'酷暑 · 注意遮阴';
+    const urgRank=(u)=>({overdue:0,today:1,soon:2,ok:3}[u]??4);
+    const renderVisual=(p)=>p.photoDataUrl?`<img src="${p.photoDataUrl}" alt="${esc(p.nickname)}" /><span class="plant-photo-tape"></span>`:getPlantIllustration(p.speciesId);
+
+    function showToast(msg,undoFn=null){if(toastTimer)clearTimeout(toastTimer);appState.toast={message:msg,hasUndo:Boolean(undoFn)};appState.lastUndo=undoFn;renderToast();toastTimer=setTimeout(()=>{appState.toast=null;appState.lastUndo=null;renderToast();},undoFn?4200:3000);}
+    function waterPlant(pid){const p=appState.data.plants.find((x)=>x.id===pid);if(!p)return;const prev=p.lastWateredDate,today=formatDateISO(new Date()),lid=`log_${Date.now()}`;p.lastWateredDate=today;appState.data.logs.unshift({id:lid,plantId:p.id,plantName:p.nickname,speciesId:p.speciesId,action:'water',date:today,time:nowTime(),temperature:appState.data.climate.temperature,weather:appState.data.climate.weather,note:`已为「${p.nickname}」浇透水，当前气温 ${appState.data.climate.temperature}°C。`});persist();appState.recentlyWateredId=p.id;if(stampTimer)clearTimeout(stampTimer);stampTimer=setTimeout(()=>{appState.recentlyWateredId=null;updateBalconyDynamic();},1800);renderAll();showToast(`已给「${p.nickname}」记上浇水印章`,()=>{p.lastWateredDate=prev;appState.data.logs=appState.data.logs.filter((l)=>l.id!==lid);persist();renderAll();showToast('已撤销刚才的浇水记录');});}
+    function logCareAction({plantId,action,note,date}){const p=appState.data.plants.find((x)=>x.id===plantId);if(!p)return;const d=date||formatDateISO(new Date());if(action==='water'&&(!p.lastWateredDate||d>=p.lastWateredDate))p.lastWateredDate=d;const act=CARE_ACTIONS.find((a)=>a.id===action)||CARE_ACTIONS[0];appState.data.logs.unshift({id:`log_${Date.now()}`,plantId:p.id,plantName:p.nickname,speciesId:p.speciesId,action,date:d,time:nowTime(),temperature:appState.data.climate.temperature,weather:appState.data.climate.weather,note:note.trim()||`完成了一次${act.label}。`});appState.data.logs.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));persist();renderAll();showToast(`已记录「${p.nickname}」的${act.shortLabel}`);}
+    async function applyCity(cityObj){Object.assign(appState.data.climate,{cityId:cityObj.id,cityName:cityObj.locatedLabel||cityObj.name,cityLat:cityObj.lat,cityLon:cityObj.lon});appState.syncingWeather=true;if(appState.sheet?.type==='city')appState.sheet=null;renderAll();const r=await fetchWeatherByLocation(cityObj,appState.data.climate.season);appState.syncingWeather=false;Object.assign(appState.data.climate,{temperature:r.temperature,weather:r.weather,humidity:r.humidity,syncSource:r.source,lastSyncedAt:r.syncedAt});persist();renderAll();showToast(r.ok?`已同步${appState.data.climate.cityName}实时天气 · ${r.temperature}°C`:`已载入${appState.data.climate.cityName}参考气候（${r.temperature}°C）`);}
+    async function handleLocate(){appState.locatingCity=true;renderAll();try{const r=await autoLocateAndFetchWeather(appState.data.climate.season);appState.locatingCity=false;Object.assign(appState.data.climate,{cityId:r.city.id,cityName:r.city.locatedLabel||r.city.name,cityLat:r.city.lat,cityLon:r.city.lon,temperature:r.temperature,weather:r.weather,humidity:r.humidity,syncSource:r.source,lastSyncedAt:r.syncedAt});if(appState.sheet?.type==='city')appState.sheet=null;persist();renderAll();showToast(`已定位至「${appState.data.climate.cityName}」· ${r.temperature}°C`);}catch(err){appState.locatingCity=false;renderAll();showToast(err.message||'无法定位，请搜索选择城市');}}
+    async function handleAi(useDemo){if(appState.sheet?.type!=='form')return;syncForm();const d=appState.sheet.payload;if(!useDemo&&!d.photoDataUrl){showToast('请先上传一张植物实拍照片');return;}appState.identifyingPhoto=true;renderAll();try{const r=useDemo?await simulateIdentify():await identifyPlantFromPhoto(d.photoDataUrl);appState.identifyingPhoto=false;d.speciesId=r.matchedSpeciesId;if(r.matchedSpeciesId==='custom')d.customSpeciesName=r.speciesName;if(!d.nickname)d.nickname=r.speciesName;d.customBaseDays=r.recommendedBaseDays;d.coldTolerance=r.coldTolerance;d.potMaterial=r.suggestedPot;d.soilType=r.suggestedSoil;d.location=r.suggestedLocation;d.aiObservation=r.healthObservation;if(!d.note)d.note=r.healthObservation;renderAll();showToast(`识别为「${r.speciesName}」，已自动填表`);}catch(err){appState.identifyingPhoto=false;renderAll();showToast(err.code==='NEED_API_KEY'?'未填 API Key，可点「演示识图」或去右上角整理台配置':`识图失败：${err.message}`);}}
+
+    function renderClimateCard(){
+      const c=appState.data.climate,label=c.cityName||getCityById(c.cityId).name;
+      const meta=c.syncSource==='open-meteo'?`Open-Meteo · 湿度${c.humidity}%`:c.syncSource==='fallback'?`季节参考气候 · 湿度约${c.humidity}%`:'手动模拟气候 · 拖动滑块实时算';
+      return `<section class="journal-card climate-card"><div class="washi-tape"></div>
+        <div class="climate-top-row"><div class="city-sync-group">
+          <button type="button" class="city-pill-btn" data-open-city="1">${UI_ICONS.pin}<span>${esc(label)} ▾</span></button>
+          <button type="button" id="locate-city-btn" class="sync-btn locate ${appState.locatingCity?'loading':''}">${appState.locatingCity?UI_ICONS.sync:UI_ICONS.pin}<span>${appState.locatingCity?'定位中':'定位'}</span></button>
+          <button type="button" id="sync-weather-btn" class="sync-btn ${appState.syncingWeather?'loading':''}">${UI_ICONS.sync}<span>${appState.syncingWeather?'同步中':'同步'}</span></button>
+        </div><div class="season-pills">${SEASONS.map((s)=>`<button type="button" class="season-pill ${s.id===c.season?'active':''}" data-season="${s.id}">${s.label}</button>`).join('')}</div></div>
+        <div class="temp-hero-row"><div class="temp-readout"><span id="temp-readout-val" class="temp-value">${c.temperature}°C</span><span id="temp-readout-tag" class="temp-badge">${tempTag(c.temperature)}</span></div><div id="sync-meta-text" class="sync-meta">${meta}</div></div>
+        <div class="temp-slider-wrap"><input id="temp-slider" class="temp-slider" type="range" min="-2" max="40" step="1" value="${c.temperature}" /><div class="temp-scale-ticks"><span>-2°C 寒</span><span>10°C</span><span>22°C 基准</span><span>32°C</span><span>40°C 暑</span></div></div>
+        <div class="weather-row">${WEATHERS.map((w)=>`<button type="button" class="weather-chip ${w.id===c.weather?'active':''}" data-weather="${w.id}">${UI_ICONS[w.id]}<span>${w.label}</span></button>`).join('')}</div>
+      </section>`;
+    }
+    function renderAlertsHtml(){return buildClimateAlerts(appState.data.plants,appState.data.climate).map((a)=>`<div class="climate-alert ${a.type}"><div class="climate-alert-icon">${a.type==='cold'?UI_ICONS.snowflake:a.type==='heat'?UI_ICONS.flame:UI_ICONS.rainy}</div><div><strong>${esc(a.title)}</strong><span>${esc(a.message)}</span></div></div>`).join('');}
+    function renderBalconyListHtml(){
+      const evs=appState.data.plants.map((p)=>({plant:p,ev:evaluatePlantWatering(p,appState.data.climate)})).sort((a,b)=>urgRank(a.ev.urgency)-urgRank(b.ev.urgency)||a.ev.daysUntilNext-b.ev.daysUntilNext);
+      const urg=evs.filter((e)=>e.ev.urgency==='overdue'||e.ev.urgency==='today').length;
+      const list=evs.filter(({ev})=>appState.balconyFilter==='urgent'?(ev.urgency==='overdue'||ev.urgency==='today'):appState.balconyFilter==='ok'?(ev.urgency==='soon'||ev.urgency==='ok'):true);
+      const bar=`<div class="section-bar"><div class="section-title">我的绿植 (${evs.length})</div><div class="filter-pills"><button type="button" class="filter-pill ${appState.balconyFilter==='all'?'active':''}" data-filter="all">全部</button><button type="button" class="filter-pill ${appState.balconyFilter==='urgent'?'active':''}" data-filter="urgent"><span class="pill-dot" style="background:${urg?'#D47A53':'#5B8A5E'}"></span>待浇 ${urg}</button><button type="button" class="filter-pill ${appState.balconyFilter==='ok'?'active':''}" data-filter="ok">舒适 ${evs.length-urg}</button></div></div>`;
+      if(!list.length)return bar+`<div class="empty-sketch">${appState.data.plants.length?'太棒了！这一组植物今天都喝得饱饱的':'阳台还是空空的，点右上角添新盆吧'}</div>`;
+      return bar+`<div class="plant-list">${list.map(({plant,ev})=>{const isU=ev.urgency==='overdue'||ev.urgency==='today',col=ev.urgency==='overdue'?'#C95B4E':ev.urgency==='today'?'#D47A53':ev.urgency==='soon'?'#D4A14B':'#5B8A5E';return `<article class="plant-card urgency-${ev.urgency}" data-open-detail="${plant.id}"><div class="plant-avatar-frame">${renderVisual(plant)}</div><div class="plant-info"><div class="plant-name-row"><span class="plant-nickname">${esc(plant.nickname)}</span><span class="plant-species-tag">${esc(ev.speciesDisplayName)}</span>${ev.isColdRisk?'<span class="risk-mini-chip cold">怕冷</span>':''}${ev.isHeatRisk?'<span class="risk-mini-chip heat">忌晒</span>':''}</div><div><span class="status-badge ${ev.urgency}">${esc(ev.statusText)}</span></div><div class="plant-meta-line"><span>建议 <strong class="interval-highlight">每 ${ev.recommendedInterval} 天</strong></span><span>·</span><span>${ev.lightObj.shortLabel}</span><span>·</span><span>${ev.potObj.shortLabel}</span><span>·</span><span>${ev.soilObj.shortLabel}</span></div><div class="moisture-bar-track"><div class="moisture-bar-fill" style="width:${Math.max(8,ev.moisturePercent)}%;background:${col}"></div></div></div><button type="button" class="water-action-btn ${isU?'urgent':''}" data-water-plant="${plant.id}">${UI_ICONS.droplet}<span>浇水</span></button>${appState.recentlyWateredId===plant.id?'<div class="watered-stamp-overlay">已润 ✓</div>':''}</article>`;}).join('')}</div>`;
+    }
+    function updateBalconyDynamic(){const tv=document.getElementById('temp-readout-val'),tt=document.getElementById('temp-readout-tag'),sm=document.getElementById('sync-meta-text'),as=document.getElementById('balcony-alerts-slot'),ls=document.getElementById('balcony-list-slot');if(tv)tv.textContent=`${appState.data.climate.temperature}°C`;if(tt)tt.textContent=tempTag(appState.data.climate.temperature);if(sm)sm.textContent='手动模拟气候 · 拖动滑块实时算';if(as)as.innerHTML=renderAlertsHtml();if(ls)ls.innerHTML=renderBalconyListHtml();}
+
+    function renderJournalTab(){
+      const cur=appState.calendarCursor,y=cur.getFullYear(),m=cur.getMonth(),mp=`${y}-${String(m+1).padStart(2,'0')}`,today=formatDateISO(new Date());
+      const mLogs=appState.data.logs.filter((l)=>l.date.startsWith(mp)),wCnt=mLogs.filter((l)=>l.action==='water').length,uDays=new Set(appState.data.logs.map((l)=>l.date)).size;
+      const byDate={};mLogs.forEach((l)=>{(byDate[l.date]||=[]).push(l);});
+      let cells='';for(let i=0;i<new Date(y,m,1).getDay();i++)cells+='<div class="cal-day muted">.</div>';
+      for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const iso=`${mp}-${String(d).padStart(2,'0')}`,sel=iso===appState.selectedLogDate;cells+=`<button type="button" class="cal-day ${iso===today?'today':''} ${sel?'selected':''}" data-cal-date="${iso}"><span>${d}</span><span class="cal-dots">${(byDate[iso]||[]).slice(0,3).map((l)=>`<span class="cal-dot" style="background:${sel?'#FFFDF7':(CARE_ACTIONS.find((a)=>a.id===l.action)||CARE_ACTIONS[0]).color}"></span>`).join('')}</span></button>`;}
+      const disp=appState.selectedLogDate?appState.data.logs.filter((l)=>l.date===appState.selectedLogDate):appState.data.logs;
+      return `<div class="stats-strip" style="margin-top:8px;"><div class="stat-ticket"><div class="stat-num" style="color:var(--droplet);">${wCnt}</div><div class="stat-label">本月浇水</div></div><div class="stat-ticket"><div class="stat-num">${appState.data.logs.length}</div><div class="stat-label">手账总笔数</div></div><div class="stat-ticket"><div class="stat-num" style="color:var(--terracotta);">${uDays}</div><div class="stat-label">记录天数</div></div></div>
+      <section class="journal-card"><div class="washi-tape droplet"></div><div class="calendar-header"><button type="button" class="cal-nav-btn" data-cal-shift="-1">‹</button><div class="calendar-month-title">${y}年 ${m+1}月</div><button type="button" class="cal-nav-btn" data-cal-shift="1">›</button></div><div class="calendar-weekdays"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div><div class="calendar-grid">${cells}</div></section>
+      <div class="section-bar"><div class="section-title">${appState.selectedLogDate?`${formatShortCNDate(appState.selectedLogDate)} 的记录`:'近期养护日记'}</div><div style="display:flex;gap:6px;">${appState.selectedLogDate?'<button type="button" class="filter-pill" data-clear-cal="1">看全部</button>':''}<button type="button" class="icon-stamp-btn primary" data-open-diary="1">${UI_ICONS.plus}<span>记一笔</span></button></div></div>
+      ${!disp.length?'<div class="empty-sketch">这一天还没有留下植物足迹。</div>':`<div class="log-timeline">${disp.map((l)=>{const act=CARE_ACTIONS.find((a)=>a.id===l.action)||CARE_ACTIONS[0],wo=WEATHERS.find((w)=>w.id===l.weather)||WEATHERS[0];return `<article class="log-card"><div class="log-stamp" style="color:${act.color};">${act.stamp}</div><div class="log-body"><div class="log-top"><span class="log-title">${esc(l.plantName)} · ${act.label}</span><span class="log-date">${formatShortCNDate(l.date)} ${esc(l.time||'')}</span></div><p class="log-note">${esc(l.note)}</p><div class="log-foot"><span>气候印记：${l.temperature}°C · ${wo.label}</span><button type="button" class="log-del-btn" data-del-log="${l.id}">删除</button></div></div></article>`;}).join('')}</div>`}`;
+    }
+
+    function renderGuideTab(){
+      const c=appState.data.climate,so=SEASONS.find((s)=>s.id===c.season)||SEASONS[0],wo=WEATHERS.find((w)=>w.id===c.weather)||WEATHERS[0],q=appState.guideSearch.trim().toLowerCase(),builtIn=PLANT_SPECIES.filter((s)=>s.id!=='custom');
+      const list=builtIn.filter((sp)=>(appState.guideCategory==='all'||sp.category===appState.guideCategory)&&(!q||sp.name.toLowerCase().includes(q)||sp.categoryLabel.toLowerCase().includes(q)||sp.wateringPrinciple.toLowerCase().includes(q)));
+      return `<section class="journal-card" style="margin-top:8px;"><div class="washi-tape terracotta"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><strong style="font-family:var(--font-serif);font-size:16px;">${so.fullLabel} · 气候贴士</strong><span class="temp-badge">${c.temperature}°C · ${wo.label}</span></div><p style="margin:0;font-size:13px;color:var(--ink-soft);line-height:1.58;">${so.tip}</p><div class="formula-box"><strong>动态间隔算法公式 v2：</strong><br/>建议天数 = 品种/自定义基准 × 气温 × 天气 × 季节 × 光照 × 花盆材质 × <strong>配土介质</strong> × 盆径</div></section>
+      <div class="section-bar"><div class="section-title">手绘植物图鉴 (${builtIn.length}种)</div><span style="font-size:11.5px;color:var(--ink-muted);">按 ${c.temperature}°C 实时估算</span></div>
+      <input id="guide-search-input" class="guide-search" type="search" placeholder="搜植物名或习性（如：绣球、薄荷、多肉、仙人球）" value="${esc(appState.guideSearch)}" />
+      <div class="category-strip">${PLANT_CATEGORIES.map((cat)=>`<button type="button" class="filter-pill ${appState.guideCategory===cat.id?'active':''}" data-guide-cat="${cat.id}">${cat.label}</button>`).join('')}</div>
+      <div class="species-grid">${list.map((sp)=>{const ev=evaluatePlantWatering({speciesId:sp.id,location:sp.defaultLocation,potMaterial:sp.defaultPot,potSize:sp.defaultSize,soilType:sp.defaultSoil,lastWateredDate:formatDateISO(new Date())},c);return `<article class="species-card" data-open-species="${sp.id}"><div class="species-card-art">${getPlantIllustration(sp.id)}</div><div class="species-card-name">${sp.name}</div><div class="species-card-principle">${sp.wateringPrinciple}</div><div class="species-card-dynamic">今日约 每 ${ev.recommendedInterval} 天</div></article>`;}).join('')}</div>`;
+    }
+
+    function renderSheet(){
+      const sh=appState.sheet;if(!sh)return '';
+      let body='';
+      if(sh.type==='city'){
+        const loc=searchLocalCities(appState.citySearch),hot=CITIES.filter((c)=>c.hot),hasQ=appState.citySearch.trim().length>0;
+        const merged=[...loc];appState.remoteCityResults.forEach((rc)=>{if(!merged.some((x)=>x.name===rc.name))merged.push(rc);});
+        body=`<div class="sheet-header"><h2 class="sheet-title">选择或定位城市</h2><button type="button" class="close-btn" data-close-sheet="1">${UI_ICONS.close}</button></div>
+        <button type="button" class="primary-submit-btn" style="margin-top:0;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:6px;" id="sheet-auto-locate-btn">${UI_ICONS.pin}<span>${appState.locatingCity?'正在获取位置并同步天气...':'一键自动定位当前城市'}</span></button>
+        <input id="city-search-input" class="guide-search" type="search" placeholder="搜全国任意城市/县区（内置105城 + 在线全球检索）" value="${esc(appState.citySearch)}" />
+        ${hasQ?`<div class="factor-slip" style="padding:4px 12px;">${!merged.length?`<div style="padding:14px 4px;font-size:13px;color:var(--ink-muted);text-align:center;">${appState.searchingRemoteCity?'正在在线检索...':'未找到匹配城市'}</div>`:merged.map((ct)=>`<button type="button" class="city-result-item" data-select-city-json="${esc(JSON.stringify(ct))}"><span><strong>${esc(ct.name)}</strong> <span style="font-size:12px;color:var(--ink-muted);">${esc(ct.province||'')}</span></span><span style="font-size:11.5px;color:var(--sage);">${ct.isRemote?'在线匹配':'直连同步'}</span></button>`).join('')}</div>`:`<div><div style="font-size:12px;font-weight:700;color:var(--ink-soft);">热门城市（已内置全国 ${CITIES.length} 个城市）</div><div class="city-chip-grid">${hot.map((ct)=>`<button type="button" class="city-chip ${ct.id===appState.data.climate.cityId?'active':''}" data-select-city-id="${ct.id}">${ct.name}</button>`).join('')}</div></div>`}`;
+      }else if(sh.type==='detail'){
+        const p=appState.data.plants.find((x)=>x.id===sh.payload.plantId);if(!p)return '';
+        const ev=evaluatePlantWatering(p,appState.data.climate),cal=analyzeWateringHistory(p,appState.data.logs,ev),plogs=appState.data.logs.filter((l)=>l.plantId===p.id).slice(0,5);
+        body=`<div class="sheet-header"><h2 class="sheet-title">${esc(p.nickname)} · 植物档案</h2><button type="button" class="close-btn" data-close-sheet="1">${UI_ICONS.close}</button></div>
+        <div class="detail-hero"><div class="detail-art-box">${renderVisual(p)}</div><div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong style="font-size:15px;">${esc(ev.speciesDisplayName)}</strong><span class="status-badge ${ev.urgency}" style="margin:0;">${ev.statusText}</span></div><div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">${ev.lastWateredLabel} · 下次 <strong>${ev.nextWaterLabel}</strong></div><div style="font-size:12px;color:var(--sage);margin-top:3px;font-weight:600;">口诀：${ev.species.wateringPrinciple}（耐寒 ${ev.coldTolerance}°C）</div><div class="moisture-bar-track" style="margin-top:7px;"><div class="moisture-bar-fill" style="width:${Math.max(8,ev.moisturePercent)}%;background:${ev.urgency==='overdue'?'#C95B4E':ev.urgency==='today'?'#D47A53':'#5B8A5E'}"></div></div></div></div>
+        <div class="quick-actions-row"><button type="button" class="quick-care-btn water-main" data-detail-water="${p.id}"><span>💧</span><span>浇透水</span></button><button type="button" class="quick-care-btn" data-detail-quick="mist" data-plant-id="${p.id}"><span>🌫️</span><span>喷雾</span></button><button type="button" class="quick-care-btn" data-detail-quick="fertilize" data-plant-id="${p.id}"><span>🌱</span><span>施薄肥</span></button><button type="button" class="quick-care-btn" data-open-diary-plant="${p.id}"><span>✍️</span><span>记随笔</span></button></div>
+        ${cal?`<div class="calibration-banner"><div style="font-weight:700;margin-bottom:4px;">🎯 个人浇水习惯校准提示</div><div style="margin-bottom:8px;">${esc(cal.message)}</div><button type="button" class="icon-stamp-btn primary" data-apply-calibration="${p.id}" data-calib-days="${cal.suggestedBaseDays}">一键将基准微调为 ${cal.suggestedBaseDays} 天</button></div>`:''}
+        <div class="factor-slip"><div class="factor-slip-title"><span>动态浇水算法拆解单</span><span style="color:var(--droplet);">当前建议 每 ${ev.recommendedInterval} 天</span></div>${ev.factors.map((f)=>`<div class="factor-row"><div><div style="font-weight:600;">${esc(f.label)}</div><div class="factor-detail">${esc(f.detail)}</div></div><span class="factor-val ${f.isBase?'':f.factor<0.96?'faster':f.factor>1.04?'slower':''}">${f.value}</span></div>`).join('')}<div style="margin-top:8px;font-size:12px;color:var(--ink-soft);background:var(--paper-bg);padding:8px 10px;border-radius:10px;">💡 ${esc(ev.actionHint)}</div></div>
+        <div class="factor-slip"><div class="factor-slip-title"><span>最近养护足迹</span></div>${!plogs.length?'<div style="font-size:12.5px;color:var(--ink-muted);">还没有记录。</div>':plogs.map((l)=>{const a=CARE_ACTIONS.find((x)=>x.id===l.action)||CARE_ACTIONS[0];return `<div class="factor-row" style="align-items:flex-start;"><div style="padding-right:8px;"><div style="font-weight:600;color:${a.color};">${a.label} · ${formatShortCNDate(l.date)}</div><div class="factor-detail">${esc(l.note)}</div></div><span style="font-size:11px;color:var(--ink-muted);">${l.temperature}°C</span></div>`;}).join('')}</div>
+        <button type="button" class="primary-submit-btn" style="background:var(--paper-card);color:var(--ink);" data-edit-plant="${p.id}">编辑环境 / 配土 / 基准天数 / 照片</button>
+        <button type="button" class="danger-link-btn" data-delete-plant="${p.id}">从我的阳台移除这盆植物</button>`;
+      }else if(sh.type==='form'){
+        const d=sh.payload,sp=getSpeciesById(d.speciesId),eff=Number(d.customBaseDays||sp.baseIntervalDays||7),hasKey=Boolean(storage.loadAi().apiKey?.trim());
+        const pev=evaluatePlantWatering({...d,customBaseDays:eff},appState.data.climate);
+        body=`<div class="sheet-header"><h2 class="sheet-title">${d.id?'编辑植物档案':'入住我的阳台'}</h2><button type="button" class="close-btn" data-close-sheet="1">${UI_ICONS.close}</button></div>
+        <form id="plant-form">
+          <div class="form-group"><label class="form-label">实拍照片 & AI 识花填表</label><div class="photo-upload-row"><div class="photo-preview-thumb">${d.photoDataUrl?`<img src="${d.photoDataUrl}" alt="预览" />`:getPlantIllustration(d.speciesId)}</div><div style="flex:1;display:flex;flex-wrap:wrap;gap:6px;"><label class="icon-stamp-btn" style="cursor:pointer;">${UI_ICONS.camera}<span>拍照/选图</span><input id="photo-file-input" type="file" accept="image/*" class="hidden" /></label><button type="button" class="icon-stamp-btn ai-btn" data-ai-identify="real">${UI_ICONS.sparkle}<span>${appState.identifyingPhoto?'识图中...':hasKey?'AI 识图填表':'AI 识图'}</span></button>${!hasKey?'<button type="button" class="icon-stamp-btn" data-ai-identify="demo"><span>演示识图</span></button>':''}${d.photoDataUrl?'<button type="button" class="icon-stamp-btn" data-clear-photo="1">用手绘</button>':''}</div></div>${d.aiObservation?`<div style="margin-top:6px;font-size:12px;color:#54366E;background:#F5ECFA;padding:6px 10px;border-radius:10px;">✨ ${esc(d.aiObservation)}</div>`:''}</div>
+          <div class="form-group"><label class="form-label">选择品种（20 种手绘插画 + 自定义）</label><div class="species-picker-scroll"><div class="species-picker">${PLANT_SPECIES.map((it)=>`<button type="button" class="species-pick-btn ${it.id===d.speciesId?'active':''}" data-pick-species="${it.id}">${getPlantIllustration(it.id)}<span>${it.name.slice(0,4)}</span></button>`).join('')}</div></div></div>
+          ${d.speciesId==='custom'?`<div class="form-group"><label class="form-label" for="custom-species-input">自定义品种名</label><input id="custom-species-input" class="form-input" type="text" placeholder="如：镜面草、空气凤梨" value="${esc(d.customSpeciesName||'')}" /></div>`:''}
+          <div class="form-group"><label class="form-label" for="plant-nickname-input">给它起个爱称</label><input id="plant-nickname-input" class="form-input" type="text" maxlength="16" placeholder="如：小龟、窗台月季" value="${esc(d.nickname)}" required /></div>
+          <div class="form-group"><label class="form-label">春秋 22°C 基准浇水周期（可单盆微调）</label><div class="stepper-row"><div><div style="font-weight:700;">基准 每 ${eff} 天</div><div style="font-size:11px;color:var(--ink-muted);">${sp.name}默认 ${sp.baseIntervalDays} 天</div></div><div class="stepper-ctrl"><button type="button" class="step-btn" data-base-step="-1">−</button><button type="button" class="step-btn" data-base-step="1">+</button></div></div></div>
+          <div class="form-group"><label class="form-label">摆放位置与光照</label><div class="choice-grid cols-3">${LIGHT_LOCATIONS.map((l)=>`<button type="button" class="choice-chip ${l.id===d.location?'active':''}" data-draft-field="location" data-draft-val="${l.id}">${l.shortLabel}</button>`).join('')}</div></div>
+          <div class="form-group"><label class="form-label">花盆材质</label><div class="choice-grid">${POT_MATERIALS.map((p)=>`<button type="button" class="choice-chip ${p.id===d.potMaterial?'active':''}" data-draft-field="potMaterial" data-draft-val="${p.id}">${p.label}</button>`).join('')}</div></div>
+          <div class="form-group"><label class="form-label">配土介质</label><div class="choice-grid">${SOIL_TYPES.map((so)=>`<button type="button" class="choice-chip ${so.id===(d.soilType||sp.defaultSoil)?'active':''}" data-draft-field="soilType" data-draft-val="${so.id}">${so.label}</button>`).join('')}</div></div>
+          <div class="form-group"><label class="form-label">花盆大小</label><div class="choice-grid cols-3">${POT_SIZES.map((sz)=>`<button type="button" class="choice-chip ${sz.id===d.potSize?'active':''}" data-draft-field="potSize" data-draft-val="${sz.id}">${sz.shortLabel}</button>`).join('')}</div></div>
+          <div class="form-group"><label class="form-label" for="plant-last-watered">上次浇水日期</label><div style="display:flex;gap:6px;margin-bottom:7px;"><button type="button" class="filter-pill" data-quick-date="0">今天</button><button type="button" class="filter-pill" data-quick-date="-1">昨天</button><button type="button" class="filter-pill" data-quick-date="-3">3天前</button><button type="button" class="filter-pill" data-quick-date="-7">7天前</button></div><input id="plant-last-watered" class="form-input" type="date" value="${esc(d.lastWateredDate)}" required /></div>
+          <div class="form-group"><label class="form-label" for="plant-note-input">手账便签（选填）</label><textarea id="plant-note-input" class="form-textarea">${esc(d.note||'')}</textarea></div>
+          <div style="padding:10px 12px;border-radius:12px;background:var(--droplet-soft);color:#265975;font-size:12.5px;margin-bottom:10px;">💧 按当前 <strong>${appState.data.climate.temperature}°C</strong> 与所选环境/配土，动态建议 <strong>每 ${pev.recommendedInterval} 天</strong> 浇水一次</div>
+          <button type="submit" class="primary-submit-btn">${d.id?'保存档案修改':'放进我的阳台'}</button>
+        </form>`;
+      }else if(sh.type==='diary'){
+        const d=sh.payload;
+        body=`<div class="sheet-header"><h2 class="sheet-title">写一条植愈手账</h2><button type="button" class="close-btn" data-close-sheet="1">${UI_ICONS.close}</button></div>
+        <form id="diary-form"><div class="form-group"><label class="form-label">选择植物</label><select id="diary-plant-select" class="form-input">${appState.data.plants.map((p)=>`<option value="${p.id}" ${p.id===d.plantId?'selected':''}>${esc(p.nickname)}</option>`).join('')}</select></div>
+        <div class="form-group"><label class="form-label">养护动作印章</label><div class="choice-grid cols-3">${CARE_ACTIONS.map((a)=>`<button type="button" class="choice-chip ${a.id===d.action?'active':''}" data-diary-action="${a.id}">${a.stamp} · ${a.shortLabel}</button>`).join('')}</div></div>
+        <div class="form-group"><label class="form-label">日期</label><input id="diary-date-input" class="form-input" type="date" value="${esc(d.date)}" required /></div>
+        <div class="form-group"><label class="form-label">观察随笔</label><textarea id="diary-note-input" class="form-textarea" placeholder="抽新芽啦、花苞鼓起来了...">${esc(d.note||'')}</textarea></div>
+        <button type="submit" class="primary-submit-btn">盖章记入手账</button></form>`;
+      }else if(sh.type==='species'){
+        const sp=getSpeciesById(sh.payload.speciesId),ev=evaluatePlantWatering({speciesId:sp.id,location:sp.defaultLocation,potMaterial:sp.defaultPot,potSize:sp.defaultSize,soilType:sp.defaultSoil,lastWateredDate:formatDateISO(new Date())},appState.data.climate);
+        body=`<div class="sheet-header"><h2 class="sheet-title">${sp.name} · 养护小抄</h2><button type="button" class="close-btn" data-close-sheet="1">${UI_ICONS.close}</button></div>
+        <div class="detail-hero"><div class="detail-art-box">${getPlantIllustration(sp.id)}</div><div><div style="font-size:12px;color:var(--ink-muted);font-style:italic;">${sp.latin}</div><div style="font-weight:700;color:var(--sage);margin-top:4px;">${sp.wateringPrinciple}</div><div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">春秋基准：每 ${sp.baseIntervalDays} 天<br/>当前 ${appState.data.climate.temperature}°C 建议：<strong>每 ${ev.recommendedInterval} 天</strong><br/>耐寒底线：${sp.coldTolerance}°C</div></div></div>
+        <div class="factor-slip"><div style="font-size:13px;line-height:1.6;">${sp.summary}</div><div style="font-size:12px;color:var(--ink-soft);margin-top:8px;">☀️ 光照偏好：${sp.lightPreference}</div></div>
+        <div class="factor-slip"><div class="factor-slip-title"><span>养护要点</span></div><ul class="rule-list" style="margin-top:2px;">${sp.tips.map((t)=>`<li>${t}</li>`).join('')}</ul></div>
+        <button type="button" class="primary-submit-btn" data-adopt-species="${sp.id}">把「${sp.name}」加入我的阳台</button>`;
+      }else if(sh.type==='settings'){
+        const ai=storage.loadAi();
+        body=`<div class="sheet-header"><h2 class="sheet-title">手账整理台 · 导出与 AI</h2><button type="button" class="close-btn" data-close-sheet="1">${UI_ICONS.close}</button></div>
+        <div class="factor-slip" style="background:var(--sage-soft);border-color:var(--sage);">
+          <div class="factor-slip-title"><span>📱 导出到 GitHub Pages（手机桌面版）</span></div>
+          <div style="font-size:12px;color:var(--ink-soft);margin-bottom:9px;">只需这 1 个 <code>index.html</code> 文件即可部署完整手机端应用（含 20 种手绘植物、定位天气与安全区适配）。</div>
+          <button type="button" class="primary-submit-btn" style="margin-top:0;margin-bottom:8px;" data-export-html="1">📥 下载单文件 index.html</button>
+          <button type="button" class="primary-submit-btn" style="margin-top:0;background:var(--paper-card);color:var(--ink);font-size:13.5px;" data-copy-html="1">📋 一键复制完整源码（粘贴到 GitHub 新建文件）</button>
+        </div>
+        <form id="ai-config-form" class="factor-slip"><div class="factor-slip-title"><span>✨ 可插拔 AI 拍照识花（选配）</span></div><div style="font-size:12px;color:var(--ink-soft);margin-bottom:10px;">Key 仅存本机浏览器；微信小程序版已提供云函数安全代理。</div>
+        <div class="form-group"><label class="form-label">接口格式</label><select id="ai-provider" class="form-input"><option value="openai_compat" ${ai.provider==='openai_compat'?'selected':''}>OpenAI 兼容（通义千问 VL / 豆包 / GPT-4o）</option><option value="gemini" ${ai.provider==='gemini'?'selected':''}>Google Gemini Vision</option></select></div>
+        <div class="form-group"><label class="form-label">接口地址</label><input id="ai-endpoint" class="form-input" type="url" value="${esc(ai.endpoint)}" /></div>
+        <div class="form-group"><label class="form-label">模型名称</label><input id="ai-model" class="form-input" type="text" value="${esc(ai.model)}" /></div>
+        <div class="form-group"><label class="form-label">API Key</label><input id="ai-apikey" class="form-input" type="password" value="${esc(ai.apiKey)}" placeholder="sk-..." /></div>
+        <button type="submit" class="primary-submit-btn" style="margin-top:2px;">保存 AI 识图配置</button></form>
+        <button type="button" class="primary-submit-btn" style="background:var(--paper-card);color:var(--ink);" data-export-json="1">导出手账 JSON 备份</button>
+        <button type="button" class="danger-link-btn" data-reset-demo="1">恢复初次示例阳台数据</button>`;
+      }
+      return `<div class="sheet-backdrop" data-backdrop-close="1"><div class="sheet-panel" role="dialog" aria-modal="true"><div class="sheet-handle"></div>${body}</div></div>`;
+    }
+    function buildCleanSelfHtml(){const clone=document.documentElement.cloneNode(true);const r=clone.querySelector('#app-root');if(r)r.innerHTML='';return '<!DOCTYPE html>\n'+clone.outerHTML;}
+    function renderToast(){const h=document.getElementById('toast-host');if(!h)return;h.innerHTML=appState.toast?`<div class="toast-pill"><span>${esc(appState.toast.message)}</span>${appState.toast.hasUndo?'<button type="button" class="toast-undo" id="toast-undo-btn">撤销</button>':''}</div>`:'';}
+    function renderAll(){
+      const root=document.getElementById('app-root');if(!root)return;
+      const today=new Date(),dl=`${today.getMonth()+1}月${today.getDate()}日 · 周${'日一二三四五六'[today.getDay()]}`;
+      const tab=appState.activeTab==='balcony'?`${renderClimateCard()}<div id="balcony-alerts-slot">${renderAlertsHtml()}</div><div id="balcony-list-slot">${renderBalconyListHtml()}</div>`:appState.activeTab==='journal'?renderJournalTab():renderGuideTab();
+      root.innerHTML=`<div class="desk-stage"><div class="phone-shell"><header class="journal-header"><div class="brand-block"><div class="brand-seal">植</div><div><h1 class="brand-title">植愈手账</h1><div class="brand-subtitle">${dl} · 绿植动态浇水日记</div></div></div><div class="header-actions"><button type="button" class="icon-stamp-btn" data-open-settings="1">${UI_ICONS.sliders}</button><button type="button" class="icon-stamp-btn primary" data-open-add="1">${UI_ICONS.plus}<span>添新盆</span></button></div></header><main class="main-content">${tab}</main><nav class="bottom-nav"><button type="button" class="nav-item ${appState.activeTab==='balcony'?'active':''}" data-tab="balcony">${UI_ICONS.balcony}<span>我的阳台</span></button><button type="button" class="nav-item ${appState.activeTab==='journal'?'active':''}" data-tab="journal">${UI_ICONS.journal}<span>浇水手账</span></button><button type="button" class="nav-item ${appState.activeTab==='guide'?'active':''}" data-tab="guide">${UI_ICONS.guide}<span>养护小抄</span></button></nav>${renderSheet()}<div id="toast-host"></div></div></div>`;
+      renderToast();
+    }
+    function openAdd(sid='monstera'){const sp=getSpeciesById(sid);appState.sheet={type:'form',payload:{id:null,speciesId:sp.id,customSpeciesName:'',customBaseDays:sp.baseIntervalDays,nickname:'',location:sp.defaultLocation,potMaterial:sp.defaultPot,potSize:sp.defaultSize,soilType:sp.defaultSoil||'universal',lastWateredDate:formatDateISO(new Date()),photoDataUrl:null,aiObservation:'',note:''}};renderAll();}
+    function syncForm(){if(appState.sheet?.type!=='form')return;const n=document.getElementById('plant-nickname-input'),cs=document.getElementById('custom-species-input'),d=document.getElementById('plant-last-watered'),nt=document.getElementById('plant-note-input');if(n)appState.sheet.payload.nickname=n.value;if(cs)appState.sheet.payload.customSpeciesName=cs.value;if(d&&d.value)appState.sheet.payload.lastWateredDate=d.value;if(nt)appState.sheet.payload.note=nt.value;}
+    function compressImg(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,360/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.82));};img.onerror=rej;img.src=r.result;};r.onerror=rej;r.readAsDataURL(file);});}
+
+    const root=document.getElementById('app-root');
+    root.addEventListener('click',(e)=>{
+      const t=e.target;
+      if(t.closest('#toast-undo-btn')){if(appState.lastUndo){const f=appState.lastUndo;appState.lastUndo=null;f();}return;}
+      const tb=t.closest('[data-tab]');if(tb){appState.activeTab=tb.dataset.tab;renderAll();return;}
+      if(t.dataset.backdropClose==='1'||t.closest('[data-close-sheet]')){appState.sheet=null;renderAll();return;}
+      if(t.closest('[data-open-city]')){appState.citySearch='';appState.remoteCityResults=[];appState.sheet={type:'city',payload:{}};renderAll();return;}
+      if(t.closest('#locate-city-btn')||t.closest('#sheet-auto-locate-btn')){handleLocate();return;}
+      if(t.closest('#sync-weather-btn')){const c=appState.data.climate,bc=getCityById(c.cityId);applyCity({id:c.cityId,name:c.cityName||bc.name,lat:c.cityLat||bc.lat,lon:c.cityLon||bc.lon,zone:bc.zone});return;}
+      const sci=t.closest('[data-select-city-id]');if(sci){applyCity(getCityById(sci.dataset.selectCityId));return;}
+      const scj=t.closest('[data-select-city-json]');if(scj){try{applyCity(JSON.parse(scj.dataset.selectCityJson));}catch(_){}return;}
+      const sb=t.closest('[data-season]');if(sb){appState.data.climate.season=sb.dataset.season;persist();renderAll();return;}
+      const wb=t.closest('[data-weather]');if(wb){appState.data.climate.weather=wb.dataset.weather;appState.data.climate.syncSource='manual';persist();renderAll();return;}
+      const fb=t.closest('[data-filter]');if(fb){appState.balconyFilter=fb.dataset.filter;updateBalconyDynamic();return;}
+      const gc=t.closest('[data-guide-cat]');if(gc){appState.guideCategory=gc.dataset.guideCat;renderAll();return;}
+      const wat=t.closest('[data-water-plant]');if(wat){e.stopPropagation();waterPlant(wat.dataset.waterPlant);return;}
+      const det=t.closest('[data-open-detail]');if(det){appState.sheet={type:'detail',payload:{plantId:det.dataset.openDetail}};renderAll();return;}
+      if(t.closest('[data-open-add]')){openAdd('monstera');return;}
+      if(t.closest('[data-open-settings]')){appState.sheet={type:'settings',payload:{}};renderAll();return;}
+      const dw=t.closest('[data-detail-water]');if(dw){waterPlant(dw.dataset.detailWater);return;}
+      const dq=t.closest('[data-detail-quick]');if(dq){logCareAction({plantId:dq.dataset.plantId,action:dq.dataset.detailQuick,note:'',date:formatDateISO(new Date())});return;}
+      const dp=t.closest('[data-open-diary-plant]');if(dp){appState.sheet={type:'diary',payload:{plantId:dp.dataset.openDiaryPlant,action:'note',date:formatDateISO(new Date()),note:''}};renderAll();return;}
+      const cb=t.closest('[data-apply-calibration]');if(cb){const p=appState.data.plants.find((x)=>x.id===cb.dataset.applyCalibration);if(p){p.customBaseDays=Number(cb.dataset.calibDays);persist();renderAll();showToast(`已将「${p.nickname}」基准微调为 ${p.customBaseDays} 天`);}return;}
+      const ed=t.closest('[data-edit-plant]');if(ed){const p=appState.data.plants.find((x)=>x.id===ed.dataset.editPlant);if(p){const sp=getSpeciesById(p.speciesId);appState.sheet={type:'form',payload:{...p,customBaseDays:p.customBaseDays||sp.baseIntervalDays,soilType:p.soilType||sp.defaultSoil}};renderAll();}return;}
+      const dlp=t.closest('[data-delete-plant]');if(dlp){const p=appState.data.plants.find((x)=>x.id===dlp.dataset.deletePlant);if(!p)return;appState.data.plants=appState.data.plants.filter((x)=>x.id!==p.id);appState.sheet=null;persist();renderAll();showToast(`已将「${p.nickname}」移出阳台`);return;}
+      const ai=t.closest('[data-ai-identify]');if(ai){handleAi(ai.dataset.aiIdentify==='demo');return;}
+      const ps=t.closest('[data-pick-species]');if(ps&&appState.sheet?.type==='form'){const sp=getSpeciesById(ps.dataset.pickSpecies);syncForm();appState.sheet.payload.speciesId=sp.id;appState.sheet.payload.customBaseDays=sp.baseIntervalDays;if(!appState.sheet.payload.id){Object.assign(appState.sheet.payload,{location:sp.defaultLocation,potMaterial:sp.defaultPot,potSize:sp.defaultSize,soilType:sp.defaultSoil});}renderAll();return;}
+      const st=t.closest('[data-base-step]');if(st&&appState.sheet?.type==='form'){syncForm();const sp=getSpeciesById(appState.sheet.payload.speciesId);appState.sheet.payload.customBaseDays=Math.max(1,Math.min(40,Number(appState.sheet.payload.customBaseDays||sp.baseIntervalDays)+Number(st.dataset.baseStep)));renderAll();return;}
+      const df=t.closest('[data-draft-field]');if(df&&appState.sheet?.type==='form'){syncForm();appState.sheet.payload[df.dataset.draftField]=df.dataset.draftVal;renderAll();return;}
+      const qd=t.closest('[data-quick-date]');if(qd&&appState.sheet?.type==='form'){syncForm();appState.sheet.payload.lastWateredDate=addDaysISO(formatDateISO(new Date()),Number(qd.dataset.quickDate));renderAll();return;}
+      if(t.closest('[data-clear-photo]')&&appState.sheet?.type==='form'){syncForm();appState.sheet.payload.photoDataUrl=null;appState.sheet.payload.aiObservation='';renderAll();return;}
+      const cs=t.closest('[data-cal-shift]');if(cs){appState.calendarCursor=new Date(appState.calendarCursor.getFullYear(),appState.calendarCursor.getMonth()+Number(cs.dataset.calShift),1);renderAll();return;}
+      const cd=t.closest('[data-cal-date]');if(cd){appState.selectedLogDate=appState.selectedLogDate===cd.dataset.calDate?null:cd.dataset.calDate;renderAll();return;}
+      if(t.closest('[data-clear-cal]')){appState.selectedLogDate=null;renderAll();return;}
+      if(t.closest('[data-open-diary]')){if(!appState.data.plants.length){showToast('先添一盆植物吧');return;}appState.sheet={type:'diary',payload:{plantId:appState.data.plants[0].id,action:'water',date:appState.selectedLogDate||formatDateISO(new Date()),note:''}};renderAll();return;}
+      const da=t.closest('[data-diary-action]');if(da&&appState.sheet?.type==='diary'){const s=document.getElementById('diary-plant-select'),d=document.getElementById('diary-date-input'),n=document.getElementById('diary-note-input');if(s)appState.sheet.payload.plantId=s.value;if(d)appState.sheet.payload.date=d.value;if(n)appState.sheet.payload.note=n.value;appState.sheet.payload.action=da.dataset.diaryAction;renderAll();return;}
+      const dl=t.closest('[data-del-log]');if(dl){appState.data.logs=appState.data.logs.filter((l)=>l.id!==dl.dataset.delLog);persist();renderAll();showToast('已删除该条记录');return;}
+      const spc=t.closest('[data-open-species]');if(spc){appState.sheet={type:'species',payload:{speciesId:spc.dataset.openSpecies}};renderAll();return;}
+      const adp=t.closest('[data-adopt-species]');if(adp){openAdd(adp.dataset.adoptSpecies);return;}
+      if(t.closest('[data-export-html]')){const html=buildCleanSelfHtml();const b=new Blob([html],{type:'text/html;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='index.html';a.click();URL.revokeObjectURL(u);showToast('已下载 index.html 到电脑下载文件夹');return;}
+      if(t.closest('[data-copy-html]')){const html=buildCleanSelfHtml();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(html).then(()=>showToast('已复制完整源码，去 GitHub 粘贴即可')).catch(()=>{const ta=document.createElement('textarea');ta.value=html;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();showToast('已复制完整源码，去 GitHub 粘贴即可');});}else{const ta=document.createElement('textarea');ta.value=html;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();showToast('已复制完整源码，去 GitHub 粘贴即可');}return;}
+      if(t.closest('[data-export-json]')){const b=new Blob([JSON.stringify(appState.data,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=`植愈手账备份_${formatDateISO(new Date())}.json`;a.click();URL.revokeObjectURL(u);showToast('已导出备份');return;}
+      if(t.closest('[data-reset-demo]')){storage.clear();appState.data=createInitialState();appState.sheet=null;appState.selectedLogDate=null;persist();renderAll();showToast('已恢复示例阳台');}
+    });
+    root.addEventListener('input',(e)=>{
+      if(e.target.id==='temp-slider'){appState.data.climate.temperature=Number(e.target.value);appState.data.climate.syncSource='manual';persist();updateBalconyDynamic();return;}
+      if(e.target.id==='guide-search-input'){appState.guideSearch=e.target.value;const pos=e.target.selectionStart;renderAll();const el=document.getElementById('guide-search-input');if(el){el.focus();el.setSelectionRange(pos,pos);}return;}
+      if(e.target.id==='city-search-input'){appState.citySearch=e.target.value;appState.remoteCityResults=[];const pos=e.target.selectionStart;renderAll();const el=document.getElementById('city-search-input');if(el){el.focus();el.setSelectionRange(pos,pos);}if(cityTimer)clearTimeout(cityTimer);const q=appState.citySearch.trim();if(q.length>=2){cityTimer=setTimeout(async()=>{appState.searchingRemoteCity=true;const rem=await searchRemoteCities(q);appState.searchingRemoteCity=false;if(appState.sheet?.type==='city'&&appState.citySearch.trim()===q){appState.remoteCityResults=rem;renderAll();const i=document.getElementById('city-search-input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}}},380);}}
+    });
+    root.addEventListener('change',async(e)=>{if(e.target.id==='photo-file-input'&&e.target.files?.[0]&&appState.sheet?.type==='form'){syncForm();try{appState.sheet.payload.photoDataUrl=await compressImg(e.target.files[0]);renderAll();showToast('照片已贴入手账，可点「AI 识图」自动填表');}catch(_){showToast('图片读取失败');}}});
+    root.addEventListener('submit',(e)=>{
+      if(e.target.id==='plant-form'&&appState.sheet?.type==='form'){e.preventDefault();syncForm();const d=appState.sheet.payload,sp=getSpeciesById(d.speciesId),nick=(d.nickname||'').trim()||(d.speciesId==='custom'&&d.customSpeciesName?d.customSpeciesName:sp.name),cBase=Number(d.customBaseDays)===sp.baseIntervalDays?null:Number(d.customBaseDays);if(d.id){const i=appState.data.plants.findIndex((p)=>p.id===d.id);if(i>=0)appState.data.plants[i]={...appState.data.plants[i],...d,nickname:nick,customBaseDays:cBase};showToast(`已更新「${nick}」档案`);}else{appState.data.plants.unshift({id:`plant_${Date.now()}`,speciesId:d.speciesId,customSpeciesName:(d.customSpeciesName||'').trim(),customBaseDays:cBase,coldTolerance:d.coldTolerance??sp.coldTolerance,nickname:nick,location:d.location,potMaterial:d.potMaterial,potSize:d.potSize,soilType:d.soilType||sp.defaultSoil,lastWateredDate:d.lastWateredDate||formatDateISO(new Date()),photoDataUrl:d.photoDataUrl||null,note:(d.note||'').trim()});showToast(`欢迎「${nick}」入住阳台`);}appState.sheet=null;appState.activeTab='balcony';persist();renderAll();return;}
+      if(e.target.id==='diary-form'&&appState.sheet?.type==='diary'){e.preventDefault();const pid=document.getElementById('diary-plant-select')?.value,dt=document.getElementById('diary-date-input')?.value,nt=document.getElementById('diary-note-input')?.value||'',act=appState.sheet.payload.action;appState.sheet=null;logCareAction({plantId:pid,action:act,date:dt,note:nt});return;}
+      if(e.target.id==='ai-config-form'){e.preventDefault();storage.saveAi({provider:document.getElementById('ai-provider')?.value||'openai_compat',endpoint:document.getElementById('ai-endpoint')?.value||'',model:document.getElementById('ai-model')?.value||'',apiKey:document.getElementById('ai-apikey')?.value||''});appState.sheet=null;renderAll();showToast('AI 识图配置已保存在本地');}
+    });
+    renderAll();
+  })();
+  </script>
+
+
+<script>(function(){var t=window.tailwind=window.tailwind||{};if(!t.config){t.config={darkMode:'class'};}else if(t.config.darkMode!=='class'){t.config.darkMode='class';}})();</script>
+        <script>
+          (function() {
+            function sendInteraction(eventType) {
+              window.parent.postMessage({ type: 'USER_INTERACTION', eventType: eventType }, '*');
+            }
+            document.addEventListener('click', function() { sendInteraction('click'); }, true);
+          })();
+        </script>
+      
+        <script>
+          (function() {
+            var SVG_NS = 'http://www.w3.org/2000/svg';
+            var XLINK_NS = 'http://www.w3.org/1999/xlink';
+
+            function rawHrefOf(el) {
+              if (el.hasAttribute('href')) {
+                return el.getAttribute('href');
+              }
+              if (el.namespaceURI === SVG_NS) {
+                if (el.hasAttribute('xlink:href')) {
+                  return el.getAttribute('xlink:href');
+                }
+                if (typeof el.hasAttributeNS === 'function' && el.hasAttributeNS(XLINK_NS, 'href')) {
+                  return el.getAttributeNS(XLINK_NS, 'href');
+                }
+              }
+              return null;
+            }
+
+            function isTargetLink(node) {
+              if (!node || node.nodeType !== 1 || typeof node.hasAttribute !== 'function') {
+                return false;
+              }
+              var tag = String(node.localName || node.tagName || '').toLowerCase();
+              var isLink = node.namespaceURI === SVG_NS
+                ? tag === 'a'
+                : tag === 'a' || tag === 'area';
+              return isLink && rawHrefOf(node) !== null;
+            }
+
+            function findLink(e) {
+              var path = typeof e.composedPath === 'function' ? e.composedPath() : null;
+              if (path && path.length) {
+                for (var i = 0; i < path.length; i++) {
+                  if (isTargetLink(path[i])) {
+                    return path[i];
+                  }
+                }
+                return null;
+              }
+              var n = e.target;
+              while (n) {
+                if (isTargetLink(n)) {
+                  return n;
+                }
+                n = n.parentElement || n.parentNode || null;
+              }
+              return null;
+            }
+
+            function scrollTopZero() {
+              window.scrollTo(0, 0);
+              if (document.documentElement) {
+                document.documentElement.scrollTop = 0;
+                document.documentElement.scrollLeft = 0;
+              }
+              if (document.body) {
+                document.body.scrollTop = 0;
+                document.body.scrollLeft = 0;
+              }
+            }
+
+            document.addEventListener('click', function(e) {
+              if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+                return;
+              }
+              var link = findLink(e);
+              if (!link) {
+                return;
+              }
+              var tgt = (link.getAttribute('target') || '').trim().toLowerCase();
+              if (tgt !== '' && tgt !== '_self') {
+                return;
+              }
+              var rawHref = rawHrefOf(link);
+              var href = (rawHref || '').trim();
+              if (href.charAt(0) !== '#') {
+                return;
+              }
+              // Opaque-origin srcdoc frames resolve relative #fragment links against the
+              // inherited parent URL (hitting X-Frame-Options: SAMEORIGIN), so handle them
+              // in-frame and never let Chromium navigate even when no target exists.
+              e.preventDefault();
+              var frag = href.slice(1);
+              if (frag === '') {
+                scrollTopZero();
+                return;
+              }
+              var decoded = frag;
+              try {
+                decoded = decodeURIComponent(frag);
+              } catch (err) {
+                decoded = frag;
+              }
+              var keys = decoded === frag ? [frag] : [frag, decoded];
+              var root = typeof link.getRootNode === 'function' ? link.getRootNode() : null;
+              var hasScopedRoot = Boolean(root && root !== document && typeof root.getElementById === 'function');
+              var targetEl = null;
+              for (var i = 0; i < keys.length && !targetEl; i++) {
+                var k = keys[i];
+                if (!k) {
+                  continue;
+                }
+                targetEl = (hasScopedRoot && root.getElementById(k)) || document.getElementById(k);
+              }
+              if (!targetEl) {
+                for (var j = 0; j < keys.length && !targetEl; j++) {
+                  var nameKey = keys[j];
+                  if (!nameKey) {
+                    continue;
+                  }
+                  var named = document.getElementsByName(nameKey);
+                  for (var m = 0; m < named.length; m++) {
+                    var cand = named[m];
+                    if (cand.namespaceURI !== SVG_NS && String(cand.localName || cand.tagName || '').toLowerCase() === 'a') {
+                      targetEl = cand;
+                      break;
+                    }
+                  }
+                }
+              }
+              if (targetEl) {
+                targetEl.scrollIntoView();
+                return;
+              }
+              if (decoded.toLowerCase() === 'top') {
+                scrollTopZero();
+              }
+            });
+          })();
+        </script>
+      
+        <script>
+          (function() {
+            var STYLE_ATTR = "data-find-highlight";
+            var ALL_HIGHLIGHT = "find-match-highlight";
+            var CURRENT_HIGHLIGHT = "find-match-current";
+            var HIGHLIGHT_CSS = "::highlight(find-match-highlight) { background-color: var(--editor-find-match-background, rgba(234, 179, 8, 0.35)); color: inherit; } ::highlight(find-match-current) { background-color: var(--editor-find-current-background, rgba(249, 115, 22, 0.5)); color: inherit; }";
+            var DEFAULT_MAX_MATCHES = 10000;
+            var MAX_SHORTCUT_TEXT = 8192;
+            var MUTATION_DEBOUNCE_MS = 150;
+            var BLOCK_TAGS = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|DD|DETAILS|DIV|DL|DT|FIELDSET|FIGCAPTION|FIGURE|FOOTER|FORM|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|SUMMARY|TABLE|TBODY|TD|TFOOT|TH|THEAD|TR|UL)$/;
+            var nav = (window && window.navigator) ||
+                (typeof navigator !== 'undefined' ? navigator : null);
+            var isMacGuest = Boolean(
+                nav && /Mac|iPhone|iPad|iPod/i.test(nav.platform || nav.userAgent || ''));
+            var activePattern = null;
+            var activeMaxMatches = DEFAULT_MAX_MATCHES;
+            var activeQueryId;
+            var lastFullText = '';
+            var matches = [];
+            var matchRanges = [];
+            var currentMatchIndex = 0;
+            var allHighlight = null;
+            var currentHighlight = null;
+            var mutationObserver = null;
+            var observedBody = null;
+            var mutationTimer;
+
+            function postToParent(payload) {
+              if (window.parent && typeof window.parent.postMessage === 'function') {
+                window.parent.postMessage(payload, '*');
+              }
+            }
+            function postResults(reason, queryId) {
+              var msg = {
+                type: 'FIND_RESULTS',
+                totalMatches: matches.length,
+                currentMatchIndex: currentMatchIndex,
+                reason: reason
+              };
+              if (typeof queryId === 'number') msg.queryId = queryId;
+              postToParent(msg);
+            }
+            function supportsHighlights() {
+              return typeof Highlight === 'function' &&
+                  typeof CSS !== 'undefined' &&
+                  Boolean(CSS && 'highlights' in CSS && CSS.highlights);
+            }
+            function ensureHighlightSetup() {
+              if (!supportsHighlights()) return false;
+              var selector = 'style[' + STYLE_ATTR + ']';
+              var existingStyle = typeof document.querySelector === 'function'
+                  ? document.querySelector(selector) : null;
+              if (!existingStyle && typeof document.createElement === 'function') {
+                // Host theme injection does not forward --editor-find-* tokens,
+                // so the lazy stylesheet embeds concrete rgba fallbacks.
+                var target = document.head || document.documentElement || document.body;
+                if (target && typeof target.appendChild === 'function') {
+                  var styleEl = document.createElement('style');
+                  styleEl.setAttribute(STYLE_ATTR, '');
+                  styleEl.textContent = HIGHLIGHT_CSS;
+                  target.appendChild(styleEl);
+                }
+              }
+              if (!allHighlight || !currentHighlight) {
+                allHighlight = new Highlight();
+                allHighlight.priority = 1;
+                currentHighlight = new Highlight();
+                currentHighlight.priority = 2;
+                CSS.highlights.set(ALL_HIGHLIGHT, allHighlight);
+                CSS.highlights.set(CURRENT_HIGHLIGHT, currentHighlight);
+              }
+              return true;
+            }
+            function clearHighlights() {
+              if (allHighlight) { allHighlight.clear(); allHighlight = null; }
+              if (currentHighlight) { currentHighlight.clear(); currentHighlight = null; }
+              if (supportsHighlights()) {
+                CSS.highlights.delete(ALL_HIGHLIGHT);
+                CSS.highlights.delete(CURRENT_HIGHLIGHT);
+              }
+            }
+            function applyHighlights() {
+              if (!ensureHighlightSetup()) return;
+              allHighlight.clear();
+              currentHighlight.clear();
+              for (var i = 0; i < matchRanges.length; i++) {
+                var r = matchRanges[i];
+                if (!r) continue;
+                if (i === currentMatchIndex) currentHighlight.add(r);
+                else allHighlight.add(r);
+              }
+            }
+            function escapeRegExp(text) {
+              return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            }
+            function compilePattern(searchTerm, options) {
+              if (typeof searchTerm !== 'string' || !searchTerm) return null;
+              var opts = options && typeof options === 'object' ? options : {};
+              var flags = opts.caseSensitive ? 'g' : 'gi';
+              try {
+                if (opts.useRegex) return new RegExp(searchTerm, flags);
+                var boundary = opts.wholeWord ? '\\b' : '';
+                return new RegExp(boundary + escapeRegExp(searchTerm) + boundary, flags);
+              } catch (err) {
+                return null;
+              }
+            }
+            function isClosedDetails(el) {
+              return Boolean(
+                el && el.nodeType === 1 &&
+                (el.tagName || '').toUpperCase() === 'DETAILS' &&
+                typeof el.hasAttribute === 'function' &&
+                !el.hasAttribute('open')
+              );
+            }
+            function isFirstDirectSummary(el, detailsEl) {
+              if ((el.tagName || '').toUpperCase() !== 'SUMMARY') return false;
+              var children = detailsEl.children;
+              if (children) {
+                for (var i = 0; i < children.length; i++) {
+                  if ((children[i].tagName || '').toUpperCase() === 'SUMMARY') {
+                    return children[i] === el;
+                  }
+                }
+              }
+              return false;
+            }
+            function isSubtreeExcluded(el) {
+              if (!el || el.nodeType !== 1) return false;
+              // Uppercase-normalize tagName so inline SVG <style>/<script>
+              // elements (which report lowercase tagName) are excluded too.
+              var tag = (el.tagName || '').toUpperCase();
+              if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' ||
+                  tag === 'TEXTAREA' || tag === 'SELECT') {
+                return true;
+              }
+              if (typeof el.hasAttribute === 'function' &&
+                  (el.hasAttribute('data-find-ignore') || el.hasAttribute('hidden'))) {
+                return true;
+              }
+              // Closed <details> renders only its first direct-child <summary>.
+              var parent = el.parentElement;
+              if (parent && isClosedDetails(parent) && !isFirstDirectSummary(el, parent)) {
+                return true;
+              }
+              if (typeof window.getComputedStyle === 'function') {
+                var style = window.getComputedStyle(el);
+                if (style && style.display === 'none') return true;
+              }
+              return false;
+            }
+            function blockOf(node) {
+              var p = node.parentElement;
+              while (p && p !== document.body &&
+                  !BLOCK_TAGS.test((p.tagName || '').toUpperCase())) {
+                p = p.parentElement;
+              }
+              return p;
+            }
+            function buildCorpus() {
+              var body = document.body;
+              if (!body || isSubtreeExcluded(body) ||
+                  (document.documentElement && isSubtreeExcluded(document.documentElement))) {
+                return { fullText: '', nodes: [] };
+              }
+              var nodes = [];
+              var fullText = '';
+              var prevBlock = null;
+              var seen = false;
+              var walker = document.createTreeWalker(body, 1 | 4, {
+                acceptNode: function(node) {
+                  if (node.nodeType === 1) return isSubtreeExcluded(node) ? 2 : 1;
+                  if (node.nodeType === 3) {
+                    if (!node.nodeValue) return 3;
+                    var parent = node.parentElement;
+                    if (parent && isClosedDetails(parent)) return 3;
+                    // CSS visibility inherits, so checking parentElement skips
+                    // hidden text while keeping visibility:visible descendants.
+                    if (parent && typeof window.getComputedStyle === 'function') {
+                      var pStyle = window.getComputedStyle(parent);
+                      if (pStyle &&
+                          (pStyle.visibility === 'hidden' || pStyle.visibility === 'collapse')) {
+                        return 3;
+                      }
+                    }
+                    return 1;
+                  }
+                  return 3;
+                }
+              });
+              for (var n = walker.nextNode(); n; n = walker.nextNode()) {
+                if (n.nodeType === 1) {
+                  var tag = (n.tagName || '').toUpperCase();
+                  if (tag === 'BR' || tag === 'HR') prevBlock = n;
+                  continue;
+                }
+                var val = n.nodeValue || '';
+                if (!val) continue;
+                var block = blockOf(n);
+                if (seen && block !== prevBlock) fullText += '\n';
+                prevBlock = block;
+                seen = true;
+                nodes.push({ node: n, start: fullText.length, end: fullText.length + val.length });
+                fullText += val;
+              }
+              return { fullText: fullText, nodes: nodes };
+            }
+            function findStartNodeIdx(nodes, startIdx) {
+              var lo = 0, hi = nodes.length;
+              while (lo < hi) {
+                var mid = (lo + hi) >>> 1;
+                if (nodes[mid].end <= startIdx) lo = mid + 1;
+                else hi = mid;
+              }
+              return lo;
+            }
+            function findEndNodeIdx(nodes, endIdx) {
+              var lo = 0, hi = nodes.length;
+              while (lo < hi) {
+                var mid = (lo + hi) >>> 1;
+                if (nodes[mid].start < endIdx) lo = mid + 1;
+                else hi = mid;
+              }
+              return lo - 1;
+            }
+            function scanMatches(corpus, pattern, maxMatches) {
+              var foundMatches = [];
+              var foundRanges = [];
+              var text = corpus.fullText;
+              var nodes = corpus.nodes;
+              if (!text || nodes.length === 0) return { matches: foundMatches, ranges: foundRanges };
+              pattern.lastIndex = 0;
+              var match;
+              while ((match = pattern.exec(text)) !== null) {
+                if (match[0].length === 0) {
+                  if (pattern.lastIndex >= text.length) break;
+                  pattern.lastIndex++;
+                  continue;
+                }
+                var startIdx = match.index;
+                var endIdx = startIdx + match[0].length;
+                var startNodeIdx = findStartNodeIdx(nodes, startIdx);
+                var endNodeIdx = findEndNodeIdx(nodes, endIdx);
+                // Reject matches landing solely on synthetic '\n' block
+                // separators so matches and DOM ranges stay strictly 1:1.
+                if (startNodeIdx < 0 || endNodeIdx < 0 ||
+                    startNodeIdx >= nodes.length || endNodeIdx >= nodes.length ||
+                    startNodeIdx > endNodeIdx) {
+                  continue;
+                }
+                var startEntry = nodes[startNodeIdx];
+                var endEntry = nodes[endNodeIdx];
+                var startOffset = Math.max(0, startIdx - startEntry.start);
+                var endOffset = Math.min(endEntry.end - endEntry.start, endIdx - endEntry.start);
+                if (startNodeIdx === endNodeIdx && startOffset >= endOffset) continue;
+                try {
+                  var range = document.createRange();
+                  range.setStart(startEntry.node, startOffset);
+                  range.setEnd(endEntry.node, endOffset);
+                  foundMatches.push({
+                    startIdx: startIdx,
+                    endIdx: endIdx,
+                    compactText: match[0].replace(/\s+/g, '')
+                  });
+                  foundRanges.push(range);
+                } catch (err) {
+                  continue;
+                }
+                if (foundMatches.length >= maxMatches) break;
+              }
+              return { matches: foundMatches, ranges: foundRanges };
+            }
+            function getScrollParent(node) {
+              if (!node || typeof window.getComputedStyle !== 'function') return null;
+              var el = node.nodeType === 1 ? node : node.parentElement;
+              while (el && el !== document.documentElement) {
+                var style = window.getComputedStyle(el);
+                var overflowY = style ? style.overflowY : '';
+                if ((overflowY === 'auto' || overflowY === 'scroll') &&
+                    el.scrollHeight > el.clientHeight) {
+                  return el;
+                }
+                el = el.parentElement;
+              }
+              return null;
+            }
+            function scrollMatchIntoView(index) {
+              if (index < 0 || index >= matchRanges.length) return;
+              var range = matchRanges[index];
+              if (!range) return;
+              try {
+                var rect = typeof range.getBoundingClientRect === 'function'
+                    ? range.getBoundingClientRect() : null;
+                var scroller = getScrollParent(range.startContainer);
+                if (scroller && rect && typeof scroller.getBoundingClientRect === 'function') {
+                  var containerRect = scroller.getBoundingClientRect();
+                  var pad = Math.min(100, Math.floor(scroller.clientHeight / 3));
+                  var targetTop = Math.max(0, rect.top - containerRect.top + scroller.scrollTop - pad);
+                  if (typeof scroller.scrollTo === 'function') {
+                    try { scroller.scrollTo({ top: targetTop, behavior: 'instant' }); }
+                    catch (err) { scroller.scrollTop = targetTop; }
+                  } else {
+                    scroller.scrollTop = targetTop;
+                  }
+                  return;
+                }
+                if (rect && typeof window.scrollTo === 'function') {
+                  var scrollY = typeof window.scrollY === 'number' ? window.scrollY : (window.pageYOffset || 0);
+                  var scrollX = typeof window.scrollX === 'number' ? window.scrollX : (window.pageXOffset || 0);
+                  var vh = window.innerHeight ||
+                      (document.documentElement && document.documentElement.clientHeight) || 0;
+                  var winPad = vh > 0 ? Math.min(100, Math.floor(vh / 3)) : 100;
+                  var targetY = Math.max(0, rect.top + scrollY - winPad);
+                  try { window.scrollTo({ top: targetY, left: scrollX, behavior: 'instant' }); }
+                  catch (err) { window.scrollTo(scrollX, targetY); }
+                  return;
+                }
+                var parentEl = range.startContainer && range.startContainer.nodeType === 1
+                    ? range.startContainer
+                    : (range.startContainer ? range.startContainer.parentElement : null);
+                if (parentEl && typeof parentEl.scrollIntoView === 'function') {
+                  parentEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                }
+              } catch (err) {
+                // Detached range or unsupported scroll options: ignore safely.
+              }
+            }
+            function isInsideIgnoredMutationTree(node) {
+              var el = node && node.nodeType === 1 ? node : (node ? node.parentElement : null);
+              while (el) {
+                if (typeof el.hasAttribute === 'function' &&
+                    (el.hasAttribute(STYLE_ATTR) || el.hasAttribute('data-find-ignore'))) {
+                  return true;
+                }
+                el = el.parentElement;
+              }
+              return false;
+            }
+            function isIgnoredNodeList(list) {
+              if (!list || list.length === 0) return true;
+              for (var i = 0; i < list.length; i++) {
+                if (!isInsideIgnoredMutationTree(list[i])) return false;
+              }
+              return true;
+            }
+            function isIgnoredMutationRecord(record) {
+              if (!record || isInsideIgnoredMutationTree(record.target)) return true;
+              if (record.type === 'childList') {
+                var added = record.addedNodes;
+                var removed = record.removedNodes;
+                var hasNodes = (added && added.length > 0) || (removed && removed.length > 0);
+                if (hasNodes && isIgnoredNodeList(added) && isIgnoredNodeList(removed)) return true;
+              }
+              return false;
+            }
+            function rangesIntact() {
+              for (var i = 0; i < matchRanges.length; i++) {
+                var r = matchRanges[i];
+                var m = matches[i];
+                // Replacing innerHTML collapses live Ranges onto the surviving
+                // parent element (where isConnected stays true), so check both
+                // Text-node endpoints and non-collapsed text content.
+                if (!r || !m || r.collapsed ||
+                    !r.startContainer || !r.endContainer ||
+                    r.startContainer.nodeType !== 3 ||
+                    r.endContainer.nodeType !== 3 ||
+                    r.startContainer.isConnected === false ||
+                    r.endContainer.isConnected === false ||
+                    r.toString().replace(/\s+/g, '') !== m.compactText) {
+                  return false;
+                }
+              }
+              return true;
+            }
+            function onMutation(records) {
+              if (!activePattern) return;
+              if (records && records.length > 0) {
+                var allIgnored = true;
+                for (var i = 0; i < records.length; i++) {
+                  if (!isIgnoredMutationRecord(records[i])) { allIgnored = false; break; }
+                }
+                if (allIgnored) return;
+              }
+              clearTimeout(mutationTimer);
+              mutationTimer = setTimeout(function() {
+                if (!activePattern) return;
+                var corpus = buildCorpus();
+                var textChanged = corpus.fullText !== lastFullText;
+                if (!textChanged && rangesIntact()) return;
+                lastFullText = corpus.fullText;
+                var prevTotal = matches.length;
+                var prevIndex = currentMatchIndex;
+                var scanned = scanMatches(corpus, activePattern, activeMaxMatches);
+                matches = scanned.matches;
+                matchRanges = scanned.ranges;
+                currentMatchIndex = matches.length === 0
+                    ? 0 : Math.min(Math.max(0, currentMatchIndex), matches.length - 1);
+                applyHighlights();
+                if (textChanged || matches.length !== prevTotal || currentMatchIndex !== prevIndex) {
+                  postResults('mutation', activeQueryId);
+                }
+              }, MUTATION_DEBOUNCE_MS);
+            }
+            function ensureObserver() {
+              if (typeof MutationObserver !== 'function' || !document.body) {
+                disconnectObserver();
+                return;
+              }
+              if (mutationObserver && observedBody === document.body) return;
+              disconnectObserver();
+              mutationObserver = new MutationObserver(onMutation);
+              observedBody = document.body;
+              mutationObserver.observe(document.body, {
+                childList: true,
+                subtree: true,
+                characterData: true,
+                attributes: true,
+                attributeFilter: ['open', 'hidden']
+              });
+            }
+            function disconnectObserver() {
+              clearTimeout(mutationTimer);
+              mutationTimer = undefined;
+              if (mutationObserver) { mutationObserver.disconnect(); mutationObserver = null; }
+              observedBody = null;
+            }
+            function resetFindState() {
+              disconnectObserver();
+              clearHighlights();
+              activePattern = null;
+              activeMaxMatches = DEFAULT_MAX_MATCHES;
+              lastFullText = '';
+              matches = [];
+              matchRanges = [];
+              currentMatchIndex = 0;
+            }
+            function sanitizeMaxMatches(raw) {
+              return typeof raw === 'number' && Number.isFinite(raw) && raw > 0
+                  ? Math.floor(raw) : DEFAULT_MAX_MATCHES;
+            }
+
+            window.addEventListener('message', function(e) {
+              if (!e || e.source !== window.parent || !e.data || typeof e.data !== 'object') return;
+              var data = e.data;
+              if (data.type === 'FIND_QUERY') {
+                var queryId = typeof data.queryId === 'number' ? data.queryId : undefined;
+                var pattern = compilePattern(data.searchTerm, data.options);
+                if (!pattern) {
+                  resetFindState();
+                  activeQueryId = undefined;
+                  postResults('query', queryId);
+                  return;
+                }
+                clearTimeout(mutationTimer);
+                activePattern = pattern;
+                activeMaxMatches = sanitizeMaxMatches(data.maxMatches);
+                activeQueryId = queryId;
+                var corpus = buildCorpus();
+                lastFullText = corpus.fullText;
+                var scanned = scanMatches(corpus, activePattern, activeMaxMatches);
+                matches = scanned.matches;
+                matchRanges = scanned.ranges;
+                currentMatchIndex = 0;
+                applyHighlights();
+                ensureObserver();
+                if (matches.length > 0) scrollMatchIntoView(0);
+                postResults('query', queryId);
+              } else if (data.type === 'FIND_NAVIGATE') {
+                if (matches.length === 0) return;
+                if (data.direction !== 'next' && data.direction !== 'previous') return;
+                var navQueryId = typeof data.queryId === 'number' ? data.queryId : activeQueryId;
+                var prevIndex = currentMatchIndex;
+                var nextIndex = data.direction === 'previous'
+                    ? (prevIndex === 0 ? matches.length - 1 : prevIndex - 1)
+                    : (prevIndex + 1) % matches.length;
+                currentMatchIndex = nextIndex;
+                if (nextIndex !== prevIndex && allHighlight && currentHighlight) {
+                  var prevRange = matchRanges[prevIndex];
+                  var nextRange = matchRanges[nextIndex];
+                  if (prevRange) { currentHighlight.delete(prevRange); allHighlight.add(prevRange); }
+                  if (nextRange) { allHighlight.delete(nextRange); currentHighlight.add(nextRange); }
+                }
+                scrollMatchIntoView(currentMatchIndex);
+                postResults('navigate', navQueryId);
+              } else if (data.type === 'FIND_CLEAR') {
+                var clearQueryId = typeof data.queryId === 'number' ? data.queryId : activeQueryId;
+                resetFindState();
+                activeQueryId = undefined;
+                postResults('clear', clearQueryId);
+              }
+            });
+
+            document.addEventListener('keydown', function(e) {
+              if (!e || e.defaultPrevented || e.isComposing ||
+                  e.keyCode === 229 || e.shiftKey || e.altKey ||
+                  typeof e.key !== 'string' || e.key.toLowerCase() !== 'f') {
+                return;
+              }
+              var hasPlatformMod = isMacGuest
+                  ? (Boolean(e.metaKey) && !e.ctrlKey)
+                  : (Boolean(e.ctrlKey) && !e.metaKey);
+              if (!hasPlatformMod) return;
+              if (typeof e.preventDefault === 'function') e.preventDefault();
+              var selectedText = '';
+              var sel = typeof window.getSelection === 'function' ? window.getSelection() : null;
+              if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+                var raw = sel.toString();
+                if (raw && raw.trim()) {
+                  selectedText = raw.length > MAX_SHORTCUT_TEXT
+                      ? raw.slice(0, MAX_SHORTCUT_TEXT) : raw;
+                }
+              }
+              postToParent({ type: 'FIND_SHORTCUT_OPEN', selectedText: selectedText });
+            });
+
+            postToParent({ type: 'FIND_READY' });
+          })();
+        </script>
+      <script>(function(){var head=document.head;var s=head&&head.querySelector('style[data-host-theme]');window.addEventListener('message',function(event){if(event.source!==window.parent||!event.data||event.data.type!=='THEME_SYNC'||typeof event.data.cssVariables!=='object'||!event.data.cssVariables)return;var vars=event.data.cssVariables;var entries=Object.entries(vars).filter(function(e){return typeof e[0]==='string'&&/^--[a-zA-Z0-9-]+$/.test(e[0])&&typeof e[1]==='string'&&!/[;{}\r\n]|<\/style/i.test(e[1]);});var rootBlock=entries.length?':root { '+entries.map(function(e){return e[0]+': '+e[1]+';';}).join(' ')+' }':'';if(!s&&(true)&&head){var csp=head.querySelector('meta[http-equiv="Content-Security-Policy"]');s=document.createElement('style');s.setAttribute('data-host-theme','');head.insertBefore(s,csp?csp.nextSibling:head.firstChild);}var mode=vars['--theme-type']==='light'?'light':'dark';var other=mode==='light'?'dark':'light';if(s)s.textContent=(rootBlock?rootBlock+' ':'')+"html, body { margin: 0; padding: 0; overflow: hidden; color-scheme: "+mode+"; background-color: transparent; color: var(--foreground, inherit); font-family: var(--font-family, sans-serif); } html { font-size: 16px; } body { font-size: var(--font-size, 14px); } body :is(code, pre, kbd, samp), body .font-mono { font-family: var(--editor-font-family, ui-monospace, monospace); }";var cl=document.documentElement.classList;if(!cl.contains(mode)||cl.contains(other)){cl.remove(other);cl.add(mode);}window.dispatchEvent(new CustomEvent('themechange',{detail:{themeMode:mode,cssVariables:vars}}));});})();</script></body></html>
