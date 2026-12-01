@@ -4,7 +4,7 @@
   <view class="form-group">
     <text class="form-label">实拍照片 & AI 识花填表</text>
     <view class="photo-upload-row">
-      <view class="photo-preview-thumb">
+      <view class="photo-preview-thumb" bindtap="choosePhoto">
         <image
           class="thumb-img {{draft.photoPath ? 'is-photo' : ''}}"
           src="{{previewVisualSrc}}"

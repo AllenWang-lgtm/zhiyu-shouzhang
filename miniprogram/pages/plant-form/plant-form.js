@@ -160,20 +160,53 @@ Page({
     this.setData({ 'draft.lastWateredDate': e.detail.value });
   },
 
-  choosePhoto() {
-    wx.chooseMedia({
-      count: 1,
-      mediaType: ['image'],
-      sourceType: ['album', 'camera'],
-      sizeType: ['compressed'],
-      success: (res) => {
-        const file = res.tempFiles && res.tempFiles[0];
-        if (!file || !file.tempFilePath) return;
-        const next = Object.assign({}, this.data.draft, { photoPath: file.tempFilePath });
-        this.applyDraft(next);
+  choosePhoto(e, autoIdentifyAfter) {
+    const shouldAutoAi = autoIdentifyAfter === true;
+    const onPicked = (filePath) => {
+      if (!filePath) return;
+      const next = Object.assign({}, this.data.draft, { photoPath: filePath });
+      this.applyDraft(next);
+      if (shouldAutoAi) {
+        this.runCloudIdentify(filePath);
+      } else {
         wx.showToast({ title: '已贴入照片，可点 AI 识图', icon: 'none' });
       }
-    });
+    };
+
+    const fallbackChooseImage = () => {
+      wx.chooseImage({
+        count: 1,
+        sizeType: ['compressed'],
+        sourceType: ['album', 'camera'],
+        success: (res) => {
+          const fp = res.tempFilePaths && res.tempFilePaths[0];
+          onPicked(fp);
+        },
+        fail: (err) => {
+          if (err && err.errMsg && err.errMsg.indexOf('cancel') !== -1) return;
+          wx.showToast({ title: '未能打开相册/相机，请检查权限', icon: 'none' });
+        }
+      });
+    };
+
+    if (typeof wx.chooseMedia === 'function') {
+      wx.chooseMedia({
+        count: 1,
+        mediaType: ['image'],
+        sourceType: ['album', 'camera'],
+        sizeType: ['compressed'],
+        success: (res) => {
+          const file = res.tempFiles && res.tempFiles[0];
+          onPicked(file && file.tempFilePath);
+        },
+        fail: (err) => {
+          if (err && err.errMsg && err.errMsg.indexOf('cancel') !== -1) return;
+          fallbackChooseImage();
+        }
+      });
+    } else {
+      fallbackChooseImage();
+    }
   },
 
   clearPhoto() {
@@ -208,14 +241,9 @@ Page({
     wx.showToast({ title: `识别为「${r.speciesName}」`, icon: 'none' });
   },
 
-  handleCloudIdentify() {
-    if (this.data.identifying) return;
-    if (!this.data.draft.photoPath) {
-      wx.showToast({ title: '请先拍照或选择植物照片', icon: 'none' });
-      return;
-    }
+  runCloudIdentify(photoPath) {
     this.setData({ identifying: true });
-    aiIdentify.identifyPlantViaCloud(this.data.draft.photoPath)
+    aiIdentify.identifyPlantViaCloud(photoPath)
       .then((res) => this.applyAiResult(res))
       .catch((err) => {
         this.setData({ identifying: false });
@@ -225,6 +253,15 @@ Page({
           duration: 2800
         });
       });
+  },
+
+  handleCloudIdentify() {
+    if (this.data.identifying) return;
+    if (!this.data.draft.photoPath) {
+      this.choosePhoto(null, true);
+      return;
+    }
+    this.runCloudIdentify(this.data.draft.photoPath);
   },
 
   handleDemoIdentify() {
