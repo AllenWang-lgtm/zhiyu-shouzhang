@@ -204,11 +204,18 @@
     .step-btn{width:30px;height:30px;border-radius:9px;background:var(--paper-soft);border:1.4px solid var(--ink-border);font-size:16px;font-weight:700;}
     .photo-upload-row{display:flex;align-items:center;gap:11px;padding:10px;border-radius:14px;border:1.4px dashed rgba(58,47,38,0.32);background:var(--paper-card);}
     .photo-preview-thumb{position:relative;width:58px;height:58px;border-radius:12px;background:var(--paper-bg);border:1.2px solid rgba(58,47,38,0.2);display:grid;place-items:center;overflow:hidden;flex-shrink:0;cursor:pointer;}
-    .photo-preview-thumb svg{width:54px;height:54px;pointer-events:none;}
-    .photo-preview-thumb img{width:100%;height:100%;object-fit:cover;pointer-events:none;}
-    .photo-pick-label{position:relative;cursor:pointer;user-select:none;-webkit-user-select:none;}
-    .photo-pick-label svg,.photo-pick-label span{pointer-events:none;}
-    .sr-file-input{position:fixed;top:-200px;left:-200px;width:1px;height:1px;opacity:0.01;font-size:100px;pointer-events:none;}
+    .photo-preview-thumb svg{width:54px;height:54px;}
+    .photo-preview-thumb img{width:100%;height:100%;object-fit:cover;}
+    .native-file-input{width:96px;height:34px;color:transparent;font-size:0;cursor:pointer;vertical-align:middle;overflow:hidden;border:none;background:none;padding:0;}
+    .native-file-input::file-selector-button,.native-file-input::-webkit-file-upload-button{height:34px;padding:0 11px;border-radius:12px;background:var(--paper-card);border:1.5px solid var(--ink-border);box-shadow:var(--stamp-shadow-sm);font-family:var(--font-sans);font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;-webkit-appearance:none;appearance:none;margin:0;}
+    .camera-modal{position:fixed;inset:0;z-index:999;background:rgba(28,22,17,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 16px calc(22px + env(safe-area-inset-bottom,0px));}
+    .camera-card{width:100%;max-width:420px;background:var(--paper-bg);border:2px solid var(--ink-border);border-radius:24px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,0.4);}
+    .camera-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+    .camera-stage{position:relative;width:100%;aspect-ratio:4/5;max-height:58vh;background:#1C1814;border-radius:16px;overflow:hidden;border:1.5px solid var(--ink-border);}
+    .camera-stage video{width:100%;height:100%;object-fit:cover;display:block;}
+    .camera-status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;color:#FAF5E9;font-size:13px;line-height:1.6;}
+    .camera-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;}
+    .camera-shutter-btn{flex:1;height:44px;border-radius:14px;background:var(--sage);color:#FFFDF7;border:1.5px solid var(--ink-border);box-shadow:var(--stamp-shadow-sm);font-size:14.5px;font-weight:700;}
     .city-chip-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px;}
     .city-chip{padding:7px 4px;border-radius:10px;background:var(--paper-card);border:1.3px solid rgba(58,47,38,0.22);font-size:12.5px;font-weight:600;text-align:center;}
     .city-chip.active{background:var(--sage);color:#FFFDF7;border-color:var(--ink-border);}
@@ -222,9 +229,23 @@
   </style>
 </head>
 <body>
-  <input id="global-photo-input" class="sr-file-input" type="file" accept="image/*" tabindex="-1" aria-hidden="true" />
-  <input id="global-camera-input" class="sr-file-input" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true" />
   <div id="app-root"></div>
+  <div id="camera-modal" class="camera-modal hidden" role="dialog" aria-modal="true">
+    <div class="camera-card">
+      <div class="camera-head">
+        <strong style="font-family:var(--font-serif);font-size:16px;">📷 实时拍下植物</strong>
+        <button type="button" id="cam-close-btn" class="close-btn" aria-label="关闭相机">✕</button>
+      </div>
+      <div class="camera-stage">
+        <video id="live-cam-video" autoplay playsinline muted></video>
+        <div id="live-cam-status" class="camera-status">正在打开相机...</div>
+      </div>
+      <div class="camera-controls">
+        <button type="button" id="cam-switch-btn" class="icon-stamp-btn">🔄 切换</button>
+        <button type="button" id="cam-shutter-btn" class="camera-shutter-btn">📸 拍下这盆植物</button>
+      </div>
+    </div>
+  </div>
   <script>
   (function(){
     'use strict';
@@ -501,7 +522,7 @@
     function logCareAction({plantId,action,note,date}){const p=appState.data.plants.find((x)=>x.id===plantId);if(!p)return;const d=date||formatDateISO(new Date());if(action==='water'&&(!p.lastWateredDate||d>=p.lastWateredDate))p.lastWateredDate=d;const act=CARE_ACTIONS.find((a)=>a.id===action)||CARE_ACTIONS[0];appState.data.logs.unshift({id:`log_${Date.now()}`,plantId:p.id,plantName:p.nickname,speciesId:p.speciesId,action,date:d,time:nowTime(),temperature:appState.data.climate.temperature,weather:appState.data.climate.weather,note:note.trim()||`完成了一次${act.label}。`});appState.data.logs.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));persist();renderAll();showToast(`已记录「${p.nickname}」的${act.shortLabel}`);}
     async function applyCity(cityObj){Object.assign(appState.data.climate,{cityId:cityObj.id,cityName:cityObj.locatedLabel||cityObj.name,cityLat:cityObj.lat,cityLon:cityObj.lon});appState.syncingWeather=true;if(appState.sheet?.type==='city')appState.sheet=null;renderAll();const r=await fetchWeatherByLocation(cityObj,appState.data.climate.season);appState.syncingWeather=false;Object.assign(appState.data.climate,{temperature:r.temperature,weather:r.weather,humidity:r.humidity,syncSource:r.source,lastSyncedAt:r.syncedAt});persist();renderAll();showToast(r.ok?`已同步${appState.data.climate.cityName}实时天气 · ${r.temperature}°C`:`已载入${appState.data.climate.cityName}参考气候（${r.temperature}°C）`);}
     async function handleLocate(){appState.locatingCity=true;renderAll();try{const r=await autoLocateAndFetchWeather(appState.data.climate.season);appState.locatingCity=false;Object.assign(appState.data.climate,{cityId:r.city.id,cityName:r.city.locatedLabel||r.city.name,cityLat:r.city.lat,cityLon:r.city.lon,temperature:r.temperature,weather:r.weather,humidity:r.humidity,syncSource:r.source,lastSyncedAt:r.syncedAt});if(appState.sheet?.type==='city')appState.sheet=null;persist();renderAll();showToast(`已定位至「${appState.data.climate.cityName}」· ${r.temperature}°C`);}catch(err){appState.locatingCity=false;renderAll();showToast(err.message||'无法定位，请搜索选择城市');}}
-    async function handleAi(useDemo){if(appState.sheet?.type!=='form')return;syncForm();const d=appState.sheet.payload;if(!useDemo&&!d.photoDataUrl){pendingAiAfterPhoto=true;const inp=document.getElementById('global-photo-input');if(inp){inp.value='';inp.click();return;}showToast('请先点击左侧「拍照」或「选图」上传植物照片');return;}appState.identifyingPhoto=true;renderAll();try{const r=useDemo?await simulateIdentify():await identifyPlantFromPhoto(d.photoDataUrl);appState.identifyingPhoto=false;d.speciesId=r.matchedSpeciesId;if(r.matchedSpeciesId==='custom')d.customSpeciesName=r.speciesName;if(!d.nickname)d.nickname=r.speciesName;d.customBaseDays=r.recommendedBaseDays;d.coldTolerance=r.coldTolerance;d.potMaterial=r.suggestedPot;d.soilType=r.suggestedSoil;d.location=r.suggestedLocation;d.aiObservation=r.healthObservation;if(!d.note)d.note=r.healthObservation;renderAll();showToast(`识别为「${r.speciesName}」，已自动填表`);}catch(err){appState.identifyingPhoto=false;renderAll();showToast(err.code==='NEED_API_KEY'?'照片已就绪！未配置 API Key，可点「演示识图」或去右上角整理台配置':`识图失败：${err.message}`);}}
+    async function handleAi(useDemo){if(appState.sheet?.type!=='form')return;syncForm();const d=appState.sheet.payload;if(!useDemo&&!d.photoDataUrl){openLiveCamera(true);return;}appState.identifyingPhoto=true;renderAll();try{const r=useDemo?await simulateIdentify():await identifyPlantFromPhoto(d.photoDataUrl);appState.identifyingPhoto=false;d.speciesId=r.matchedSpeciesId;if(r.matchedSpeciesId==='custom')d.customSpeciesName=r.speciesName;if(!d.nickname)d.nickname=r.speciesName;d.customBaseDays=r.recommendedBaseDays;d.coldTolerance=r.coldTolerance;d.potMaterial=r.suggestedPot;d.soilType=r.suggestedSoil;d.location=r.suggestedLocation;d.aiObservation=r.healthObservation;if(!d.note)d.note=r.healthObservation;renderAll();showToast(`识别为「${r.speciesName}」，已自动填表`);}catch(err){appState.identifyingPhoto=false;renderAll();showToast(err.code==='NEED_API_KEY'?'照片已就绪！未配置 API Key，可点「演示识图」或去右上角整理台配置':`识图失败：${err.message}`);}}
 
     function renderClimateCard(){
       const c=appState.data.climate,label=c.cityName||getCityById(c.cityId).name;
@@ -577,7 +598,7 @@
         const pev=evaluatePlantWatering({...d,customBaseDays:eff},appState.data.climate);
         body=`<div class="sheet-header"><h2 class="sheet-title">${d.id?'编辑植物档案':'入住我的阳台'}</h2><button type="button" class="close-btn" data-close-sheet="1">${UI_ICONS.close}</button></div>
         <form id="plant-form">
-          <div class="form-group"><label class="form-label">实拍照片 & AI 识花填表</label><div class="photo-upload-row"><label for="global-photo-input" class="photo-preview-thumb photo-pick-label" data-photo-label="1" title="点击选图">${d.photoDataUrl?`<img src="${d.photoDataUrl}" alt="预览" />`:getPlantIllustration(d.speciesId)}</label><div style="flex:1;display:flex;flex-wrap:wrap;gap:6px;"><label for="global-camera-input" class="icon-stamp-btn photo-pick-label" data-photo-label="1">${UI_ICONS.camera}<span>拍照</span></label><label for="global-photo-input" class="icon-stamp-btn photo-pick-label" data-photo-label="1"><span>🖼️ ${d.photoDataUrl?'重选图':'选图'}</span></label><button type="button" class="icon-stamp-btn ai-btn" data-ai-identify="real">${UI_ICONS.sparkle}<span>${appState.identifyingPhoto?'识图中...':hasKey?'AI 识图填表':'AI 识图'}</span></button>${!hasKey?'<button type="button" class="icon-stamp-btn" data-ai-identify="demo"><span>演示识图</span></button>':''}${d.photoDataUrl?'<button type="button" class="icon-stamp-btn" data-clear-photo="1">用手绘</button>':''}</div></div>${d.aiObservation?`<div style="margin-top:6px;font-size:12px;color:#54366E;background:#F5ECFA;padding:6px 10px;border-radius:10px;">✨ ${esc(d.aiObservation)}</div>`:''}</div>
+          <div class="form-group"><label class="form-label">实拍照片 & AI 识花填表</label><div class="photo-upload-row"><div class="photo-preview-thumb" data-open-camera="1" title="点击实时拍照">${d.photoDataUrl?`<img src="${d.photoDataUrl}" alt="预览" />`:getPlantIllustration(d.speciesId)}</div><div style="flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;"><button type="button" class="icon-stamp-btn" data-open-camera="1">${UI_ICONS.camera}<span>拍照</span></button><input id="native-photo-picker" class="native-file-input" type="file" accept="image/*" title="从相册选择图片" /><button type="button" class="icon-stamp-btn ai-btn" data-ai-identify="real">${UI_ICONS.sparkle}<span>${appState.identifyingPhoto?'识图中...':hasKey?'AI 识图填表':'AI 识图'}</span></button>${!hasKey?'<button type="button" class="icon-stamp-btn" data-ai-identify="demo"><span>演示识图</span></button>':''}${d.photoDataUrl?'<button type="button" class="icon-stamp-btn" data-clear-photo="1">用手绘</button>':''}</div></div>${d.aiObservation?`<div style="margin-top:6px;font-size:12px;color:#54366E;background:#F5ECFA;padding:6px 10px;border-radius:10px;">✨ ${esc(d.aiObservation)}</div>`:''}</div>
           <div class="form-group"><label class="form-label">选择品种（30 种手绘插画 + 自定义）</label><div class="species-picker-scroll"><div class="species-picker">${PLANT_SPECIES.map((it)=>`<button type="button" class="species-pick-btn ${it.id===d.speciesId?'active':''}" data-pick-species="${it.id}">${getPlantIllustration(it.id)}<span>${it.name.slice(0,4)}</span></button>`).join('')}</div></div></div>
           ${d.speciesId==='custom'?`<div class="form-group"><label class="form-label" for="custom-species-input">自定义品种名</label><input id="custom-species-input" class="form-input" type="text" placeholder="如：镜面草、空气凤梨" value="${esc(d.customSpeciesName||'')}" /></div>`:''}
           <div class="form-group"><label class="form-label" for="plant-nickname-input">给它起个爱称</label><input id="plant-nickname-input" class="form-input" type="text" maxlength="16" placeholder="如：小龟、窗台月季" value="${esc(d.nickname)}" required /></div>
@@ -610,7 +631,7 @@
         const ai=storage.loadAi();
         body=`<div class="sheet-header"><h2 class="sheet-title">手账整理台 · 导出与 AI</h2><button type="button" class="close-btn" data-close-sheet="1">${UI_ICONS.close}</button></div>
         <div class="factor-slip" style="background:var(--sage-soft);border-color:var(--sage);">
-          <div class="factor-slip-title"><span>📱 桌面应用（PWA · v2.4）</span></div>
+          <div class="factor-slip-title"><span>📱 桌面应用（PWA · v2.5）</span></div>
           <div style="font-size:12px;color:var(--ink-soft);margin-bottom:9px;">${deferredInstallPrompt ? '当前浏览器已检测到可安装状态，点下方按钮即可像原生 App 一样安装到桌面并离线使用。' : '安卓 Chrome：点右上角菜单选择「安装应用 / 添加到主屏幕」；iOS Safari：点底部分享按钮选择「添加到主屏幕」。'}</div>
           ${deferredInstallPrompt ? '<button type="button" class="primary-submit-btn" style="margin-top:0;margin-bottom:8px;" data-pwa-install="1">📲 一键安装「植愈手账」应用</button>' : ''}
           <button type="button" class="primary-submit-btn" style="margin-top:0;margin-bottom:8px;background:var(--paper-card);color:var(--ink);font-size:13.5px;" data-pwa-refresh="1">🔄 检查更新并刷新桌面应用</button>
@@ -641,21 +662,27 @@
     function syncForm(){if(appState.sheet?.type!=='form')return;const n=document.getElementById('plant-nickname-input'),cs=document.getElementById('custom-species-input'),d=document.getElementById('plant-last-watered'),nt=document.getElementById('plant-note-input');if(n)appState.sheet.payload.nickname=n.value;if(cs)appState.sheet.payload.customSpeciesName=cs.value;if(d&&d.value)appState.sheet.payload.lastWateredDate=d.value;if(nt)appState.sheet.payload.note=nt.value;}
     function readAsDataURL(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('read_failed'));r.readAsDataURL(file);});}
     function loadImageSrc(src){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=()=>rej(new Error('decode_failed'));img.src=src;});}
-    function drawResizedJpeg(img,maxSide=640){const w=img.naturalWidth||img.width||1,h=img.naturalHeight||img.height||1,sc=Math.min(1,maxSide/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*sc));c.height=Math.max(1,Math.round(h*sc));const ctx=c.getContext('2d');ctx.fillStyle='#FFFDF7';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.82);}
+    function drawResizedJpeg(img,maxSide=640){const w=img.videoWidth||img.naturalWidth||img.width||1,h=img.videoHeight||img.naturalHeight||img.height||1,sc=Math.min(1,maxSide/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*sc));c.height=Math.max(1,Math.round(h*sc));const ctx=c.getContext('2d');ctx.fillStyle='#FFFDF7';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.82);}
     async function compressImg(file){let objUrl=null;try{if(typeof URL!=='undefined'&&typeof URL.createObjectURL==='function'){objUrl=URL.createObjectURL(file);const img=await loadImageSrc(objUrl);return drawResizedJpeg(img,640);}}catch(_){}finally{if(objUrl){try{URL.revokeObjectURL(objUrl);}catch(_){}}}const rawUrl=await readAsDataURL(file);try{const img=await loadImageSrc(rawUrl);return drawResizedJpeg(img,640);}catch(_){if(typeof rawUrl==='string'&&rawUrl.startsWith('data:image/'))return rawUrl;throw new Error('unsupported_image');}}
     async function handlePhotoSelected(inputEl){const file=inputEl?.files?.[0];if(!file||appState.sheet?.type!=='form')return;syncForm();showToast('正在读取照片...');try{const dataUrl=await compressImg(file);if(appState.sheet?.type!=='form')return;appState.sheet.payload.photoDataUrl=dataUrl;appState.sheet.payload.aiObservation='';if(inputEl)inputEl.value='';const runAi=pendingAiAfterPhoto;pendingAiAfterPhoto=false;renderAll();if(runAi){handleAi(false);}else{showToast('照片已贴入手账，可点「AI 识图」自动填表');}}catch(_){pendingAiAfterPhoto=false;if(inputEl)inputEl.value='';showToast('图片读取失败，请换一张 JPG/PNG 照片重试');}}
 
+    let camStream=null,camFacing='environment';
+    function stopLiveCamera(){if(camStream){try{camStream.getTracks().forEach((tr)=>tr.stop());}catch(_){}camStream=null;}const v=document.getElementById('live-cam-video');if(v)v.srcObject=null;const m=document.getElementById('camera-modal');if(m)m.classList.add('hidden');}
+    async function startCamStream(){const v=document.getElementById('live-cam-video'),st=document.getElementById('live-cam-status');if(camStream){try{camStream.getTracks().forEach((tr)=>tr.stop());}catch(_){}camStream=null;}if(st){st.textContent='正在打开相机...';st.classList.remove('hidden');}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){throw new Error('NO_CAMERA_API');}try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacing},width:{ideal:1280},height:{ideal:1280}},audio:false});}catch(e1){camStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}if(v){v.srcObject=camStream;try{await v.play();}catch(_){}}if(st)st.classList.add('hidden');}
+    async function openLiveCamera(autoAiAfter=false){if(appState.sheet?.type!=='form')return;syncForm();pendingAiAfterPhoto=Boolean(autoAiAfter);const m=document.getElementById('camera-modal');if(m)m.classList.remove('hidden');try{await startCamStream();}catch(err){stopLiveCamera();const name=err?.name||err?.message||'';if(name==='NotAllowedError'||name==='PermissionDeniedError'){showToast('相机权限未开启，请在手机设置中允许相机权限，或点「选择文件」');}else if(name==='NotFoundError'||name==='DevicesNotFoundError'){showToast('未检测到摄像头，请点「选择文件」从相册选图');}else{showToast('当前桌面壳不支持内置相机，请点「选择文件」或在浏览器中打开');}}}
+    function captureLiveCamera(){const v=document.getElementById('live-cam-video');if(!v||!v.videoWidth||!v.videoHeight){showToast('相机尚未就绪，请稍等 1 秒再拍');return;}const dataUrl=drawResizedJpeg(v,640);const runAi=pendingAiAfterPhoto;pendingAiAfterPhoto=false;stopLiveCamera();if(appState.sheet?.type!=='form')return;appState.sheet.payload.photoDataUrl=dataUrl;appState.sheet.payload.aiObservation='';renderAll();if(runAi){handleAi(false);}else{showToast('照片已拍好，可点「AI 识图」自动填表');}}
+
     const root=document.getElementById('app-root');
-    const globalPhotoInput=document.getElementById('global-photo-input');
-    const globalCameraInput=document.getElementById('global-camera-input');
-    if(globalPhotoInput)globalPhotoInput.addEventListener('change',()=>handlePhotoSelected(globalPhotoInput));
-    if(globalCameraInput)globalCameraInput.addEventListener('change',()=>handlePhotoSelected(globalCameraInput));
+    document.getElementById('cam-close-btn')?.addEventListener('click',()=>{pendingAiAfterPhoto=false;stopLiveCamera();});
+    document.getElementById('cam-switch-btn')?.addEventListener('click',()=>{camFacing=camFacing==='environment'?'user':'environment';startCamStream().catch(()=>{showToast('无法切换摄像头');});});
+    document.getElementById('cam-shutter-btn')?.addEventListener('click',captureLiveCamera);
     root.addEventListener('click',(e)=>{
       const t=e.target;
-      if(t.closest('[data-photo-label]')){pendingAiAfterPhoto=false;return;}
+      if(t.id==='native-photo-picker'){pendingAiAfterPhoto=false;return;}
+      if(t.closest('[data-open-camera]')){openLiveCamera(false);return;}
       if(t.closest('#toast-undo-btn')){if(appState.lastUndo){const f=appState.lastUndo;appState.lastUndo=null;f();}return;}
       const tb=t.closest('[data-tab]');if(tb){appState.activeTab=tb.dataset.tab;renderAll();return;}
-      if(t.dataset.backdropClose==='1'||t.closest('[data-close-sheet]')){pendingAiAfterPhoto=false;appState.sheet=null;renderAll();return;}
+      if(t.dataset.backdropClose==='1'||t.closest('[data-close-sheet]')){pendingAiAfterPhoto=false;stopLiveCamera();appState.sheet=null;renderAll();return;}
       if(t.closest('[data-open-city]')){appState.citySearch='';appState.remoteCityResults=[];appState.sheet={type:'city',payload:{}};renderAll();return;}
       if(t.closest('#locate-city-btn')||t.closest('#sheet-auto-locate-btn')){handleLocate();return;}
       if(t.closest('#sync-weather-btn')){const c=appState.data.climate,bc=getCityById(c.cityId);applyCity({id:c.cityId,name:c.cityName||bc.name,lat:c.cityLat||bc.lat,lon:c.cityLon||bc.lon,zone:bc.zone});return;}
@@ -697,6 +724,7 @@
       if(t.closest('[data-clear-all-plants]')){const prevPlants=[...appState.data.plants],prevLogs=[...appState.data.logs];appState.data.plants=[];appState.data.logs=[];appState.sheet=null;appState.selectedLogDate=null;appState.activeTab='balcony';persist();renderAll();showToast('已清空所有植物与示例记录，从零开始吧',()=>{appState.data.plants=prevPlants;appState.data.logs=prevLogs;persist();renderAll();showToast('已恢复清空前的阳台数据');});return;}
       if(t.closest('[data-reset-demo]')){storage.clear();appState.data=createInitialState();appState.sheet=null;appState.selectedLogDate=null;persist();renderAll();showToast('已恢复示例阳台');}
     });
+    root.addEventListener('change',(e)=>{if(e.target?.id==='native-photo-picker'){handlePhotoSelected(e.target);}});
     root.addEventListener('input',(e)=>{
       if(e.target.id==='temp-slider'){appState.data.climate.temperature=Number(e.target.value);appState.data.climate.syncSource='manual';persist();updateBalconyDynamic();return;}
       if(e.target.id==='guide-search-input'){appState.guideSearch=e.target.value;const pos=e.target.selectionStart;renderAll();const el=document.getElementById('guide-search-input');if(el){el.focus();el.setSelectionRange(pos,pos);}return;}

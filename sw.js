@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zhiyu-shouzhang-pwa-v2.4';
+const CACHE_NAME = 'zhiyu-shouzhang-pwa-v2.5';
 const CORE_ASSETS = [
   './',
   './index.html',
