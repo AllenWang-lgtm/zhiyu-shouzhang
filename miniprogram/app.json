@@ -41,7 +41,7 @@
   },
   "permission": {
     "scope.userLocation": {
-      "desc": "用于匹配您所在城市的实时气温与湿度，动态校准每盆绿植的建议浇水间隔"
+      "desc": "用于获取所在城市实时天气以校准绿植浇水间隔"
     }
   },
   "requiredPrivateInfos": [

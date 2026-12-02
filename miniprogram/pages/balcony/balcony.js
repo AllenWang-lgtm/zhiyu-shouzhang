@@ -42,6 +42,7 @@ Page({
     undoBanner: null,
     showCitySheet: false,
     showSettingsSheet: false,
+    aiConfig: {},
     citySearch: '',
     hotCities: CITIES.filter((c) => c.hot),
     totalCitiesCount: CITIES.length,
@@ -305,7 +306,33 @@ Page({
   },
 
   openSettings() {
-    this.setData({ showSettingsSheet: true });
+    this.setData({
+      showSettingsSheet: true,
+      aiConfig: storage.loadAiConfig()
+    });
+  },
+
+  selectAiProvider(e) {
+    const provider = e.currentTarget.dataset.provider;
+    const cur = Object.assign({}, this.data.aiConfig, { provider });
+    if (provider === 'gemini' && cur.model === 'qwen-vl-plus') {
+      cur.model = 'gemini-2.0-flash';
+    } else if (provider === 'openai_compat' && cur.model === 'gemini-2.0-flash') {
+      cur.model = 'qwen-vl-plus';
+    }
+    this.setData({ aiConfig: cur });
+  },
+
+  onAiInput(e) {
+    const field = e.currentTarget.dataset.field;
+    const key = `aiConfig.${field}`;
+    this.setData({ [key]: e.detail.value });
+  },
+
+  saveAiSettings() {
+    storage.saveAiConfig(this.data.aiConfig || {});
+    this.setData({ showSettingsSheet: false });
+    wx.showToast({ title: 'AI 识图配置已保存在本机', icon: 'success' });
   },
 
   closeSheets() {

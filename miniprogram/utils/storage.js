@@ -5,6 +5,29 @@ const { CARE_ACTIONS, getSpeciesById } = require('./data');
 const { createInitialState, formatDateISO, formatNowTime } = require('./watering');
 
 const STORAGE_KEY = 'zhiyu_botanical_journal_v2';
+const AI_CONFIG_KEY = 'zhiyu_ai_vision_config_v1';
+const DEFAULT_AI_CONFIG = {
+  provider: 'openai_compat',
+  endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
+  model: 'qwen-vl-plus',
+  apiKey: ''
+};
+
+function loadAiConfig() {
+  try {
+    const raw = wx.getStorageSync(AI_CONFIG_KEY);
+    if (raw && typeof raw === 'object') {
+      return Object.assign({}, DEFAULT_AI_CONFIG, raw);
+    }
+  } catch (e) {}
+  return Object.assign({}, DEFAULT_AI_CONFIG);
+}
+
+function saveAiConfig(cfg) {
+  try {
+    wx.setStorageSync(AI_CONFIG_KEY, Object.assign({}, DEFAULT_AI_CONFIG, cfg));
+  } catch (e) {}
+}
 
 function loadState() {
   try {
@@ -201,6 +224,8 @@ function deletePlantById(plantId) {
 
 module.exports = {
   STORAGE_KEY,
+  loadAiConfig,
+  saveAiConfig,
   loadState,
   saveState,
   resetDemoState,

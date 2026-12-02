@@ -14,7 +14,7 @@
       <view class="photo-btn-group">
         <view class="stamp-btn" bindtap="choosePhoto">📷 拍照/选图</view>
         <view class="stamp-btn ai-btn" bindtap="handleCloudIdentify">
-          ✨ {{identifying ? '识图中...' : 'AI 云端识图'}}
+          ✨ {{identifying ? '识图中...' : 'AI 识图填表'}}
         </view>
         <view class="stamp-btn" bindtap="handleDemoIdentify">演示识图</view>
         <view wx:if="{{draft.photoPath}}" class="stamp-btn" bindtap="clearPhoto">用手绘</view>

@@ -87,6 +87,8 @@ view, text, scroll-view, input, textarea, button, image {
   font-size: 24rpx;
   font-weight: 600;
   color: #3A2F26;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .stamp-btn.primary {

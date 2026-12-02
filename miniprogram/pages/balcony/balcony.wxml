@@ -249,17 +249,45 @@
   <view class="sheet-panel" catchtap="noop">
     <view class="sheet-handle"></view>
     <view class="sheet-header">
-      <text class="sheet-title">手账整理台 · 备份与重置</text>
+      <text class="sheet-title">手账整理台 · AI 与备份</text>
       <view class="close-btn" bindtap="closeSheets">×</view>
     </view>
     <scroll-view scroll-y class="sheet-scroll">
       <view class="factor-slip">
         <view class="factor-slip-title">
-          <text>🌿 植愈手账 · 微信小程序版</text>
+          <text>✨ AI 拍照识花（0元免云开发直连）</text>
         </view>
-        <view class="settings-desc">
-          所有绿植档案与浇水记录默认保存在本机微信缓存中；AI 拍照识花可通过云函数 identifyPlant 安全调用视觉大模型（API Key 仅存云端环境变量）。
+        <view class="settings-desc" style="margin-bottom: 16rpx;">
+          Key 仅存你本机微信缓存，无需开通付费云开发。若使用通义千问，请在微信公众平台把 https://dashscope.aliyuncs.com 加入 request 合法域名。
         </view>
+        <view class="form-group">
+          <text class="form-label">接口格式</text>
+          <view class="choice-grid">
+            <view
+              class="choice-chip {{aiConfig.provider === 'openai_compat' ? 'active' : ''}}"
+              data-provider="openai_compat"
+              bindtap="selectAiProvider"
+            >通义千问 / 豆包 / OpenAI</view>
+            <view
+              class="choice-chip {{aiConfig.provider === 'gemini' ? 'active' : ''}}"
+              data-provider="gemini"
+              bindtap="selectAiProvider"
+            >Google Gemini</view>
+          </view>
+        </view>
+        <view class="form-group" wx:if="{{aiConfig.provider !== 'gemini'}}">
+          <text class="form-label">接口地址</text>
+          <input class="form-input" value="{{aiConfig.endpoint}}" data-field="endpoint" bindinput="onAiInput" />
+        </view>
+        <view class="form-group">
+          <text class="form-label">模型名称</text>
+          <input class="form-input" value="{{aiConfig.model}}" data-field="model" bindinput="onAiInput" />
+        </view>
+        <view class="form-group">
+          <text class="form-label">API Key</text>
+          <input class="form-input" password="true" placeholder="sk-..." value="{{aiConfig.apiKey}}" data-field="apiKey" bindinput="onAiInput" />
+        </view>
+        <view class="primary-submit-btn" bindtap="saveAiSettings">保存 AI 识图配置</view>
       </view>
       <view class="secondary-submit-btn" bindtap="handleCopyBackup">📋 复制手账 JSON 备份到剪贴板</view>
       <view class="danger-link-btn clear-all-btn" bindtap="handleClearAllPlants">🧹 一键清空所有示例植物（从零开始）</view>

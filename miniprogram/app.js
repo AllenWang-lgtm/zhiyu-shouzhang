@@ -12,14 +12,13 @@ App({
     // 确保首次启动初始化本地示例数据
     storage.loadState();
 
-    // 初始化微信云开发（用于安全转发 AI 拍照识花云函数 identifyPlant）
-    if (wx.cloud) {
+    // 仅在配置了 cloudEnvId 时初始化微信云开发（免云开发模式下不报错，可直接在整理台填 API Key 直连 AI 识图）
+    if (wx.cloud && this.globalData.cloudEnvId) {
       try {
-        const initOpts = { traceUser: true };
-        if (this.globalData.cloudEnvId) {
-          initOpts.env = this.globalData.cloudEnvId;
-        }
-        wx.cloud.init(initOpts);
+        wx.cloud.init({
+          env: this.globalData.cloudEnvId,
+          traceUser: true
+        });
         this.globalData.cloudReady = true;
       } catch (err) {
         this.globalData.cloudReady = false;
