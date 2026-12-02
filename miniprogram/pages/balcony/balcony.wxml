@@ -258,25 +258,25 @@
           <text>✨ AI 拍照识花（0元免云开发直连）</text>
         </view>
         <view class="settings-desc" style="margin-bottom: 16rpx;">
-          Key 仅存你本机微信缓存，无需开通付费云开发。若使用通义千问，请在微信公众平台把 https://dashscope.aliyuncs.com 加入 request 合法域名。
+          Key 仅存你本机微信缓存，无需开通付费云开发。请将下方对应接口域名添加到微信公众平台「request 合法域名」中。
         </view>
         <view class="form-group">
-          <text class="form-label">接口格式</text>
+          <text class="form-label">选择模型平台（一键填好地址）</text>
           <view class="choice-grid">
             <view
-              class="choice-chip {{aiConfig.provider === 'openai_compat' ? 'active' : ''}}"
-              data-provider="openai_compat"
-              bindtap="selectAiProvider"
-            >通义千问 / 豆包 / OpenAI</view>
-            <view
-              class="choice-chip {{aiConfig.provider === 'gemini' ? 'active' : ''}}"
-              data-provider="gemini"
-              bindtap="selectAiProvider"
-            >Google Gemini</view>
+              wx:for="{{aiPresetList}}"
+              wx:key="id"
+              class="choice-chip {{aiConfig.preset === item.id ? 'active' : ''}}"
+              data-preset="{{item.id}}"
+              bindtap="selectAiPreset"
+            >{{item.label}}</view>
+          </view>
+          <view wx:if="{{aiDomainHint}}" class="settings-desc" style="margin-top: 10rpx; color: #5B8A5E;">
+            合法域名：{{aiDomainHint}}
           </view>
         </view>
         <view class="form-group" wx:if="{{aiConfig.provider !== 'gemini'}}">
-          <text class="form-label">接口地址</text>
+          <text class="form-label">接口地址（支持自定义中转网关）</text>
           <input class="form-input" value="{{aiConfig.endpoint}}" data-field="endpoint" bindinput="onAiInput" />
         </view>
         <view class="form-group">
@@ -285,7 +285,7 @@
         </view>
         <view class="form-group">
           <text class="form-label">API Key</text>
-          <input class="form-input" password="true" placeholder="sk-..." value="{{aiConfig.apiKey}}" data-field="apiKey" bindinput="onAiInput" />
+          <input class="form-input" password="true" placeholder="填入对应平台 API Key" value="{{aiConfig.apiKey}}" data-field="apiKey" bindinput="onAiInput" />
         </view>
         <view class="primary-submit-btn" bindtap="saveAiSettings">保存 AI 识图配置</view>
       </view>

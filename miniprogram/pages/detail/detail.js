@@ -56,11 +56,20 @@ Page({
         });
       });
 
+    const aiP = plant.aiCareProfile || null;
+    const careGuide = {
+      isAi: Boolean(aiP),
+      summary: (aiP && aiP.summary) || ev.species.summary || '',
+      lightPreference: (aiP && aiP.lightPreference) || ev.species.lightPreference || '',
+      tips: (aiP && Array.isArray(aiP.tips) && aiP.tips.length) ? aiP.tips : (ev.species.tips || [])
+    };
+
     wx.setNavigationBarTitle({ title: `${plant.nickname} · 植物档案` });
 
     this.setData({
       plant,
       ev,
+      careGuide,
       isPhoto: Boolean(plant.photoPath),
       visualSrc: plant.photoPath || getPlantIllustrationUri(plant.speciesId),
       calibration,

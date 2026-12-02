@@ -1,10 +1,10 @@
 // miniprogram/utils/aiIdentify.js
 // 微信小程序 AI 拍照识花：
-// 1) 若在「整理台」配置了本地 API Key -> 0 元免云开发直连多模态视觉模型（通义千问 VL / 豆包 / GPT-4o / Gemini）
+// 1) 若在「整理台」配置了本地 API Key -> 0 元免云开发直连多模态视觉模型（通义千问 VL / 智谱 GLM-4V / DeepSeek 兼容网关 / Google Gemini）
 // 2) 若初始化了微信云开发 -> 走安全代理云函数 identifyPlant
-// 3) 内置「演示识图」离线体验模式
+// 3) 不仅识别品种名称，还完整输出与「养护小抄」一致的浇水口诀、光照偏好、耐寒/高温线、习性简介与 3 条养护要点
 
-const { PLANT_SPECIES } = require('./data');
+const { PLANT_SPECIES, getSpeciesById } = require('./data');
 const storage = require('./storage');
 
 function readFileAsBase64(filePath) {
@@ -32,7 +32,23 @@ function guessMimeType(filePath) {
 
 function buildVisionPrompt() {
   const spList = PLANT_SPECIES.filter((s) => s.id !== 'custom').map((s) => `${s.id}:${s.name}`).join(', ');
-  return `你是温和专业的家庭园艺师。识别照片中的盆栽植物，严格仅返回纯 JSON 对象：{ "speciesName":"中文名","matchedSpeciesId":"从[${spList}]选最接近id否则custom","recommendedBaseDays":1-30整数,"coldTolerance":0-15整数,"suggestedPot":"terracotta/ceramic/plastic/glass","suggestedSoil":"universal/gritty/peat/moss","suggestedLocation":"south_balcony/bright_window/indoor_shade","healthObservation":"一句话温和观察" }`;
+  return `你是温和专业的家庭园艺师。请识别照片中的盆栽植物，并输出完整的家庭养护小抄档案。严格仅返回纯 JSON 对象（不要 markdown 代码块或额外解释）：
+{
+  "speciesName": "中文植物名",
+  "latin": "拉丁学名（不知可留空）",
+  "matchedSpeciesId": "从[${spList}]中选最接近的 id，否则填 custom",
+  "recommendedBaseDays": 1到30之间的整数（春秋22度基准浇水间隔天数）,
+  "coldTolerance": 0到15之间的整数（耐寒温度°C）,
+  "heatAlertTemp": 28到40之间的整数（高温警戒温度°C）,
+  "suggestedPot": "terracotta/ceramic/plastic/glass 之一",
+  "suggestedSoil": "universal/gritty/peat/moss 之一",
+  "suggestedLocation": "south_balcony/bright_window/indoor_shade 之一",
+  "wateringPrinciple": "8字以内的浇水口诀（如：见干见湿 · 怕闷涝）",
+  "lightPreference": "一句话光照偏好（如：明亮散射光，忌正午烈日直晒）",
+  "summary": "一句话总结该植物的生长习性与缺水判断信号",
+  "tips": ["养护要点1（浇水实操）", "养护要点2（光照/温湿度）", "养护要点3（常见避坑提醒）"],
+  "healthObservation": "针对当前照片中这盆植物叶片与状态的一句话温和观察"
+}`;
 }
 
 function parseVisionResult(text) {
@@ -44,15 +60,27 @@ function parseVisionResult(text) {
   }
   const raw = JSON.parse(cleaned.slice(start, end + 1));
   const ids = new Set(PLANT_SPECIES.map((s) => s.id));
+  const matchedId = ids.has(raw.matchedSpeciesId) ? raw.matchedSpeciesId : 'custom';
+  const fallbackSp = getSpeciesById(matchedId);
+  const tipsArr = Array.isArray(raw.tips)
+    ? raw.tips.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 4)
+    : [];
+
   return {
-    speciesName: raw.speciesName || '未知绿植',
-    matchedSpeciesId: ids.has(raw.matchedSpeciesId) ? raw.matchedSpeciesId : 'custom',
-    recommendedBaseDays: Math.max(1, Math.min(35, Math.round(Number(raw.recommendedBaseDays) || 7))),
-    coldTolerance: Math.max(0, Math.min(18, Math.round(Number(raw.coldTolerance) || 8))),
-    suggestedPot: ['terracotta', 'ceramic', 'plastic', 'glass'].includes(raw.suggestedPot) ? raw.suggestedPot : 'ceramic',
-    suggestedSoil: ['universal', 'gritty', 'peat', 'moss'].includes(raw.suggestedSoil) ? raw.suggestedSoil : 'universal',
-    suggestedLocation: ['south_balcony', 'bright_window', 'indoor_shade'].includes(raw.suggestedLocation) ? raw.suggestedLocation : 'bright_window',
-    healthObservation: raw.healthObservation || '已为你匹配推荐养护参数。'
+    speciesName: String(raw.speciesName || fallbackSp.name || '未知绿植').slice(0, 24),
+    latin: String(raw.latin || (matchedId !== 'custom' ? fallbackSp.latin : '')).slice(0, 48),
+    matchedSpeciesId: matchedId,
+    recommendedBaseDays: Math.max(1, Math.min(35, Math.round(Number(raw.recommendedBaseDays) || fallbackSp.baseIntervalDays || 7))),
+    coldTolerance: Math.max(0, Math.min(18, Math.round(Number(raw.coldTolerance !== undefined ? raw.coldTolerance : fallbackSp.coldTolerance) || 8))),
+    heatAlertTemp: Math.max(26, Math.min(42, Math.round(Number(raw.heatAlertTemp !== undefined ? raw.heatAlertTemp : fallbackSp.heatAlertTemp) || 34))),
+    suggestedPot: ['terracotta', 'ceramic', 'plastic', 'glass'].includes(raw.suggestedPot) ? raw.suggestedPot : fallbackSp.defaultPot,
+    suggestedSoil: ['universal', 'gritty', 'peat', 'moss'].includes(raw.suggestedSoil) ? raw.suggestedSoil : fallbackSp.defaultSoil,
+    suggestedLocation: ['south_balcony', 'bright_window', 'indoor_shade'].includes(raw.suggestedLocation) ? raw.suggestedLocation : fallbackSp.defaultLocation,
+    wateringPrinciple: String(raw.wateringPrinciple || fallbackSp.wateringPrinciple || '见干见湿').slice(0, 24),
+    lightPreference: String(raw.lightPreference || fallbackSp.lightPreference || '明亮柔和散射光').slice(0, 48),
+    summary: String(raw.summary || fallbackSp.summary || '请结合表土干湿与环境通风节奏养护。').slice(0, 120),
+    tips: tipsArr.length ? tipsArr : (fallbackSp.tips || []).slice(0, 3),
+    healthObservation: String(raw.healthObservation || '已为你识别品种并生成专属养护小抄。').slice(0, 120)
   };
 }
 
@@ -66,7 +94,7 @@ function identifyDirectWithApiKey(imageBase64, mimeType, cfg) {
       wx.request({
         url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
         method: 'POST',
-        timeout: 25000,
+        timeout: 28000,
         header: { 'Content-Type': 'application/json' },
         data: {
           contents: [{
@@ -96,17 +124,20 @@ function identifyDirectWithApiKey(imageBase64, mimeType, cfg) {
       return;
     }
 
+    const endpoint = (cfg.endpoint || 'https://open.bigmodel.cn/api/paas/v4/chat/completions').trim();
+    const modelName = (cfg.model || 'glm-4v-flash').trim();
     const dataUrl = `data:${mimeType};base64,${imageBase64}`;
+
     wx.request({
-      url: (cfg.endpoint || 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions').trim(),
+      url: endpoint,
       method: 'POST',
-      timeout: 25000,
+      timeout: 28000,
       header: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${apiKey}`
       },
       data: {
-        model: (cfg.model || 'qwen-vl-plus').trim(),
+        model: modelName,
         temperature: 0.2,
         messages: [{
           role: 'user',
@@ -118,7 +149,11 @@ function identifyDirectWithApiKey(imageBase64, mimeType, cfg) {
       },
       success(res) {
         if (res.statusCode < 200 || res.statusCode >= 300) {
-          return reject(new Error(`模型接口返回 HTTP ${res.statusCode}`));
+          const errMsg = (res.data && res.data.error && res.data.error.message) || '';
+          if (endpoint.indexOf('api.deepseek.com') !== -1) {
+            return reject(new Error('DeepSeek 官方直连暂不支持传图，请改用智谱 glm-4v-flash / 通义千问 VL，或换成支持视觉的中转网关'));
+          }
+          return reject(new Error(`接口返回 HTTP ${res.statusCode}${errMsg ? `：${errMsg.slice(0, 48)}` : ''}`));
         }
         try {
           const text = res.data && res.data.choices && res.data.choices[0] &&
@@ -129,7 +164,7 @@ function identifyDirectWithApiKey(imageBase64, mimeType, cfg) {
         }
       },
       fail(err) {
-        reject(new Error((err && err.errMsg) || '直连请求失败，请检查合法域名或调试模式'));
+        reject(new Error((err && err.errMsg) || '直连请求失败，请检查合法域名或开启调试模式'));
       }
     });
   });
@@ -142,7 +177,7 @@ function identifyPlantViaCloud(tempFilePath) {
   const cloudReady = Boolean(wx.cloud && app && app.globalData && app.globalData.cloudReady);
 
   if (!hasLocalKey && !cloudReady) {
-    const err = new Error('请先去首页「整理台」填 API Key（0元免云开发），或点「演示识图」');
+    const err = new Error('请先去首页「整理台」填 API Key（推荐智谱免费 glm-4v-flash），或点「演示识图」');
     err.code = 'NEED_CONFIG';
     return Promise.reject(err);
   }
@@ -172,34 +207,64 @@ function simulateIdentify() {
     setTimeout(() => {
       const demos = [
         {
-          speciesName: '橡皮树',
-          matchedSpeciesId: 'rubber_plant',
-          recommendedBaseDays: 8,
-          coldTolerance: 8,
-          suggestedPot: 'ceramic',
-          suggestedSoil: 'universal',
-          suggestedLocation: 'bright_window',
-          healthObservation: '（演示结果）革质叶片油亮厚实，已自动匹配橡皮树养护档案。'
-        },
-        {
           speciesName: '三角梅',
+          latin: 'Bougainvillea spectabilis',
           matchedSpeciesId: 'bougainvillea',
           recommendedBaseDays: 4,
           coldTolerance: 5,
+          heatAlertTemp: 38,
           suggestedPot: 'terracotta',
           suggestedSoil: 'universal',
           suggestedLocation: 'south_balcony',
-          healthObservation: '（演示结果）枝叶舒展喜全日照，已自动匹配南阳台红陶盆方案。'
+          wateringPrinciple: '见干见湿 · 控水促花',
+          lightPreference: '全日照南阳台，越晒花越爆',
+          summary: '阳光热烈的“叶子花”，盛花期不能缺水，花前适度微旱控水能催出满枝玫红花海。',
+          tips: [
+            '促花期可等叶片微蔫再给半透水，见花苞后恢复正常浇透。',
+            '喜大太阳与强通风，光照不足易只长叶不开花。',
+            '冬季低于 5°C 搬入室内避风控水，落叶属正常休眠。'
+          ],
+          healthObservation: '（演示结果）枝叶舒展油绿，已自动生成三角梅专属习性与养护要点。'
         },
         {
           speciesName: '桃蛋',
+          latin: 'Pachyphytum oviferum',
           matchedSpeciesId: 'moonstones',
           recommendedBaseDays: 16,
           coldTolerance: 5,
+          heatAlertTemp: 33,
           suggestedPot: 'terracotta',
           suggestedSoil: 'gritty',
           suggestedLocation: 'south_balcony',
-          healthObservation: '（演示结果）肉质圆叶自带白粉，已自动匹配红陶盆与高颗粒透气土。'
+          wateringPrinciple: '底叶微皱再浇透',
+          lightPreference: '全日照大温差，越晒越粉胖',
+          summary: '圆滚滚的粉胖小鹅卵石，表面自带仙气白粉，控养少水才能保持圆润紧实。',
+          tips: [
+            '切勿用手擦拭叶面白色防晒粉，抹掉后难以恢复。',
+            '沿红陶盆边溜水并保持通风，切忌淋在叶片上。',
+            '宁可晚浇一周也别手勤，水多容易摊大饼甚至掉叶。'
+          ],
+          healthObservation: '（演示结果）叶片圆润带白粉，已自动匹配高颗粒土与控水要点。'
+        },
+        {
+          speciesName: '镜面草',
+          latin: 'Pilea peperomioides',
+          matchedSpeciesId: 'custom',
+          recommendedBaseDays: 6,
+          coldTolerance: 8,
+          heatAlertTemp: 32,
+          suggestedPot: 'ceramic',
+          suggestedSoil: 'universal',
+          suggestedLocation: 'bright_window',
+          wateringPrinciple: '见干见湿 · 忌积水',
+          lightPreference: '明亮柔和散射光，每周转盆防长歪',
+          summary: '铜钱般圆润的北欧风小绿植，表土下 2cm 干爽再浇透，爱追着阳光倾斜生长。',
+          tips: [
+            '每隔 7-10 天转盆 180°，让圆圆的叶片保持对称伞状株型。',
+            '盆土干透大半再浇透，长期潮湿易导致叶柄发黑脱落。',
+            '冬季保持 8°C 以上并拉长浇水周期，避免冷风直吹。'
+          ],
+          healthObservation: '（演示结果）叶片翠绿圆润！已为你识别自定义品种并生成完整养护小抄。'
         }
       ];
       resolve(demos[Math.floor(Math.random() * demos.length)]);

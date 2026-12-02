@@ -25,7 +25,7 @@
       </view>
       <view class="detail-species">{{ev.speciesDisplayName}}</view>
       <view class="detail-dates">{{ev.lastWateredLabel}} · 下次 <text class="bold-txt">{{ev.nextWaterLabel}}</text></view>
-      <view class="detail-principle">口诀：{{ev.species.wateringPrinciple}}（耐寒 {{ev.coldTolerance}}°C）</view>
+      <view class="detail-principle">口诀：{{ev.effectivePrinciple}}（耐寒 {{ev.coldTolerance}}°C / 高温 {{ev.heatAlertTemp}}°C）</view>
       <view class="moisture-bar-track">
         <view
           class="moisture-bar-fill"
@@ -61,6 +61,18 @@
     <view class="calib-msg">{{calibration.message}}</view>
     <view class="stamp-btn primary" bindtap="handleApplyCalibration">
       一键将基准微调为 {{calibration.suggestedBaseDays}} 天
+    </view>
+  </view>
+
+  <!-- 习性与养护要点（优先展示 AI 识别专属小抄，否则展示内置图鉴小抄） -->
+  <view wx:if="{{careGuide}}" class="factor-slip">
+    <view class="factor-slip-title">
+      <text>{{careGuide.isAi ? '✨ AI 专属习性与养护要点' : '📖 品种习性与养护要点'}}</text>
+    </view>
+    <view wx:if="{{careGuide.summary}}" class="plant-note-text" style="margin-bottom: 10rpx;">{{careGuide.summary}}</view>
+    <view wx:if="{{careGuide.lightPreference}}" class="care-light-line">☀️ 光照偏好：{{careGuide.lightPreference}}</view>
+    <view wx:if="{{careGuide.tips && careGuide.tips.length}}" class="care-tips-list">
+      <view wx:for="{{careGuide.tips}}" wx:key="*this" class="care-tip-item">• {{item}}</view>
     </view>
   </view>
 

@@ -150,17 +150,20 @@ function evaluatePlantWatering(plant, climate, now = new Date()) {
   const nextWaterDate = addDaysISO(plant.lastWateredDate, recommendedInterval);
   const moisturePercent = Math.round(Math.max(0, Math.min(1, 1 - daysSinceWatered / Math.max(1, recommendedInterval))) * 100);
 
+  const aiProfile = plant.aiCareProfile || null;
+  const effectivePrinciple = (aiProfile && aiProfile.wateringPrinciple) || species.wateringPrinciple;
+
   let urgency = 'ok';
   let statusText = `还剩 ${daysUntilNext} 天`;
   let actionHint = '状态舒展，静静欣赏就好';
   if (daysUntilNext < 0) {
     urgency = 'overdue';
     statusText = `已超期 ${Math.abs(daysUntilNext)} 天`;
-    actionHint = `表土大概率已干透，建议尽快检查并${species.wateringPrinciple}`;
+    actionHint = `表土大概率已干透，建议尽快检查并${effectivePrinciple}`;
   } else if (daysUntilNext === 0) {
     urgency = 'today';
     statusText = '今日待看';
-    actionHint = `摸摸盆土，若干爽不粘手就可以浇水啦（${species.wateringPrinciple}）`;
+    actionHint = `摸摸盆土，若干爽不粘手就可以浇水啦（${effectivePrinciple}）`;
   } else if (daysUntilNext === 1) {
     urgency = 'soon';
     statusText = '明天该浇';
@@ -170,7 +173,9 @@ function evaluatePlantWatering(plant, climate, now = new Date()) {
   const coldTolerance = plant.coldTolerance !== undefined && plant.coldTolerance !== null
     ? plant.coldTolerance
     : (species.coldTolerance !== undefined ? species.coldTolerance : 8);
-  const heatAlertTemp = species.heatAlertTemp !== undefined ? species.heatAlertTemp : 34;
+  const heatAlertTemp = (aiProfile && aiProfile.heatAlertTemp !== undefined && aiProfile.heatAlertTemp !== null)
+    ? aiProfile.heatAlertTemp
+    : (species.heatAlertTemp !== undefined ? species.heatAlertTemp : 34);
 
   const barColor = urgency === 'overdue'
     ? '#C95B4E'
@@ -265,6 +270,8 @@ function evaluatePlantWatering(plant, climate, now = new Date()) {
     isColdRisk: climate.temperature <= coldTolerance,
     isHeatRisk: climate.temperature >= heatAlertTemp,
     coldTolerance,
+    heatAlertTemp,
+    effectivePrinciple,
     factors
   };
 }

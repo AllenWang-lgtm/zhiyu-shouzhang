@@ -42,6 +42,13 @@ Page({
     undoBanner: null,
     showCitySheet: false,
     showSettingsSheet: false,
+    aiPresetList: [
+      storage.AI_PRESETS.zhipu,
+      storage.AI_PRESETS.qwen_vl,
+      storage.AI_PRESETS.deepseek,
+      storage.AI_PRESETS.gemini
+    ],
+    aiDomainHint: '',
     aiConfig: {},
     citySearch: '',
     hotCities: CITIES.filter((c) => c.hot),
@@ -306,21 +313,29 @@ Page({
   },
 
   openSettings() {
+    const cfg = storage.loadAiConfig();
+    const presetObj = storage.AI_PRESETS[cfg.preset] || storage.AI_PRESETS.zhipu;
     this.setData({
       showSettingsSheet: true,
-      aiConfig: storage.loadAiConfig()
+      aiConfig: cfg,
+      aiDomainHint: presetObj.domainHint || ''
     });
   },
 
-  selectAiProvider(e) {
-    const provider = e.currentTarget.dataset.provider;
-    const cur = Object.assign({}, this.data.aiConfig, { provider });
-    if (provider === 'gemini' && cur.model === 'qwen-vl-plus') {
-      cur.model = 'gemini-2.0-flash';
-    } else if (provider === 'openai_compat' && cur.model === 'gemini-2.0-flash') {
-      cur.model = 'qwen-vl-plus';
-    }
-    this.setData({ aiConfig: cur });
+  selectAiPreset(e) {
+    const presetId = e.currentTarget.dataset.preset;
+    const p = storage.AI_PRESETS[presetId];
+    if (!p) return;
+    const cur = Object.assign({}, this.data.aiConfig, {
+      preset: p.id,
+      provider: p.provider,
+      endpoint: p.endpoint,
+      model: p.model
+    });
+    this.setData({
+      aiConfig: cur,
+      aiDomainHint: p.domainHint || ''
+    });
   },
 
   onAiInput(e) {

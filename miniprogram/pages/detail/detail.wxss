@@ -205,6 +205,25 @@
   line-height: 1.6;
 }
 
+.care-light-line {
+  font-size: 23rpx;
+  color: #5B8A5E;
+  font-weight: 600;
+  margin-bottom: 10rpx;
+}
+
+.care-tips-list {
+  padding-top: 10rpx;
+  border-top: 2rpx dashed rgba(58, 47, 38, 0.14);
+}
+
+.care-tip-item {
+  font-size: 23.5rpx;
+  color: #6F5F51;
+  line-height: 1.6;
+  margin-top: 6rpx;
+}
+
 .empty-logs-hint {
   font-size: 24rpx;
   color: #9C8B7A;

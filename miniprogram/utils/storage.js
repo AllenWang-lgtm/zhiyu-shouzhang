@@ -6,10 +6,45 @@ const { createInitialState, formatDateISO, formatNowTime } = require('./watering
 
 const STORAGE_KEY = 'zhiyu_botanical_journal_v2';
 const AI_CONFIG_KEY = 'zhiyu_ai_vision_config_v1';
+const AI_PRESETS = {
+  qwen_vl: {
+    id: 'qwen_vl',
+    label: '通义千问 VL',
+    provider: 'openai_compat',
+    endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
+    model: 'qwen-vl-plus',
+    domainHint: 'https://dashscope.aliyuncs.com'
+  },
+  zhipu: {
+    id: 'zhipu',
+    label: '智谱 GLM-4V',
+    provider: 'openai_compat',
+    endpoint: 'https://open.bigmodel.cn/api/paas/v4/chat/completions',
+    model: 'glm-4v-flash',
+    domainHint: 'https://open.bigmodel.cn（glm-4v-flash 官方免费视觉模型）'
+  },
+  deepseek: {
+    id: 'deepseek',
+    label: 'DeepSeek',
+    provider: 'openai_compat',
+    endpoint: 'https://api.deepseek.com/chat/completions',
+    model: 'deepseek-vl2',
+    domainHint: 'https://api.deepseek.com（注：官方直连暂不支持传图，用硅基流动等中转可改为 https://api.siliconflow.cn/v1/chat/completions）'
+  },
+  gemini: {
+    id: 'gemini',
+    label: 'Google Gemini',
+    provider: 'gemini',
+    endpoint: '',
+    model: 'gemini-2.0-flash',
+    domainHint: 'https://generativelanguage.googleapis.com'
+  }
+};
 const DEFAULT_AI_CONFIG = {
+  preset: 'zhipu',
   provider: 'openai_compat',
-  endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
-  model: 'qwen-vl-plus',
+  endpoint: AI_PRESETS.zhipu.endpoint,
+  model: AI_PRESETS.zhipu.model,
   apiKey: ''
 };
 
@@ -185,7 +220,8 @@ function upsertPlant(draft) {
         soilType: draft.soilType || sp.defaultSoil || 'universal',
         lastWateredDate: draft.lastWateredDate || formatDateISO(new Date()),
         photoPath: draft.photoPath || '',
-        note: String(draft.note || '').trim()
+        note: String(draft.note || '').trim(),
+        aiCareProfile: draft.aiCareProfile || null
       });
     }
     saveState(state);
@@ -207,7 +243,8 @@ function upsertPlant(draft) {
     soilType: draft.soilType || sp.defaultSoil || 'universal',
     lastWateredDate: draft.lastWateredDate || formatDateISO(new Date()),
     photoPath: draft.photoPath || '',
-    note: String(draft.note || '').trim()
+    note: String(draft.note || '').trim(),
+    aiCareProfile: draft.aiCareProfile || null
   };
   state.plants.unshift(newPlant);
   saveState(state);
@@ -224,6 +261,7 @@ function deletePlantById(plantId) {
 
 module.exports = {
   STORAGE_KEY,
+  AI_PRESETS,
   loadAiConfig,
   saveAiConfig,
   loadState,

@@ -65,7 +65,8 @@ Page({
           soilType: existing.soilType || sp.defaultSoil || 'universal',
           lastWateredDate: existing.lastWateredDate || formatDateISO(new Date()),
           photoPath: existing.photoPath || '',
-          note: existing.note || ''
+          note: existing.note || '',
+          aiCareProfile: existing.aiCareProfile || null
         }, true);
         return;
       }
@@ -86,7 +87,8 @@ Page({
       soilType: sp.defaultSoil || 'universal',
       lastWateredDate: formatDateISO(new Date()),
       photoPath: '',
-      note: ''
+      note: '',
+      aiCareProfile: null
     }, false);
   },
 
@@ -216,13 +218,24 @@ Page({
   },
 
   applyAiResult(r) {
+    const aiCareProfile = {
+      speciesName: r.speciesName || '',
+      latin: r.latin || '',
+      wateringPrinciple: r.wateringPrinciple || '见干见湿',
+      lightPreference: r.lightPreference || '明亮柔和散射光',
+      heatAlertTemp: r.heatAlertTemp !== undefined ? r.heatAlertTemp : 34,
+      summary: r.summary || '',
+      tips: Array.isArray(r.tips) ? r.tips : [],
+      healthObservation: r.healthObservation || ''
+    };
     const next = Object.assign({}, this.data.draft, {
       speciesId: r.matchedSpeciesId || 'custom',
       customBaseDays: r.recommendedBaseDays || 7,
       coldTolerance: r.coldTolerance !== undefined ? r.coldTolerance : 8,
       potMaterial: r.suggestedPot || 'ceramic',
       soilType: r.suggestedSoil || 'universal',
-      location: r.suggestedLocation || 'bright_window'
+      location: r.suggestedLocation || 'bright_window',
+      aiCareProfile
     });
     if (next.speciesId === 'custom') {
       next.customSpeciesName = r.speciesName || '';
@@ -238,7 +251,7 @@ Page({
       aiObservation: r.healthObservation || ''
     });
     this.applyDraft(next);
-    wx.showToast({ title: `识别为「${r.speciesName}」`, icon: 'none' });
+    wx.showToast({ title: `已识别「${r.speciesName}」并生成养护小抄`, icon: 'none' });
   },
 
   runCloudIdentify(photoPath) {

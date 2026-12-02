@@ -51,19 +51,25 @@ const VALID_SOILS = new Set(['universal', 'gritty', 'peat', 'moss']);
 const VALID_LOCATIONS = new Set(['south_balcony', 'bright_window', 'indoor_shade']);
 
 const SPECIES_LIST_TEXT = BUILTIN_SPECIES.map(([id, name]) => `${id}:${name}`).join(', ');
-const VISION_PROMPT = `你是温和专业的家庭园艺师。请识别照片中的盆栽植物，严格仅返回纯 JSON 对象（不要 markdown 代码块或多余文字）：
+const VISION_PROMPT = `你是温和专业的家庭园艺师。请识别照片中的盆栽植物并输出完整的家庭养护小抄档案，严格仅返回纯 JSON 对象（不要 markdown 代码块或多余文字）：
 {
   "speciesName": "中文植物名",
+  "latin": "拉丁学名（不知可留空）",
   "matchedSpeciesId": "从 [${SPECIES_LIST_TEXT}] 中选最接近的 id，否则填 custom",
   "recommendedBaseDays": 1到30之间的整数（春秋22度基准浇水间隔天数）,
   "coldTolerance": 0到15之间的整数（耐寒温度摄氏度）,
+  "heatAlertTemp": 28到40之间的整数（高温警戒温度摄氏度）,
   "suggestedPot": "terracotta / ceramic / plastic / glass 之一",
   "suggestedSoil": "universal / gritty / peat / moss 之一",
   "suggestedLocation": "south_balcony / bright_window / indoor_shade 之一",
-  "healthObservation": "一句简短温和的叶片或养护观察"
+  "wateringPrinciple": "8字以内的浇水口诀（如：见干见湿 · 怕闷涝）",
+  "lightPreference": "一句话光照偏好（如：明亮散射光，忌烈日直晒）",
+  "summary": "一句话总结该植物生长习性与缺水信号",
+  "tips": ["养护要点1（浇水实操）", "养护要点2（光照/温湿度）", "养护要点3（常见避坑提醒）"],
+  "healthObservation": "针对照片中这盆植物状态的一句话温和观察"
 }`;
 
-function postJSON(urlStr, headers, bodyObj, timeoutMs = 20000) {
+function postJSON(urlStr, headers, bodyObj, timeoutMs = 25000) {
   return new Promise((resolve, reject) => {
     const parsed = new URL(urlStr);
     const payload = JSON.stringify(bodyObj);
@@ -113,15 +119,24 @@ function parseVisionJsonText(text) {
     throw new Error('模型未返回结构化 JSON');
   }
   const raw = JSON.parse(cleaned.slice(start, end + 1));
+  const tips = Array.isArray(raw.tips)
+    ? raw.tips.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 4)
+    : [];
 
   return {
     speciesName: String(raw.speciesName || '未知绿植').slice(0, 24),
+    latin: String(raw.latin || '').slice(0, 48),
     matchedSpeciesId: VALID_SPECIES_IDS.has(raw.matchedSpeciesId) ? raw.matchedSpeciesId : 'custom',
     recommendedBaseDays: Math.max(1, Math.min(35, Math.round(Number(raw.recommendedBaseDays) || 7))),
     coldTolerance: Math.max(0, Math.min(18, Math.round(Number(raw.coldTolerance) || 8))),
+    heatAlertTemp: Math.max(26, Math.min(42, Math.round(Number(raw.heatAlertTemp) || 34))),
     suggestedPot: VALID_POTS.has(raw.suggestedPot) ? raw.suggestedPot : 'ceramic',
     suggestedSoil: VALID_SOILS.has(raw.suggestedSoil) ? raw.suggestedSoil : 'universal',
     suggestedLocation: VALID_LOCATIONS.has(raw.suggestedLocation) ? raw.suggestedLocation : 'bright_window',
+    wateringPrinciple: String(raw.wateringPrinciple || '见干见湿').slice(0, 24),
+    lightPreference: String(raw.lightPreference || '明亮柔和散射光').slice(0, 48),
+    summary: String(raw.summary || '请结合表土干湿与通风节奏养护。').slice(0, 120),
+    tips,
     healthObservation: String(raw.healthObservation || '已为你匹配推荐养护参数。').slice(0, 120)
   };
 }
