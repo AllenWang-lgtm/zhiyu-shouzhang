@@ -61,6 +61,19 @@ Page({
     this._undoTimer = null;
     this._stampTimer = null;
     this._citySearchTimer = null;
+    this.refreshView();
+    const state = storage.loadState();
+    const c = state.climate || {};
+    if (!c.lastSyncedTs || c.syncSource === 'fallback' || (c.syncSource !== 'manual' && Date.now() - c.lastSyncedTs > 1800000)) {
+      const baseCity = getCityById(c.cityId);
+      this.applyCity({
+        id: c.cityId,
+        name: c.cityName || baseCity.name,
+        lat: c.cityLat || baseCity.lat,
+        lon: c.cityLon || baseCity.lon,
+        zone: baseCity.zone
+      }, true);
+    }
   },
 
   onShow() {
@@ -87,11 +100,14 @@ Page({
 
     const c = state.climate;
     const cityName = c.cityName || getCityById(c.cityId).name;
+    const tm = c.lastSyncedAt ? `${c.lastSyncedAt} · ` : '';
     const syncMetaText = c.syncSource === 'open-meteo'
-      ? `Open-Meteo · 湿度${c.humidity}%`
-      : c.syncSource === 'fallback'
-        ? `季节参考气候 · 湿度约${c.humidity}%`
-        : '手动模拟气候 · 拖动滑块实时算';
+      ? `实时天气 · ${tm}湿度${c.humidity}%`
+      : c.syncSource === 'wttr'
+        ? `实时气象站 · ${tm}湿度${c.humidity}%`
+        : c.syncSource === 'fallback'
+          ? (c.domainBlocked ? '⚠️ 需配置天气合法域名（暂用参考温）' : `离线参考（点同步重试）· 湿度约${c.humidity}%`)
+          : '手动模拟 · 点「同步」获取实况';
 
     const evaluated = state.plants.map((p) => {
       const ev = evaluatePlantWatering(p, c);
@@ -188,7 +204,7 @@ Page({
     wx.showToast({ title: '已撤销浇水记录', icon: 'none' });
   },
 
-  applyCity(cityObj) {
+  applyCity(cityObj, silent) {
     const curState = storage.loadState();
     const cityName = cityObj.locatedLabel || cityObj.name;
     storage.updateClimate({
@@ -197,7 +213,10 @@ Page({
       cityLat: cityObj.lat,
       cityLon: cityObj.lon
     });
-    this.setData({ syncingWeather: true, showCitySheet: false });
+    this.setData({
+      syncingWeather: true,
+      showCitySheet: silent ? this.data.showCitySheet : false
+    });
     this.refreshView();
 
     return fetchWeatherByLocation(cityObj, curState.climate.season).then((r) => {
@@ -206,14 +225,26 @@ Page({
         weather: r.weather,
         humidity: r.humidity,
         syncSource: r.source,
-        lastSyncedAt: r.syncedAt
+        domainBlocked: Boolean(r.domainBlocked),
+        lastSyncedAt: r.syncedAt,
+        lastSyncedTs: r.syncedTs || Date.now()
       });
       this.setData({ syncingWeather: false });
       this.refreshView(nextState);
+      if (silent) return;
+      if (!r.ok && r.domainBlocked) {
+        wx.showModal({
+          title: '实况天气被微信域名拦截',
+          content: '请在微信公众平台 → 开发管理 → 开发设置 → request合法域名 中添加 https://api.open-meteo.com 与 https://wttr.in（或在手机预览点右上角「··· → 打开调试」即可立刻获取实时温度）。当前暂用季节参考温度。',
+          showCancel: false,
+          confirmText: '我知道了'
+        });
+        return;
+      }
       wx.showToast({
         title: r.ok
           ? `已同步${cityName}实时天气 ${r.temperature}°C`
-          : `已载入${cityName}参考气候 ${r.temperature}°C`,
+          : `联网超时，暂用${cityName}参考温 ${r.temperature}°C`,
         icon: 'none'
       });
     });
@@ -246,12 +277,25 @@ Page({
           weather: r.weather,
           humidity: r.humidity,
           syncSource: r.source,
-          lastSyncedAt: r.syncedAt
+          domainBlocked: Boolean(r.domainBlocked),
+          lastSyncedAt: r.syncedAt,
+          lastSyncedTs: r.syncedTs || Date.now()
         });
         this.setData({ locatingCity: false, showCitySheet: false });
         this.refreshView(nextState);
+        if (!r.ok && r.domainBlocked) {
+          wx.showModal({
+            title: `已定位到「${cityName}」`,
+            content: '位置已更新，但实时天气请求被微信域名拦截。请在微信公众平台 request合法域名 添加 https://api.open-meteo.com（或预览时点右上角「··· → 打开调试」再点同步）。',
+            showCancel: false,
+            confirmText: '我知道了'
+          });
+          return;
+        }
         wx.showToast({
-          title: `已定位至「${cityName}」· ${r.temperature}°C`,
+          title: r.ok
+            ? `已定位至「${cityName}」· 实况 ${r.temperature}°C`
+            : `已定位至「${cityName}」· 暂用参考温 ${r.temperature}°C`,
           icon: 'none'
         });
       })

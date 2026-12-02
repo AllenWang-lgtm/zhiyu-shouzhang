@@ -54,13 +54,19 @@ function searchRemoteCities(q) {
     .catch(() => []);
 }
 
+function isDomainBlockError(err) {
+  const msg = String((err && (err.errMsg || err.message)) || '').toLowerCase();
+  return msg.indexOf('domain list') !== -1 || msg.indexOf('合法域名') !== -1;
+}
+
 function fetchWeatherByLocation(cityObj, seasonOverride) {
   const city = cityObj && typeof cityObj.lat === 'number'
     ? cityObj
     : getCityById((cityObj && cityObj.id) || cityObj);
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto`;
+  const openMeteoUrl = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto&forecast_days=1`;
+  const wttrUrl = `https://wttr.in/${city.lat},${city.lon}?format=j1`;
 
-  return requestJSON(url, 4500)
+  return requestJSON(openMeteoUrl, 8500)
     .then((data) => {
       const cur = data && data.current;
       if (!cur || typeof cur.temperature_2m !== 'number') {
@@ -84,27 +90,61 @@ function fetchWeatherByLocation(cityObj, seasonOverride) {
         temperature,
         humidity,
         weather,
-        syncedAt: formatNowTime()
+        syncedAt: formatNowTime(),
+        syncedTs: Date.now()
       };
     })
-    .catch(() => {
-      const season = seasonOverride || detectSeason(new Date());
-      const def = CLIMATE_ZONE_DEFAULTS[city.zone] || CLIMATE_ZONE_DEFAULTS.east;
-      const temperature = (city.seasonalTemp && city.seasonalTemp[season] !== undefined)
-        ? city.seasonalTemp[season]
-        : (def.temp[season] !== undefined ? def.temp[season] : 20);
-      const weather = (city.seasonalWeather && city.seasonalWeather[season]) || def.weather[season] || 'cloudy';
-      const humidity = weather === 'rainy' ? 82 : weather === 'dry' ? 32 : weather === 'sunny' ? 48 : 62;
+    .catch((err1) => {
+      const firstDomainBlocked = isDomainBlockError(err1);
+      return requestJSON(wttrUrl, 7500)
+        .then((data2) => {
+          const cc = data2 && data2.current_condition && data2.current_condition[0];
+          if (!cc || cc.temp_C === undefined) {
+            throw new Error('wttr-empty');
+          }
+          const temperature = Math.max(-2, Math.min(40, Math.round(Number(cc.temp_C))));
+          const humidity = Math.round(Number(cc.humidity) || 55);
+          const wc = Number(cc.weatherCode) || 116;
+          const weather = (wc >= 176 || wc === 143)
+            ? 'rainy'
+            : humidity <= 36
+              ? 'dry'
+              : wc === 113
+                ? 'sunny'
+                : 'cloudy';
+          return {
+            ok: true,
+            source: 'wttr',
+            city,
+            temperature,
+            humidity,
+            weather,
+            syncedAt: formatNowTime(),
+            syncedTs: Date.now()
+          };
+        })
+        .catch((err2) => {
+          const domainBlocked = firstDomainBlocked || isDomainBlockError(err2);
+          const season = seasonOverride || detectSeason(new Date());
+          const def = CLIMATE_ZONE_DEFAULTS[city.zone] || CLIMATE_ZONE_DEFAULTS.east;
+          const temperature = (city.seasonalTemp && city.seasonalTemp[season] !== undefined)
+            ? city.seasonalTemp[season]
+            : (def.temp[season] !== undefined ? def.temp[season] : 20);
+          const weather = (city.seasonalWeather && city.seasonalWeather[season]) || def.weather[season] || 'cloudy';
+          const humidity = weather === 'rainy' ? 82 : weather === 'dry' ? 32 : weather === 'sunny' ? 48 : 62;
 
-      return {
-        ok: false,
-        source: 'fallback',
-        city,
-        temperature,
-        humidity,
-        weather,
-        syncedAt: formatNowTime()
-      };
+          return {
+            ok: false,
+            domainBlocked,
+            source: 'fallback',
+            city,
+            temperature,
+            humidity,
+            weather,
+            syncedAt: formatNowTime(),
+            syncedTs: Date.now()
+          };
+        });
     });
 }
 
