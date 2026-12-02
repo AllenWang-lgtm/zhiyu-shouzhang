@@ -38,8 +38,8 @@
     .brand-seal{width:38px;height:38px;border-radius:12px 14px 13px 11px;background:var(--sage);color:#FFFDF7;border:1.5px solid var(--ink-border);box-shadow:2px 2.5px 0 rgba(58,47,38,0.18);display:grid;place-items:center;font-family:var(--font-serif);font-size:19px;font-weight:700;transform:rotate(-3deg);flex-shrink:0;}
     .brand-title{margin:0;font-family:var(--font-serif);font-size:20px;font-weight:700;letter-spacing:0.04em;line-height:1.2;}
     .brand-subtitle{font-size:12px;color:var(--ink-soft);margin-top:2px;}
-    .header-actions{display:flex;align-items:center;gap:8px;}
-    .icon-stamp-btn{height:34px;padding:0 11px;border-radius:12px;background:var(--paper-card);border:1.5px solid var(--ink-border);box-shadow:var(--stamp-shadow-sm);display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink);}
+    .header-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+    .icon-stamp-btn{height:34px;padding:0 11px;border-radius:12px;background:var(--paper-card);border:1.5px solid var(--ink-border);box-shadow:var(--stamp-shadow-sm);display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;flex-shrink:0;}
     .icon-stamp-btn:active{transform:translate(1.5px,2px);box-shadow:none;}
     .icon-stamp-btn svg{width:15px;height:15px;}
     .icon-stamp-btn.primary{background:var(--sage);color:#FFFDF7;}
@@ -223,7 +223,7 @@
     .city-result-item:last-child{border-bottom:none;}
     .primary-submit-btn{width:100%;padding:12px;border-radius:15px;background:var(--sage);color:#FFFDF7;border:1.5px solid var(--ink-border);box-shadow:var(--stamp-shadow);font-size:15px;font-weight:700;letter-spacing:0.04em;margin-top:6px;}
     .danger-link-btn{width:100%;padding:10px;margin-top:8px;border-radius:12px;color:var(--caramel);font-size:13px;font-weight:600;border:1.3px dashed rgba(201,91,78,0.45);background:var(--caramel-soft);}
-    .toast-pill{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#FFFDF7;padding:9px 15px;border-radius:999px;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:10px;box-shadow:0 8px 22px rgba(58,47,38,0.28);white-space:nowrap;max-width:calc(100% - 32px);}
+    .toast-pill{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#FFFDF7;padding:10px 16px;border-radius:18px;font-size:12.5px;line-height:1.45;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 22px rgba(58,47,38,0.28);white-space:normal;text-align:center;width:max-content;max-width:calc(100% - 28px);}
     .toast-undo{color:#F4C883;font-weight:700;text-decoration:underline;}
     .hidden{display:none !important;}
   </style>
@@ -468,21 +468,38 @@
     async function searchRemoteCities(q){if(String(q||'').trim().length<2)return[];const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),3500);try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=zh&format=json`,{signal:ctrl.signal});clearTimeout(tm);const d=await r.json();return Array.isArray(d.results)?d.results.map((x)=>({id:`geo_${x.id}`,name:x.name,province:x.admin1||x.country||'',lat:Number(x.latitude),lon:Number(x.longitude),zone:'east',isRemote:true})):[];}catch(_){clearTimeout(tm);return[];}}
     async function fetchWeatherByLocation(cityObj,seasonOverride){
       const city=cityObj&&typeof cityObj.lat==='number'?cityObj:getCityById(cityObj?.id||cityObj);
-      const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),4200);
+      const nowHM=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
+      // 1) Primary live weather: Open-Meteo (8.5s timeout, no-store to avoid stale HTTP cache)
       try{
-        const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto`,{signal:ctrl.signal});
-        clearTimeout(tm);if(!r.ok)throw new Error();const cur=(await r.json()).current;
+        const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),8500);
+        const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto&forecast_days=1`,{signal:ctrl.signal,cache:'no-store'});
+        clearTimeout(tm);
+        if(!r.ok)throw new Error('open-meteo-http');
+        const cur=(await r.json()).current;
+        if(!cur||typeof cur.temperature_2m!=='number')throw new Error('open-meteo-empty');
         const temperature=Math.max(-2,Math.min(40,Math.round(cur.temperature_2m))),humidity=Math.round(cur.relative_humidity_2m??55),code=Number(cur.weather_code);
         const weather=((code>=51&&code<=67)||(code>=71&&code<=86)||code>=95)?'rainy':humidity<=36?'dry':(code===0||code===1)?'sunny':'cloudy';
-        return{ok:true,source:'open-meteo',city,temperature,humidity,weather,syncedAt:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})};
-      }catch(_){
-        clearTimeout(tm);const season=seasonOverride||detectSeason(new Date()),def=CLIMATE_ZONE_DEFAULTS[city.zone]||CLIMATE_ZONE_DEFAULTS.east;
-        const temperature=city.seasonalTemp?.[season]??def.temp[season]??20,weather=city.seasonalWeather?.[season]??def.weather[season]??'cloudy';
-        return{ok:false,source:'fallback',city,temperature,humidity:weather==='rainy'?82:weather==='dry'?32:weather==='sunny'?48:62,weather,syncedAt:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})};
-      }
+        return{ok:true,source:'open-meteo',city,temperature,humidity,weather,syncedAt:nowHM,syncedTs:Date.now()};
+      }catch(_){}
+      // 2) Secondary live weather: wttr.in station observation
+      try{
+        const ctrl2=new AbortController(),tm2=setTimeout(()=>ctrl2.abort(),7500);
+        const r2=await fetch(`https://wttr.in/${city.lat},${city.lon}?format=j1`,{signal:ctrl2.signal,cache:'no-store'});
+        clearTimeout(tm2);
+        if(!r2.ok)throw new Error('wttr-http');
+        const cc=(await r2.json())?.current_condition?.[0];
+        if(!cc||cc.temp_C===undefined)throw new Error('wttr-empty');
+        const temperature=Math.max(-2,Math.min(40,Math.round(Number(cc.temp_C)))),humidity=Math.round(Number(cc.humidity)||55),wc=Number(cc.weatherCode)||116;
+        const weather=(wc>=176||wc===143)?'rainy':humidity<=36?'dry':(wc===113)?'sunny':'cloudy';
+        return{ok:true,source:'wttr',city,temperature,humidity,weather,syncedAt:nowHM,syncedTs:Date.now()};
+      }catch(_){}
+      // 3) Offline seasonal fallback
+      const season=seasonOverride||detectSeason(new Date()),def=CLIMATE_ZONE_DEFAULTS[city.zone]||CLIMATE_ZONE_DEFAULTS.east;
+      const temperature=city.seasonalTemp?.[season]??def.temp[season]??20,weather=city.seasonalWeather?.[season]??def.weather[season]??'cloudy';
+      return{ok:false,source:'fallback',city,temperature,humidity:weather==='rainy'?82:weather==='dry'?32:weather==='sunny'?48:62,weather,syncedAt:nowHM,syncedTs:Date.now()};
     }
     async function autoLocateAndFetchWeather(seasonOverride){
-      const coords=await new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('当前环境不支持定位，请直接搜索城市'));navigator.geolocation.getCurrentPosition((p)=>res({lat:Number(p.coords.latitude.toFixed(4)),lon:Number(p.coords.longitude.toFixed(4))}),()=>rej(new Error('定位未授权或受限，请直接搜索全国城市')),{timeout:5500});});
+      const coords=await new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('当前环境不支持定位，请直接搜索城市'));navigator.geolocation.getCurrentPosition((p)=>res({lat:Number(p.coords.latitude.toFixed(4)),lon:Number(p.coords.longitude.toFixed(4))}),()=>rej(new Error('定位未授权或受限，请直接搜索全国城市')),{enableHighAccuracy:true,timeout:8500,maximumAge:60000});});
       const near=findNearestCity(coords.lat,coords.lon);
       return fetchWeatherByLocation({...near.city,lat:coords.lat,lon:coords.lon,locatedLabel:near.distanceKm<=60?near.city.name:`${near.city.name}附近`},seasonOverride);
     }
@@ -520,13 +537,14 @@
     function showToast(msg,undoFn=null){if(toastTimer)clearTimeout(toastTimer);appState.toast={message:msg,hasUndo:Boolean(undoFn)};appState.lastUndo=undoFn;renderToast();toastTimer=setTimeout(()=>{appState.toast=null;appState.lastUndo=null;renderToast();},undoFn?4200:3000);}
     function waterPlant(pid){const p=appState.data.plants.find((x)=>x.id===pid);if(!p)return;const prev=p.lastWateredDate,today=formatDateISO(new Date()),lid=`log_${Date.now()}`;p.lastWateredDate=today;appState.data.logs.unshift({id:lid,plantId:p.id,plantName:p.nickname,speciesId:p.speciesId,action:'water',date:today,time:nowTime(),temperature:appState.data.climate.temperature,weather:appState.data.climate.weather,note:`已为「${p.nickname}」浇透水，当前气温 ${appState.data.climate.temperature}°C。`});persist();appState.recentlyWateredId=p.id;if(stampTimer)clearTimeout(stampTimer);stampTimer=setTimeout(()=>{appState.recentlyWateredId=null;updateBalconyDynamic();},1800);renderAll();showToast(`已给「${p.nickname}」记上浇水印章`,()=>{p.lastWateredDate=prev;appState.data.logs=appState.data.logs.filter((l)=>l.id!==lid);persist();renderAll();showToast('已撤销刚才的浇水记录');});}
     function logCareAction({plantId,action,note,date}){const p=appState.data.plants.find((x)=>x.id===plantId);if(!p)return;const d=date||formatDateISO(new Date());if(action==='water'&&(!p.lastWateredDate||d>=p.lastWateredDate))p.lastWateredDate=d;const act=CARE_ACTIONS.find((a)=>a.id===action)||CARE_ACTIONS[0];appState.data.logs.unshift({id:`log_${Date.now()}`,plantId:p.id,plantName:p.nickname,speciesId:p.speciesId,action,date:d,time:nowTime(),temperature:appState.data.climate.temperature,weather:appState.data.climate.weather,note:note.trim()||`完成了一次${act.label}。`});appState.data.logs.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));persist();renderAll();showToast(`已记录「${p.nickname}」的${act.shortLabel}`);}
-    async function applyCity(cityObj){Object.assign(appState.data.climate,{cityId:cityObj.id,cityName:cityObj.locatedLabel||cityObj.name,cityLat:cityObj.lat,cityLon:cityObj.lon});appState.syncingWeather=true;if(appState.sheet?.type==='city')appState.sheet=null;renderAll();const r=await fetchWeatherByLocation(cityObj,appState.data.climate.season);appState.syncingWeather=false;Object.assign(appState.data.climate,{temperature:r.temperature,weather:r.weather,humidity:r.humidity,syncSource:r.source,lastSyncedAt:r.syncedAt});persist();renderAll();showToast(r.ok?`已同步${appState.data.climate.cityName}实时天气 · ${r.temperature}°C`:`已载入${appState.data.climate.cityName}参考气候（${r.temperature}°C）`);}
-    async function handleLocate(){appState.locatingCity=true;renderAll();try{const r=await autoLocateAndFetchWeather(appState.data.climate.season);appState.locatingCity=false;Object.assign(appState.data.climate,{cityId:r.city.id,cityName:r.city.locatedLabel||r.city.name,cityLat:r.city.lat,cityLon:r.city.lon,temperature:r.temperature,weather:r.weather,humidity:r.humidity,syncSource:r.source,lastSyncedAt:r.syncedAt});if(appState.sheet?.type==='city')appState.sheet=null;persist();renderAll();showToast(`已定位至「${appState.data.climate.cityName}」· ${r.temperature}°C`);}catch(err){appState.locatingCity=false;renderAll();showToast(err.message||'无法定位，请搜索选择城市');}}
+    async function applyCity(cityObj,silent=false){Object.assign(appState.data.climate,{cityId:cityObj.id,cityName:cityObj.locatedLabel||cityObj.name,cityLat:cityObj.lat,cityLon:cityObj.lon});appState.syncingWeather=true;if(!silent&&appState.sheet?.type==='city')appState.sheet=null;renderAll();const r=await fetchWeatherByLocation(cityObj,appState.data.climate.season);appState.syncingWeather=false;Object.assign(appState.data.climate,{temperature:r.temperature,weather:r.weather,humidity:r.humidity,syncSource:r.source,lastSyncedAt:r.syncedAt,lastSyncedTs:r.syncedTs});persist();renderAll();if(!silent)showToast(r.ok?`已同步${appState.data.climate.cityName}实时天气 · ${r.temperature}°C`:`联网同步超时，暂用${appState.data.climate.cityName}季节参考（${r.temperature}°C）`);}
+    async function handleLocate(){appState.locatingCity=true;renderAll();try{const r=await autoLocateAndFetchWeather(appState.data.climate.season);appState.locatingCity=false;Object.assign(appState.data.climate,{cityId:r.city.id,cityName:r.city.locatedLabel||r.city.name,cityLat:r.city.lat,cityLon:r.city.lon,temperature:r.temperature,weather:r.weather,humidity:r.humidity,syncSource:r.source,lastSyncedAt:r.syncedAt,lastSyncedTs:r.syncedTs});if(appState.sheet?.type==='city')appState.sheet=null;persist();renderAll();showToast(`已定位至「${appState.data.climate.cityName}」· ${r.temperature}°C`);}catch(err){appState.locatingCity=false;renderAll();showToast(err.message||'无法定位，请搜索选择城市');}}
     async function handleAi(useDemo){if(appState.sheet?.type!=='form')return;syncForm();const d=appState.sheet.payload;if(!useDemo&&!d.photoDataUrl){openLiveCamera(true);return;}appState.identifyingPhoto=true;renderAll();try{const r=useDemo?await simulateIdentify():await identifyPlantFromPhoto(d.photoDataUrl);appState.identifyingPhoto=false;d.speciesId=r.matchedSpeciesId;if(r.matchedSpeciesId==='custom')d.customSpeciesName=r.speciesName;if(!d.nickname)d.nickname=r.speciesName;d.customBaseDays=r.recommendedBaseDays;d.coldTolerance=r.coldTolerance;d.potMaterial=r.suggestedPot;d.soilType=r.suggestedSoil;d.location=r.suggestedLocation;d.aiObservation=r.healthObservation;if(!d.note)d.note=r.healthObservation;renderAll();showToast(`识别为「${r.speciesName}」，已自动填表`);}catch(err){appState.identifyingPhoto=false;renderAll();showToast(err.code==='NEED_API_KEY'?'照片已就绪！未配置 API Key，可点「演示识图」或去右上角整理台配置':`识图失败：${err.message}`);}}
 
     function renderClimateCard(){
       const c=appState.data.climate,label=c.cityName||getCityById(c.cityId).name;
-      const meta=c.syncSource==='open-meteo'?`Open-Meteo · 湿度${c.humidity}%`:c.syncSource==='fallback'?`季节参考气候 · 湿度约${c.humidity}%`:'手动模拟气候 · 拖动滑块实时算';
+      const tm=c.lastSyncedAt?`${c.lastSyncedAt} · `:'';
+      const meta=c.syncSource==='open-meteo'?`实时天气 · ${tm}湿度${c.humidity}%`:c.syncSource==='wttr'?`实时气象站 · ${tm}湿度${c.humidity}%`:c.syncSource==='fallback'?`离线参考（点同步重试）· 湿度约${c.humidity}%`:'手动调节 · 点「同步」获取实况';
       return `<section class="journal-card climate-card"><div class="washi-tape"></div>
         <div class="climate-top-row"><div class="city-sync-group">
           <button type="button" class="city-pill-btn" data-open-city="1">${UI_ICONS.pin}<span>${esc(label)} ▾</span></button>
@@ -631,8 +649,8 @@
         const ai=storage.loadAi();
         body=`<div class="sheet-header"><h2 class="sheet-title">手账整理台 · 导出与 AI</h2><button type="button" class="close-btn" data-close-sheet="1">${UI_ICONS.close}</button></div>
         <div class="factor-slip" style="background:var(--sage-soft);border-color:var(--sage);">
-          <div class="factor-slip-title"><span>📱 桌面应用（PWA · v2.5）</span></div>
-          <div style="font-size:12px;color:var(--ink-soft);margin-bottom:9px;">${deferredInstallPrompt ? '当前浏览器已检测到可安装状态，点下方按钮即可像原生 App 一样安装到桌面并离线使用。' : '安卓 Chrome：点右上角菜单选择「安装应用 / 添加到主屏幕」；iOS Safari：点底部分享按钮选择「添加到主屏幕」。'}</div>
+          <div class="factor-slip-title"><span>📱 桌面应用（PWA · v2.6）</span></div>
+          <div style="font-size:12px;color:var(--ink-soft);margin-bottom:9px;">${deferredInstallPrompt ? '当前浏览器已检测到可安装状态，点下方按钮即可像原生 App 一样安装到桌面并离线使用。' : '安卓推荐用 Chrome 或 Edge 打开后点「安装应用」（部分手机自带浏览器的桌面壳会限制拍照与选图）；iOS Safari 点底部分享 →「添加到主屏幕」。'}</div>
           ${deferredInstallPrompt ? '<button type="button" class="primary-submit-btn" style="margin-top:0;margin-bottom:8px;" data-pwa-install="1">📲 一键安装「植愈手账」应用</button>' : ''}
           <button type="button" class="primary-submit-btn" style="margin-top:0;margin-bottom:8px;background:var(--paper-card);color:var(--ink);font-size:13.5px;" data-pwa-refresh="1">🔄 检查更新并刷新桌面应用</button>
           <button type="button" class="primary-submit-btn" style="margin-top:0;background:var(--paper-card);color:var(--ink);font-size:13.5px;" data-export-html="1">📥 下载当前页面 index.html</button>
@@ -669,7 +687,7 @@
     let camStream=null,camFacing='environment';
     function stopLiveCamera(){if(camStream){try{camStream.getTracks().forEach((tr)=>tr.stop());}catch(_){}camStream=null;}const v=document.getElementById('live-cam-video');if(v)v.srcObject=null;const m=document.getElementById('camera-modal');if(m)m.classList.add('hidden');}
     async function startCamStream(){const v=document.getElementById('live-cam-video'),st=document.getElementById('live-cam-status');if(camStream){try{camStream.getTracks().forEach((tr)=>tr.stop());}catch(_){}camStream=null;}if(st){st.textContent='正在打开相机...';st.classList.remove('hidden');}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){throw new Error('NO_CAMERA_API');}try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacing},width:{ideal:1280},height:{ideal:1280}},audio:false});}catch(e1){camStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}if(v){v.srcObject=camStream;try{await v.play();}catch(_){}}if(st)st.classList.add('hidden');}
-    async function openLiveCamera(autoAiAfter=false){if(appState.sheet?.type!=='form')return;syncForm();pendingAiAfterPhoto=Boolean(autoAiAfter);const m=document.getElementById('camera-modal');if(m)m.classList.remove('hidden');try{await startCamStream();}catch(err){stopLiveCamera();const name=err?.name||err?.message||'';if(name==='NotAllowedError'||name==='PermissionDeniedError'){showToast('相机权限未开启，请在手机设置中允许相机权限，或点「选择文件」');}else if(name==='NotFoundError'||name==='DevicesNotFoundError'){showToast('未检测到摄像头，请点「选择文件」从相册选图');}else{showToast('当前桌面壳不支持内置相机，请点「选择文件」或在浏览器中打开');}}}
+    async function openLiveCamera(autoAiAfter=false){if(appState.sheet?.type!=='form')return;syncForm();pendingAiAfterPhoto=Boolean(autoAiAfter);const m=document.getElementById('camera-modal');if(m)m.classList.remove('hidden');try{await startCamStream();}catch(err){stopLiveCamera();const name=err?.name||err?.message||'',isStandalone=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches;if(name==='NotAllowedError'||name==='PermissionDeniedError'){showToast(isStandalone?'当前系统浏览器的桌面快捷方式壳限制了相机弹窗，建议改用 Chrome 安装到桌面或直接在浏览器打开':'相机权限未开启，请在手机设置中允许相机权限，或点「选择文件」');}else if(name==='NotFoundError'||name==='DevicesNotFoundError'){showToast('未检测到摄像头，请点「选择文件」从相册选图');}else{showToast('当前桌面壳不支持内置相机，建议用 Chrome 安装到桌面或在浏览器打开');}}}
     function captureLiveCamera(){const v=document.getElementById('live-cam-video');if(!v||!v.videoWidth||!v.videoHeight){showToast('相机尚未就绪，请稍等 1 秒再拍');return;}const dataUrl=drawResizedJpeg(v,640);const runAi=pendingAiAfterPhoto;pendingAiAfterPhoto=false;stopLiveCamera();if(appState.sheet?.type!=='form')return;appState.sheet.payload.photoDataUrl=dataUrl;appState.sheet.payload.aiObservation='';renderAll();if(runAi){handleAi(false);}else{showToast('照片已拍好，可点「AI 识图」自动填表');}}
 
     const root=document.getElementById('app-root');
@@ -739,6 +757,11 @@
     window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;showToast('「植愈手账」已安装到主屏幕');if(appState.sheet?.type==='settings')renderAll();});
     if('serviceWorker' in navigator){let swReloaded=false;const hadCtrl=Boolean(navigator.serviceWorker.controller);navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtrl&&!swReloaded){swReloaded=true;location.reload();}});window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js',{scope:'./'}).then((reg)=>{if(reg&&typeof reg.update==='function')reg.update().catch(()=>{});}).catch(()=>{});});}
     renderAll();
+    const initC=appState.data.climate;
+    if(!initC.lastSyncedTs||initC.syncSource==='fallback'||(initC.syncSource!=='manual'&&Date.now()-initC.lastSyncedTs>1800000)){
+      const bc=getCityById(initC.cityId);
+      applyCity({id:initC.cityId,name:initC.cityName||bc.name,lat:initC.cityLat||bc.lat,lon:initC.cityLon||bc.lon,zone:bc.zone},true);
+    }
   })();
   </script>
 

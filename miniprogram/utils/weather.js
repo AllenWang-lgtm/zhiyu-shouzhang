@@ -14,7 +14,7 @@ function searchLocalCities(q) {
   )).slice(0, 16);
 }
 
-function requestJSON(url, timeout = 4500) {
+function requestJSON(url, timeout = 8500) {
   return new Promise((resolve, reject) => {
     wx.request({
       url,
