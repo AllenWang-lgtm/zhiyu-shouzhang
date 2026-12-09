@@ -64,7 +64,8 @@ Page({
     this.refreshView();
     const state = storage.loadState();
     const c = state.climate || {};
-    if (!c.lastSyncedTs || c.syncSource === 'fallback' || (c.syncSource !== 'manual' && Date.now() - c.lastSyncedTs > 1800000)) {
+    const histCount = Object.keys(state.climateHistory || {}).length;
+    if (!c.lastSyncedTs || histCount <= 1 || c.syncSource === 'fallback' || (c.syncSource !== 'manual' && Date.now() - c.lastSyncedTs > 1800000)) {
       const baseCity = getCityById(c.cityId);
       this.applyCity({
         id: c.cityId,
@@ -110,7 +111,7 @@ Page({
           : '手动模拟 · 点「同步」获取实况';
 
     const evaluated = state.plants.map((p) => {
-      const ev = evaluatePlantWatering(p, c);
+      const ev = evaluatePlantWatering(p, c, today, state.climateHistory);
       return Object.assign({}, p, {
         ev,
         isPhoto: Boolean(p.photoPath),
@@ -206,6 +207,8 @@ Page({
 
   applyCity(cityObj, silent) {
     const curState = storage.loadState();
+    const prevCityId = curState.climate && curState.climate.cityId;
+    const cityChanged = Boolean(prevCityId && cityObj.id && prevCityId !== cityObj.id);
     const cityName = cityObj.locatedLabel || cityObj.name;
     storage.updateClimate({
       cityId: cityObj.id,
@@ -228,6 +231,9 @@ Page({
         domainBlocked: Boolean(r.domainBlocked),
         lastSyncedAt: r.syncedAt,
         lastSyncedTs: r.syncedTs || Date.now()
+      }, {
+        dailyHistory: r.dailyHistory,
+        replaceHistory: cityChanged && Boolean(r.dailyHistory)
       });
       this.setData({ syncingWeather: false });
       this.refreshView(nextState);
@@ -265,9 +271,11 @@ Page({
   handleAutoLocate() {
     if (this.data.locatingCity) return;
     this.setData({ locatingCity: true });
+    const prevCityId = this.data.climate && this.data.climate.cityId;
     autoLocateAndFetchWeather(this.data.climate.season)
       .then((r) => {
         const cityName = r.city.locatedLabel || r.city.name;
+        const cityChanged = Boolean(prevCityId && r.city.id && prevCityId !== r.city.id);
         const nextState = storage.updateClimate({
           cityId: r.city.id,
           cityName,
@@ -280,6 +288,9 @@ Page({
           domainBlocked: Boolean(r.domainBlocked),
           lastSyncedAt: r.syncedAt,
           lastSyncedTs: r.syncedTs || Date.now()
+        }, {
+          dailyHistory: r.dailyHistory,
+          replaceHistory: cityChanged && Boolean(r.dailyHistory)
         });
         this.setData({ locatingCity: false, showCitySheet: false });
         this.refreshView(nextState);

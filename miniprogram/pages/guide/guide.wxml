@@ -9,8 +9,8 @@
     </view>
     <view class="season-tip-body">{{seasonObj.tip}}</view>
     <view class="formula-box">
-      <view class="formula-title">动态间隔算法公式 v2：</view>
-      <view>建议天数 = 品种/自定义基准 × 气温 × 天气 × 季节 × 光照 × 花盆材质 × 配土介质 × 盆径</view>
+      <view class="formula-title">土壤水分积分算法 v3（骤冷骤热更准）：</view>
+      <view>浇透水重置含水 100% → 逐日按当天真实气温与天气扣除蒸发量 → 剩余水分再按今日速率（基准 × 气温 × 天气 × 季节 × 光照 × 盆材 × 配土 × 盆径）推算下次浇水日。</view>
     </view>
   </view>
 

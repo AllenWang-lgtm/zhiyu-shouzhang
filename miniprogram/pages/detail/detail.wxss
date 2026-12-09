@@ -238,3 +238,38 @@
   color: #9C8B7A;
   flex-shrink: 0;
 }
+
+.budget-summary {
+  font-size: 23rpx;
+  color: #6F5F51;
+  line-height: 1.55;
+  margin-bottom: 12rpx;
+}
+
+.budget-days-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.budget-day-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 6rpx 14rpx;
+  border-radius: 14rpx;
+  background-color: #FAF5E9;
+  border: 2rpx solid rgba(75, 61, 49, 0.22);
+  font-size: 21rpx;
+  color: #5C4F43;
+}
+
+.budget-day-chip.is-hist {
+  background-color: #EDF5F9;
+  border-color: rgba(91, 151, 184, 0.45);
+}
+
+.budget-loss {
+  font-weight: 700;
+  color: #D47A53;
+}

@@ -64,11 +64,23 @@ function saveAiConfig(cfg) {
   } catch (e) {}
 }
 
+function pruneClimateHistory(history) {
+  const src = (history && typeof history === 'object') ? history : {};
+  const keys = Object.keys(src).sort();
+  if (keys.length <= 45) return src;
+  const trimmed = {};
+  keys.slice(-45).forEach((k) => { trimmed[k] = src[k]; });
+  return trimmed;
+}
+
 function loadState() {
   try {
     const raw = wx.getStorageSync(STORAGE_KEY);
     if (raw && Array.isArray(raw.plants) && raw.climate) {
       if (!Array.isArray(raw.logs)) raw.logs = [];
+      if (!raw.climateHistory || typeof raw.climateHistory !== 'object') {
+        raw.climateHistory = {};
+      }
       return raw;
     }
   } catch (e) {
@@ -101,9 +113,26 @@ function clearAllPlantsAndLogs() {
   return state;
 }
 
-function updateClimate(patch) {
+function updateClimate(patch, options) {
   const state = loadState();
+  const opts = options || {};
   state.climate = Object.assign({}, state.climate, patch);
+  const baseHist = opts.replaceHistory ? {} : Object.assign({}, state.climateHistory || {});
+  if (opts.dailyHistory && typeof opts.dailyHistory === 'object') {
+    Object.keys(opts.dailyHistory).forEach((k) => {
+      baseHist[k] = opts.dailyHistory[k];
+    });
+  }
+  const todayISO = formatDateISO(new Date());
+  if (state.climate.temperature !== undefined && state.climate.weather) {
+    baseHist[todayISO] = {
+      temperature: Number(state.climate.temperature),
+      weather: state.climate.weather,
+      season: state.climate.season,
+      source: state.climate.syncSource || 'manual'
+    };
+  }
+  state.climateHistory = pruneClimateHistory(baseHist);
   saveState(state);
   return state;
 }

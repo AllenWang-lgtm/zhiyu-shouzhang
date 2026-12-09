@@ -79,8 +79,21 @@
   <!-- 动态浇水算法拆解单 -->
   <view class="factor-slip">
     <view class="factor-slip-title">
-      <text>动态浇水算法拆解单</text>
-      <text class="droplet-highlight">当前建议 每 {{ev.recommendedInterval}} 天</text>
+      <text>💧 土壤水分积分（v3）</text>
+      <text class="droplet-highlight">余水 {{ev.moisturePercent}}%</text>
+    </view>
+    <view class="budget-summary">
+      上次浇水后已累计蒸发 <text class="bold-txt">{{ev.moistureBudget.consumedPercent}}%</text>（按今日速率每天约耗 {{ev.moistureBudget.todayLossPercent}}%，今日等效周期 每 {{ev.recommendedInterval}} 天）
+    </view>
+    <view wx:if="{{ev.moistureBudget.recentDays && ev.moistureBudget.recentDays.length}}" class="budget-days-wrap">
+      <view wx:for="{{ev.moistureBudget.recentDays}}" wx:key="date" class="budget-day-chip {{item.usedHistory ? 'is-hist' : ''}}">
+        <text>{{item.dateLabel}} {{item.temperature}}°C{{item.weatherLabel}}</text>
+        <text class="budget-loss">-{{item.lossPercent}}%</text>
+      </view>
+    </view>
+    <view class="factor-slip-title" style="margin-top: 18rpx; padding-top: 14rpx; border-top: 2rpx dashed rgba(75, 61, 49, 0.16);">
+      <text>今日速率系数拆解</text>
+      <text class="droplet-highlight">今日 每 {{ev.recommendedInterval}} 天</text>
     </view>
     <view wx:for="{{ev.factors}}" wx:key="label" class="factor-row">
       <view class="factor-left">

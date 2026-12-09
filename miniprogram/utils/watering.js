@@ -121,7 +121,7 @@ function calcTemperatureFactor(tempC, dp = 'tropical', mp = 'balanced') {
   };
 }
 
-function evaluatePlantWatering(plant, climate, now = new Date()) {
+function evaluatePlantWatering(plant, climate, now = new Date(), climateHistory = null) {
   const species = getSpeciesById(plant.speciesId);
   const speciesDisplayName = plant.speciesId === 'custom' && plant.customSpeciesName
     ? plant.customSpeciesName
@@ -138,17 +138,83 @@ function evaluatePlantWatering(plant, climate, now = new Date()) {
   const sizeObj = POT_SIZES.find((sz) => sz.id === (plant.potSize || 'medium')) || POT_SIZES[1];
   const soilObj = SOIL_TYPES.find((so) => so.id === (plant.soilType || species.defaultSoil || 'universal')) || SOIL_TYPES[0];
 
+  const staticFactor = baseDays * lightObj.factor * potObj.factor * sizeObj.factor * soilObj.factor;
+  const calcDayRaw = (dayCli) => {
+    const tInf = calcTemperatureFactor(dayCli.temperature, dp, mp);
+    const wObj = WEATHERS.find((w) => w.id === dayCli.weather) || WEATHERS[0];
+    const sObj = SEASONS.find((s) => s.id === (dayCli.season || climate.season)) || seasonObj;
+    let sFac = sObj.factor;
+    if (dp === 'succulent' && sObj.id === 'summer') sFac = 1.12;
+    let wFac = wObj.factor;
+    if (mp === 'drought' && wObj.id === 'rainy') wFac = 1.42;
+    return Math.max(1, Math.min(45, staticFactor * tInf.factor * wFac * sFac));
+  };
+
   let sf = seasonObj.factor;
   if (dp === 'succulent' && climate.season === 'summer') sf = 1.12;
   let wf = weatherObj.factor;
   if (mp === 'drought' && climate.weather === 'rainy') wf = 1.42;
 
-  const raw = baseDays * tempInfo.factor * wf * sf * lightObj.factor * potObj.factor * sizeObj.factor * soilObj.factor;
-  const recommendedInterval = Math.max(1, Math.min(45, Math.round(raw)));
+  const todayRaw = Math.max(1, Math.min(45, staticFactor * tempInfo.factor * wf * sf));
+  const recommendedInterval = Math.max(1, Math.min(45, Math.round(todayRaw)));
   const daysSinceWatered = Math.max(0, daysBetween(plant.lastWateredDate, now));
-  const daysUntilNext = recommendedInterval - daysSinceWatered;
-  const nextWaterDate = addDaysISO(plant.lastWateredDate, recommendedInterval);
-  const moisturePercent = Math.round(Math.max(0, Math.min(1, 1 - daysSinceWatered / Math.max(1, recommendedInterval))) * 100);
+
+  // v3 逐日土壤水分积分模型：按浇水后每一天的真实历史气候累计蒸发消耗，再按今日速率推算剩余天数
+  let consumed = 0;
+  let dryOutElapsed = null;
+  let usedHistoryDays = 0;
+  const dayLogs = [];
+  const histMap = (climateHistory && typeof climateHistory === 'object') ? climateHistory : null;
+  const simDays = Math.min(daysSinceWatered, 60);
+  for (let i = 0; i < simDays; i++) {
+    const dateISO = addDaysISO(plant.lastWateredDate, i);
+    const hist = histMap && histMap[dateISO];
+    const dayCli = hist
+      ? {
+          temperature: hist.temperature,
+          weather: hist.weather,
+          season: hist.season || detectSeason(parseLocalDate(dateISO))
+        }
+      : climate;
+    const dayRaw = hist ? calcDayRaw(dayCli) : todayRaw;
+    const dayLoss = 1 / Math.max(1, dayRaw);
+    consumed += dayLoss;
+    if (dryOutElapsed === null && consumed >= 0.999) {
+      dryOutElapsed = i + 1;
+    }
+    if (hist) usedHistoryDays += 1;
+    const dayWeatherObj = WEATHERS.find((w) => w.id === dayCli.weather) || WEATHERS[0];
+    dayLogs.push({
+      date: dateISO,
+      dateLabel: formatShortCNDate(dateISO),
+      temperature: dayCli.temperature,
+      weatherLabel: dayWeatherObj.label,
+      lossPercent: Math.max(1, Math.round(dayLoss * 100)),
+      usedHistory: Boolean(hist)
+    });
+  }
+
+  const remaining = Math.max(0, Math.min(1, 1 - consumed));
+  const moisturePercent = Math.round(remaining * 100);
+  const consumedPercent = Math.min(100, Math.round(consumed * 100));
+  let daysUntilNext;
+  if (daysSinceWatered === 0) {
+    daysUntilNext = recommendedInterval;
+  } else if (dryOutElapsed !== null) {
+    daysUntilNext = -(daysSinceWatered - dryOutElapsed) || 0;
+  } else {
+    daysUntilNext = Math.max(0, Math.round(remaining * todayRaw));
+  }
+  const nextWaterDate = addDaysISO(formatDateISO(now), daysUntilNext);
+  const moistureBudget = {
+    usedHistoryDays,
+    daysSinceWatered,
+    consumedPercent,
+    remainingPercent: moisturePercent,
+    todayLossPercent: Math.max(1, Math.round((1 / Math.max(1, todayRaw)) * 100)),
+    recentDays: dayLogs.slice(-7),
+    hasHistory: usedHistoryDays > 0
+  };
 
   const aiProfile = plant.aiCareProfile || null;
   const effectivePrinciple = (aiProfile && aiProfile.wateringPrinciple) || species.wateringPrinciple;
@@ -159,15 +225,15 @@ function evaluatePlantWatering(plant, climate, now = new Date()) {
   if (daysUntilNext < 0) {
     urgency = 'overdue';
     statusText = `已超期 ${Math.abs(daysUntilNext)} 天`;
-    actionHint = `表土大概率已干透，建议尽快检查并${effectivePrinciple}`;
+    actionHint = `累计蒸发已达 100%，表土大概率已干透，建议尽快检查并${effectivePrinciple}`;
   } else if (daysUntilNext === 0) {
     urgency = 'today';
     statusText = '今日待看';
-    actionHint = `摸摸盆土，若干爽不粘手就可以浇水啦（${effectivePrinciple}）`;
+    actionHint = `估算余水已见底，摸摸盆土若已干爽就可以浇水啦（${effectivePrinciple}）`;
   } else if (daysUntilNext === 1) {
     urgency = 'soon';
     statusText = '明天该浇';
-    actionHint = '盆土正在变干，明天记得来看看它';
+    actionHint = `估算余水约 ${moisturePercent}%，明天记得来看看它`;
   }
 
   const coldTolerance = plant.coldTolerance !== undefined && plant.coldTolerance !== null
@@ -272,6 +338,7 @@ function evaluatePlantWatering(plant, climate, now = new Date()) {
     coldTolerance,
     heatAlertTemp,
     effectivePrinciple,
+    moistureBudget,
     factors
   };
 }
@@ -538,7 +605,14 @@ function createInitialState(now = new Date()) {
   });
 
   logs.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
-  return { climate, plants, logs };
+  const climateHistory = {};
+  climateHistory[today] = {
+    temperature: initialTemp,
+    weather: climate.weather,
+    season,
+    source: 'manual'
+  };
+  return { climate, climateHistory, plants, logs };
 }
 
 module.exports = {

@@ -42,7 +42,7 @@ Page({
       return;
     }
 
-    const ev = evaluatePlantWatering(plant, state.climate);
+    const ev = evaluatePlantWatering(plant, state.climate, new Date(), state.climateHistory);
     const calibration = analyzeWateringHistory(plant, state.logs, ev);
     const recentLogs = state.logs
       .filter((l) => l.plantId === plant.id)
