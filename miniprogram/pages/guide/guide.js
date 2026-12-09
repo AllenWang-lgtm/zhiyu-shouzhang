@@ -97,5 +97,18 @@ Page({
     wx.navigateTo({
       url: `/pages/plant-form/plant-form?speciesId=${encodeURIComponent(id)}`
     });
+  },
+
+  onShareAppMessage() {
+    return {
+      title: '植愈手账 · 30种常见家庭绿植手绘养护小抄',
+      path: '/pages/guide/guide'
+    };
+  },
+
+  onShareTimeline() {
+    return {
+      title: '植愈手账 · 30种常见家庭绿植手绘养护小抄'
+    };
   }
 });

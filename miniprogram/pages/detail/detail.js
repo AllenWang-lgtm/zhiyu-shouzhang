@@ -164,5 +164,19 @@ Page({
         }
       }
     });
+  },
+
+  onShareAppMessage() {
+    const nick = this.data.plant ? this.data.plant.nickname : '我的绿植';
+    return {
+      title: `植愈手账 · 看看我的「${nick}」养护小档案`,
+      path: '/pages/balcony/balcony'
+    };
+  },
+
+  onShareTimeline() {
+    return {
+      title: '植愈手账 · 绿植动态浇水日记'
+    };
   }
 });

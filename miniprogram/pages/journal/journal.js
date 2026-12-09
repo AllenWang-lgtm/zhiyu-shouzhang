@@ -180,5 +180,18 @@ Page({
     const nextState = storage.deleteLogById(id);
     this.refreshView(nextState);
     wx.showToast({ title: '已删除该条记录', icon: 'none' });
+  },
+
+  onShareAppMessage() {
+    return {
+      title: '植愈手账 · 记录每一盆绿植的养护日记',
+      path: '/pages/balcony/balcony'
+    };
+  },
+
+  onShareTimeline() {
+    return {
+      title: '植愈手账 · 绿植动态浇水日记'
+    };
   }
 });

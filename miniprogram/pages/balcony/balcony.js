@@ -503,5 +503,18 @@ Page({
 
   goAddPlant() {
     wx.navigateTo({ url: '/pages/plant-form/plant-form' });
+  },
+
+  onShareAppMessage() {
+    return {
+      title: '植愈手账 · 绿植动态浇水日记',
+      path: '/pages/balcony/balcony'
+    };
+  },
+
+  onShareTimeline() {
+    return {
+      title: '植愈手账 · 按当地天气动态算浇水周期的绿植手账'
+    };
   }
 });
