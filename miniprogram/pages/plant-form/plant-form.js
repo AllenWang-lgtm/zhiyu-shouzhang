@@ -166,12 +166,13 @@ Page({
     const shouldAutoAi = autoIdentifyAfter === true;
     const onPicked = (filePath) => {
       if (!filePath) return;
-      const next = Object.assign({}, this.data.draft, { photoPath: filePath });
+      const savedPath = storage.savePermanentPhoto(filePath);
+      const next = Object.assign({}, this.data.draft, { photoPath: savedPath });
       this.applyDraft(next);
       if (shouldAutoAi) {
-        this.runCloudIdentify(filePath);
+        this.runCloudIdentify(savedPath);
       } else {
-        wx.showToast({ title: '已贴入照片，可点 AI 识图', icon: 'none' });
+        wx.showToast({ title: '已贴入照片并永久保存，可点 AI 识图', icon: 'none' });
       }
     };
 

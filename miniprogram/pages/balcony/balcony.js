@@ -42,6 +42,7 @@ Page({
     undoBanner: null,
     showCitySheet: false,
     showSettingsSheet: false,
+    runtimeChannelText: '',
     aiPresetList: [
       storage.AI_PRESETS.zhipu,
       storage.AI_PRESETS.qwen_vl,
@@ -370,8 +371,11 @@ Page({
   openSettings() {
     const cfg = storage.loadAiConfig();
     const presetObj = storage.AI_PRESETS[cfg.preset] || storage.AI_PRESETS.zhipu;
+    const ch = storage.getRuntimeChannelInfo();
+    const runtimeChannelText = ch.version ? `${ch.envLabel} v${ch.version}` : ch.envLabel;
     this.setData({
       showSettingsSheet: true,
+      runtimeChannelText,
       aiConfig: cfg,
       aiDomainHint: presetObj.domainHint || ''
     });
@@ -402,7 +406,7 @@ Page({
   saveAiSettings() {
     storage.saveAiConfig(this.data.aiConfig || {});
     this.setData({ showSettingsSheet: false });
-    wx.showToast({ title: 'AI 识图配置已保存在本机', icon: 'success' });
+    wx.showToast({ title: 'AI 识图配置已双备份保存', icon: 'success' });
   },
 
   closeSheets() {
@@ -416,7 +420,46 @@ Page({
     wx.setClipboardData({
       data: JSON.stringify(state, null, 2),
       success() {
-        wx.showToast({ title: 'JSON 备份已复制', icon: 'success' });
+        wx.showToast({ title: 'JSON 备份已复制，可粘贴存至文件传输助手', icon: 'none', duration: 2400 });
+      }
+    });
+  },
+
+  handleImportBackup() {
+    wx.getClipboardData({
+      success: (res) => {
+        const rawText = (res && res.data) || '';
+        let preview;
+        try {
+          const parsed = JSON.parse(String(rawText).trim());
+          const cand = (parsed && parsed.state && Array.isArray(parsed.state.plants)) ? parsed.state : parsed;
+          if (!cand || !Array.isArray(cand.plants) || !cand.climate) {
+            throw new Error('invalid');
+          }
+          preview = { plantCount: cand.plants.length, logCount: Array.isArray(cand.logs) ? cand.logs.length : 0 };
+        } catch (e) {
+          wx.showToast({ title: '剪贴板里不是有效的植愈手账 JSON 备份', icon: 'none', duration: 2400 });
+          return;
+        }
+        wx.showModal({
+          title: '导入手账备份',
+          content: `检测到备份包含 ${preview.plantCount} 盆植物、${preview.logCount} 条手账记录。确认覆盖当前阳台数据并导入吗？`,
+          confirmColor: '#5B8A5E',
+          success: (m) => {
+            if (!m.confirm) return;
+            const out = storage.importStateFromJson(rawText);
+            if (!out.ok) {
+              wx.showToast({ title: out.error || '导入失败', icon: 'none' });
+              return;
+            }
+            this.setData({ showSettingsSheet: false, undoBanner: null });
+            this.refreshView(out.state);
+            wx.showToast({ title: `已导入 ${out.plantCount} 盆植物`, icon: 'success' });
+          }
+        });
+      },
+      fail: () => {
+        wx.showToast({ title: '未能读取剪贴板，请先复制备份内容', icon: 'none' });
       }
     });
   },

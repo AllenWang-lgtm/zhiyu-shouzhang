@@ -48,20 +48,66 @@ const DEFAULT_AI_CONFIG = {
   apiKey: ''
 };
 
+function getUserDataPath() {
+  return (typeof wx !== 'undefined' && wx.env && wx.env.USER_DATA_PATH) ? wx.env.USER_DATA_PATH : '';
+}
+
+function readJsonBackupFile(filename) {
+  const dir = getUserDataPath();
+  if (!dir || typeof wx.getFileSystemManager !== 'function') return null;
+  try {
+    const fs = wx.getFileSystemManager();
+    const content = fs.readFileSync(`${dir}/${filename}`, 'utf8');
+    if (content && typeof content === 'string') {
+      return JSON.parse(content);
+    }
+  } catch (e) {}
+  return null;
+}
+
+function writeJsonBackupFile(filename, data) {
+  const dir = getUserDataPath();
+  if (!dir || typeof wx.getFileSystemManager !== 'function') return false;
+  try {
+    const fs = wx.getFileSystemManager();
+    fs.writeFileSync(`${dir}/${filename}`, JSON.stringify(data), 'utf8');
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function parseMaybeJson(raw) {
+  if (!raw) return null;
+  if (typeof raw === 'object') return raw;
+  if (typeof raw === 'string') {
+    try { return JSON.parse(raw); } catch (e) { return null; }
+  }
+  return null;
+}
+
 function loadAiConfig() {
   try {
-    const raw = wx.getStorageSync(AI_CONFIG_KEY);
+    const raw = parseMaybeJson(wx.getStorageSync(AI_CONFIG_KEY));
     if (raw && typeof raw === 'object') {
       return Object.assign({}, DEFAULT_AI_CONFIG, raw);
     }
   } catch (e) {}
+  const fromFile = readJsonBackupFile('zhiyu_ai_cfg_v1.json');
+  if (fromFile && typeof fromFile === 'object') {
+    const merged = Object.assign({}, DEFAULT_AI_CONFIG, fromFile);
+    try { wx.setStorageSync(AI_CONFIG_KEY, merged); } catch (e) {}
+    return merged;
+  }
   return Object.assign({}, DEFAULT_AI_CONFIG);
 }
 
 function saveAiConfig(cfg) {
+  const next = Object.assign({}, DEFAULT_AI_CONFIG, cfg);
   try {
-    wx.setStorageSync(AI_CONFIG_KEY, Object.assign({}, DEFAULT_AI_CONFIG, cfg));
+    wx.setStorageSync(AI_CONFIG_KEY, next);
   } catch (e) {}
+  writeJsonBackupFile('zhiyu_ai_cfg_v1.json', next);
 }
 
 function pruneClimateHistory(history) {
@@ -73,18 +119,25 @@ function pruneClimateHistory(history) {
   return trimmed;
 }
 
+function normalizeState(raw) {
+  if (!raw || !Array.isArray(raw.plants) || !raw.climate) return null;
+  if (!Array.isArray(raw.logs)) raw.logs = [];
+  if (!raw.climateHistory || typeof raw.climateHistory !== 'object') {
+    raw.climateHistory = {};
+  }
+  return raw;
+}
+
 function loadState() {
   try {
-    const raw = wx.getStorageSync(STORAGE_KEY);
-    if (raw && Array.isArray(raw.plants) && raw.climate) {
-      if (!Array.isArray(raw.logs)) raw.logs = [];
-      if (!raw.climateHistory || typeof raw.climateHistory !== 'object') {
-        raw.climateHistory = {};
-      }
-      return raw;
-    }
-  } catch (e) {
-    // ignore storage read error
+    const raw = normalizeState(parseMaybeJson(wx.getStorageSync(STORAGE_KEY)));
+    if (raw) return raw;
+  } catch (e) {}
+  // 若主缓存偶发丢失，自动从永久文件目录恢复
+  const fromFile = normalizeState(readJsonBackupFile('zhiyu_journal_v2.json'));
+  if (fromFile) {
+    try { wx.setStorageSync(STORAGE_KEY, fromFile); } catch (e) {}
+    return fromFile;
   }
   const initial = createInitialState();
   saveState(initial);
@@ -92,11 +145,86 @@ function loadState() {
 }
 
 function saveState(state) {
+  let okStorage = false;
   try {
     wx.setStorageSync(STORAGE_KEY, state);
-  } catch (e) {
-    // ignore storage write error
+    okStorage = true;
+  } catch (e) {}
+  const okFile = writeJsonBackupFile('zhiyu_journal_v2.json', state);
+  return okStorage || okFile;
+}
+
+function savePermanentPhoto(tempFilePath) {
+  if (!tempFilePath || typeof tempFilePath !== 'string') return '';
+  const dir = getUserDataPath();
+  if (!dir || tempFilePath.indexOf(dir) === 0 || typeof wx.getFileSystemManager !== 'function') {
+    return tempFilePath;
   }
+  try {
+    const fs = wx.getFileSystemManager();
+    const photoDir = `${dir}/plant_photos`;
+    try { fs.mkdirSync(photoDir, true); } catch (e) {}
+    const extMatch = tempFilePath.match(/\.([a-zA-Z0-9]{2,5})(?:\?|$)/);
+    const ext = extMatch ? extMatch[1].toLowerCase() : 'jpg';
+    const dest = `${photoDir}/p_${Date.now()}_${Math.floor(Math.random() * 1000)}.${ext}`;
+    fs.copyFileSync(tempFilePath, dest);
+    return dest;
+  } catch (e) {
+    try {
+      const fs = wx.getFileSystemManager();
+      if (typeof fs.saveFileSync === 'function') {
+        return fs.saveFileSync(tempFilePath);
+      }
+    } catch (e2) {}
+    return tempFilePath;
+  }
+}
+
+function removePermanentPhoto(photoPath) {
+  const dir = getUserDataPath();
+  if (!dir || !photoPath || photoPath.indexOf(`${dir}/plant_photos/`) !== 0) return;
+  try {
+    wx.getFileSystemManager().unlinkSync(photoPath);
+  } catch (e) {}
+}
+
+function importStateFromJson(jsonText) {
+  try {
+    const text = String(jsonText || '').trim();
+    if (!text) return { ok: false, error: '剪贴板内容为空' };
+    const parsed = JSON.parse(text);
+    const candidate = (parsed && parsed.state && Array.isArray(parsed.state.plants)) ? parsed.state : parsed;
+    const valid = normalizeState(candidate);
+    if (!valid) {
+      return { ok: false, error: '剪贴板不是有效的「植愈手账」JSON 备份' };
+    }
+    valid.climateHistory = pruneClimateHistory(valid.climateHistory);
+    saveState(valid);
+    return {
+      ok: true,
+      state: valid,
+      plantCount: valid.plants.length,
+      logCount: valid.logs.length
+    };
+  } catch (e) {
+    return { ok: false, error: 'JSON 格式解析失败，请确认已完整复制备份文本' };
+  }
+}
+
+function getRuntimeChannelInfo() {
+  try {
+    if (typeof wx !== 'undefined' && typeof wx.getAccountInfoSync === 'function') {
+      const mp = (wx.getAccountInfoSync() || {}).miniProgram || {};
+      const envVersion = mp.envVersion || 'unknown';
+      const labelMap = { release: '正式版', trial: '体验版', develop: '开发版（预览）' };
+      return {
+        envVersion,
+        envLabel: labelMap[envVersion] || '本地运行',
+        version: mp.version || ''
+      };
+    }
+  } catch (e) {}
+  return { envVersion: 'unknown', envLabel: '本地运行', version: '' };
 }
 
 function resetDemoState() {
@@ -283,6 +411,9 @@ function upsertPlant(draft) {
 function deletePlantById(plantId) {
   const state = loadState();
   const plant = state.plants.find((p) => p.id === plantId);
+  if (plant && plant.photoPath) {
+    removePermanentPhoto(plant.photoPath);
+  }
   state.plants = state.plants.filter((p) => p.id !== plantId);
   saveState(state);
   return { state, plant };
@@ -295,6 +426,10 @@ module.exports = {
   saveAiConfig,
   loadState,
   saveState,
+  savePermanentPhoto,
+  removePermanentPhoto,
+  importStateFromJson,
+  getRuntimeChannelInfo,
   resetDemoState,
   clearAllPlantsAndLogs,
   updateClimate,

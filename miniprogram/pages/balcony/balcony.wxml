@@ -253,6 +253,14 @@
       <view class="close-btn" bindtap="closeSheets">×</view>
     </view>
     <scroll-view scroll-y class="sheet-scroll">
+      <view class="factor-slip" style="background-color: #EDF4EC; border-color: #5B8A5E;">
+        <view class="factor-slip-title" style="margin-bottom: 6rpx;">
+          <text>🛡️ 当前通道：{{runtimeChannelText}}</text>
+        </view>
+        <view class="settings-desc">
+          已开启「微信缓存 + 本地永久文件」双写保护，实拍照片自动转存永久目录。请认准同一通道（正式版）日常使用，勿从「最近使用」删除小程序。
+        </view>
+      </view>
       <view class="factor-slip">
         <view class="factor-slip-title">
           <text>✨ AI 拍照识花（0元免云开发直连）</text>
@@ -290,6 +298,7 @@
         <view class="primary-submit-btn" bindtap="saveAiSettings">保存 AI 识图配置</view>
       </view>
       <view class="secondary-submit-btn" bindtap="handleCopyBackup">📋 复制手账 JSON 备份到剪贴板</view>
+      <view class="secondary-submit-btn" bindtap="handleImportBackup">📥 从剪贴板一键导入 JSON 备份</view>
       <view class="danger-link-btn clear-all-btn" bindtap="handleClearAllPlants">🧹 一键清空所有示例植物（从零开始）</view>
       <view class="danger-link-btn" bindtap="handleResetDemo">恢复初次示例阳台数据</view>
     </scroll-view>
