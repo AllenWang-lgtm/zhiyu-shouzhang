@@ -39,14 +39,6 @@
       }
     ]
   },
-  "permission": {
-    "scope.userLocation": {
-      "desc": "用于获取所在城市实时天气以校准绿植浇水间隔"
-    }
-  },
-  "requiredPrivateInfos": [
-    "getLocation"
-  ],
   "style": "v2",
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents"

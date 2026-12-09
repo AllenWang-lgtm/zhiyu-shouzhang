@@ -1,5 +1,5 @@
 // miniprogram/utils/weather.js
-// 全国 105 城本地检索 + wx.getLocation 自动定位 + Open-Meteo 实时天气与全球城市检索
+// 全国 105 城本地检索 + 免权限 IP 识别城市 + Open-Meteo / wttr.in 实时天气与全球城市检索
 
 const { CITIES, CLIMATE_ZONE_DEFAULTS, getCityById } = require('./data');
 const { detectSeason, findNearestCity, formatNowTime } = require('./watering');
@@ -149,28 +149,28 @@ function fetchWeatherByLocation(cityObj, seasonOverride) {
 }
 
 function autoLocateAndFetchWeather(seasonOverride) {
-  return new Promise((resolve, reject) => {
-    wx.getLocation({
-      type: 'wgs84',
-      success(res) {
-        const lat = Number(res.latitude.toFixed(4));
-        const lon = Number(res.longitude.toFixed(4));
-        const near = findNearestCity(lat, lon);
-        const cityObj = Object.assign({}, near.city, {
-          lat,
-          lon,
-          locatedLabel: near.distanceKm <= 60 ? near.city.name : `${near.city.name}附近`
-        });
-        fetchWeatherByLocation(cityObj, seasonOverride).then(resolve).catch(reject);
-      },
-      fail(err) {
-        const msg = (err && err.errMsg && err.errMsg.indexOf('auth deny') !== -1)
-          ? '定位权限未开启，请在右上角设置中开启或直接搜索城市'
-          : '未能获取当前定位，请直接搜索全国城市';
-        reject(new Error(msg));
+  return requestJSON('https://wttr.in/?format=j1', 7500)
+    .then((data) => {
+      const area = data && data.nearest_area && data.nearest_area[0];
+      const lat = area && area.latitude !== undefined ? Number(Number(area.latitude).toFixed(4)) : NaN;
+      const lon = area && area.longitude !== undefined ? Number(Number(area.longitude).toFixed(4)) : NaN;
+      if (Number.isNaN(lat) || Number.isNaN(lon)) {
+        throw new Error('自动识别城市失败，请直接点击城市名搜索选择');
       }
+      const near = findNearestCity(lat, lon);
+      const cityObj = Object.assign({}, near.city, {
+        lat,
+        lon,
+        locatedLabel: near.distanceKm <= 80 ? near.city.name : `${near.city.name}附近`
+      });
+      return fetchWeatherByLocation(cityObj, seasonOverride);
+    })
+    .catch((err) => {
+      if (isDomainBlockError(err)) {
+        throw new Error('请确认 https://wttr.in 已加入 request合法域名，或直接搜索城市');
+      }
+      throw new Error('自动识别城市超时，请点击城市名搜索选择全国城市');
     });
-  });
 }
 
 module.exports = {
