@@ -369,6 +369,16 @@
   color: #AD4F28;
 }
 
+.risk-mini-chip.fert {
+  background-color: #FBF1DC;
+  color: #9A6318;
+}
+
+.risk-mini-chip.mist {
+  background-color: #E4F4F0;
+  color: #2E6E5E;
+}
+
 .badge-line {
   margin-top: 8rpx;
 }

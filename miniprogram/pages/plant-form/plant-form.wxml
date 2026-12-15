@@ -29,6 +29,8 @@
       </view>
       <view wx:if="{{draft.aiCareProfile.lightPreference}}" class="ai-care-line">☀️ 光照偏好：{{draft.aiCareProfile.lightPreference}}</view>
       <view wx:if="{{draft.aiCareProfile.summary}}" class="ai-care-line">🌿 习性简介：{{draft.aiCareProfile.summary}}</view>
+      <view wx:if="{{draft.aiCareProfile.fertilizeType}}" class="ai-care-line">🌱 推荐施肥：{{draft.aiCareProfile.fertilizeType}}（{{draft.aiCareProfile.fertilizeDosage}}）</view>
+      <view wx:if="{{draft.aiCareProfile.mistTip}}" class="ai-care-line">🌫️ 喷雾提示：{{draft.aiCareProfile.mistTip}}</view>
       <view wx:if="{{draft.aiCareProfile.tips && draft.aiCareProfile.tips.length}}" class="ai-care-tips">
         <view class="ai-tips-title">📌 养护要点：</view>
         <view wx:for="{{draft.aiCareProfile.tips}}" wx:key="*this" class="ai-tip-item">• {{item}}</view>
@@ -89,6 +91,35 @@
       <view class="stepper-ctrl">
         <view class="step-btn" data-step="-1" bindtap="stepBaseDays">−</view>
         <view class="step-btn" data-step="1" bindtap="stepBaseDays">+</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 施肥与喷雾周期微调 -->
+  <view class="form-group">
+    <text class="form-label">🌱 施肥提醒周期（低温/酷暑自动停肥，调至 0 关闭）</text>
+    <view class="stepper-row">
+      <view style="flex: 1; padding-right: 12rpx;">
+        <view class="stepper-main">{{draft.fertilizeIntervalDays > 0 ? '生长期每 ' + draft.fertilizeIntervalDays + ' 天' : '已关闭施肥提醒'}}</view>
+        <view class="stepper-sub">{{selectedCareGuide.fertType}}</view>
+      </view>
+      <view class="stepper-ctrl">
+        <view class="step-btn" data-field="fertilizeIntervalDays" data-step="-5" bindtap="stepCareDays">−</view>
+        <view class="step-btn" data-field="fertilizeIntervalDays" data-step="5" bindtap="stepCareDays">+</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="form-group">
+    <text class="form-label">🌫️ 喷雾保湿周期（高湿阴雨自动暂停，调至 0 关闭）</text>
+    <view class="stepper-row">
+      <view style="flex: 1; padding-right: 12rpx;">
+        <view class="stepper-main">{{draft.mistIntervalDays > 0 ? '干燥时每 ' + draft.mistIntervalDays + ' 天' : '不喷雾 / 已关闭'}}</view>
+        <view class="stepper-sub">{{selectedCareGuide.mistEnabled ? '空气干时自动加密，阴雨暂停' : '该品种叶面忌积水，建议保持关闭'}}</view>
+      </view>
+      <view class="stepper-ctrl">
+        <view class="step-btn" data-field="mistIntervalDays" data-step="-1" bindtap="stepCareDays">−</view>
+        <view class="step-btn" data-field="mistIntervalDays" data-step="1" bindtap="stepCareDays">+</view>
       </view>
     </view>
   </view>

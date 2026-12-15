@@ -89,6 +89,17 @@
         <view class="species-light">☀️ 光照偏好：{{activeSpecies.lightPreference}}</view>
       </view>
 
+      <view class="factor-slip" wx:if="{{activeSpecies.fertilize}}">
+        <view class="factor-slip-title">
+          <text>🌱 施肥与喷雾小抄</text>
+        </view>
+        <view class="tip-item">• 施肥周期：生长期每 {{activeSpecies.fertilize.defaultIntervalDays}} 天（低温/酷暑停肥）</view>
+        <view class="tip-item">• 推荐肥种：{{activeSpecies.fertilize.type}}</view>
+        <view class="tip-item">• 稀释用量：{{activeSpecies.fertilize.dosage}}</view>
+        <view class="tip-item" wx:if="{{activeSpecies.fertilize.note}}">• 施肥注意：{{activeSpecies.fertilize.note}}</view>
+        <view class="tip-item" wx:if="{{activeSpecies.mist}}">• 喷雾建议：{{activeSpecies.mist.defaultIntervalDays > 0 ? '干燥时每 ' + activeSpecies.mist.defaultIntervalDays + ' 天轻喷 · ' : '忌喷叶面 · '}}{{activeSpecies.mist.tip}}</view>
+      </view>
+
       <view class="factor-slip">
         <view class="factor-slip-title">
           <text>养护要点</text>

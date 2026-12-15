@@ -4,7 +4,7 @@
 // 2) 若初始化了微信云开发 -> 走安全代理云函数 identifyPlant
 // 3) 不仅识别品种名称，还完整输出与「养护小抄」一致的浇水口诀、光照偏好、耐寒/高温线、习性简介与 3 条养护要点
 
-const { PLANT_SPECIES, getSpeciesById } = require('./data');
+const { PLANT_SPECIES, getSpeciesById, getSpeciesCareGuide } = require('./data');
 const storage = require('./storage');
 
 function readFileAsBase64(filePath) {
@@ -32,7 +32,7 @@ function guessMimeType(filePath) {
 
 function buildVisionPrompt() {
   const spList = PLANT_SPECIES.filter((s) => s.id !== 'custom').map((s) => `${s.id}:${s.name}`).join(', ');
-  return `你是温和专业的家庭园艺师。请识别照片中的盆栽植物，并输出完整的家庭养护小抄档案。严格仅返回纯 JSON 对象（不要 markdown 代码块或额外解释）：
+  return `你是温和专业的家庭园艺师。请识别照片中的盆栽植物，并输出完整的家庭养护小抄档案（含施肥种类、稀释用量与喷雾建议）。严格仅返回纯 JSON 对象（不要 markdown 代码块或额外解释）：
 {
   "speciesName": "中文植物名",
   "latin": "拉丁学名（不知可留空）",
@@ -46,6 +46,12 @@ function buildVisionPrompt() {
   "wateringPrinciple": "8字以内的浇水口诀（如：见干见湿 · 怕闷涝）",
   "lightPreference": "一句话光照偏好（如：明亮散射光，忌正午烈日直晒）",
   "summary": "一句话总结该植物的生长习性与缺水判断信号",
+  "fertilizeType": "推荐肥料种类（如：生长期花多多1号，花期改花多多2号/磷酸二氢钾）",
+  "fertilizeDosage": "稀释比例与用量（如：1:1000兑水灌根，约1克兑1升水）",
+  "fertilizeIntervalDays": 7到45之间的整数（生长期施肥周期天数）,
+  "mistEnabled": true或false（多肉/绒毛叶/怕黑斑植物填false）,
+  "mistIntervalDays": 0到7之间的整数（干燥季喷雾天数，忌喷雾填0）,
+  "mistTip": "一句话喷雾保湿或忌喷雾提示",
   "tips": ["养护要点1（浇水实操）", "养护要点2（光照/温湿度）", "养护要点3（常见避坑提醒）"],
   "healthObservation": "针对当前照片中这盆植物叶片与状态的一句话温和观察"
 }`;
@@ -62,9 +68,14 @@ function parseVisionResult(text) {
   const ids = new Set(PLANT_SPECIES.map((s) => s.id));
   const matchedId = ids.has(raw.matchedSpeciesId) ? raw.matchedSpeciesId : 'custom';
   const fallbackSp = getSpeciesById(matchedId);
+  const fallbackCg = getSpeciesCareGuide(matchedId);
   const tipsArr = Array.isArray(raw.tips)
     ? raw.tips.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 4)
     : [];
+  const mistEnabled = typeof raw.mistEnabled === 'boolean' ? raw.mistEnabled : fallbackCg.mistEnabled;
+  const mistIntervalDays = mistEnabled
+    ? Math.max(1, Math.min(14, Math.round(Number(raw.mistIntervalDays) || fallbackCg.mistInterval || 2)))
+    : 0;
 
   return {
     speciesName: String(raw.speciesName || fallbackSp.name || '未知绿植').slice(0, 24),
@@ -79,6 +90,13 @@ function parseVisionResult(text) {
     wateringPrinciple: String(raw.wateringPrinciple || fallbackSp.wateringPrinciple || '见干见湿').slice(0, 24),
     lightPreference: String(raw.lightPreference || fallbackSp.lightPreference || '明亮柔和散射光').slice(0, 48),
     summary: String(raw.summary || fallbackSp.summary || '请结合表土干湿与环境通风节奏养护。').slice(0, 120),
+    fertilizeType: String(raw.fertilizeType || fallbackCg.fertType).slice(0, 64),
+    fertilizeDosage: String(raw.fertilizeDosage || fallbackCg.fertDosage).slice(0, 80),
+    fertilizeIntervalDays: Math.max(7, Math.min(60, Math.round(Number(raw.fertilizeIntervalDays) || fallbackCg.fertInterval || 15))),
+    fertilizeNote: String(raw.fertilizeNote || fallbackCg.fertNote || '').slice(0, 80),
+    mistEnabled,
+    mistIntervalDays,
+    mistTip: String(raw.mistTip || fallbackCg.mistTip).slice(0, 80),
     tips: tipsArr.length ? tipsArr : (fallbackSp.tips || []).slice(0, 3),
     healthObservation: String(raw.healthObservation || '已为你识别品种并生成专属养护小抄。').slice(0, 120)
   };

@@ -316,6 +316,10 @@ function logCareAction({ plantId, action, note, date }) {
   const d = date || formatDateISO(new Date());
   if (action === 'water' && (!plant.lastWateredDate || d >= plant.lastWateredDate)) {
     plant.lastWateredDate = d;
+  } else if (action === 'fertilize' && (!plant.lastFertilizedDate || d >= plant.lastFertilizedDate)) {
+    plant.lastFertilizedDate = d;
+  } else if (action === 'mist' && (!plant.lastMistedDate || d >= plant.lastMistedDate)) {
+    plant.lastMistedDate = d;
   }
   const act = CARE_ACTIONS.find((a) => a.id === action) || CARE_ACTIONS[0];
   state.logs.unshift({
@@ -359,6 +363,12 @@ function upsertPlant(draft) {
   const customBase = Number(draft.customBaseDays) === sp.baseIntervalDays
     ? null
     : Number(draft.customBaseDays || sp.baseIntervalDays);
+  const fertDays = draft.fertilizeIntervalDays !== undefined && draft.fertilizeIntervalDays !== null && draft.fertilizeIntervalDays !== ''
+    ? Math.max(0, Math.min(90, Number(draft.fertilizeIntervalDays)))
+    : null;
+  const mistDays = draft.mistIntervalDays !== undefined && draft.mistIntervalDays !== null && draft.mistIntervalDays !== ''
+    ? Math.max(0, Math.min(30, Number(draft.mistIntervalDays)))
+    : null;
 
   if (draft.id) {
     const idx = state.plants.findIndex((p) => p.id === draft.id);
@@ -367,6 +377,8 @@ function upsertPlant(draft) {
         speciesId: draft.speciesId,
         customSpeciesName: String(draft.customSpeciesName || '').trim(),
         customBaseDays: customBase,
+        fertilizeIntervalDays: fertDays,
+        mistIntervalDays: mistDays,
         coldTolerance: draft.coldTolerance !== undefined && draft.coldTolerance !== null
           ? Number(draft.coldTolerance)
           : sp.coldTolerance,
@@ -390,6 +402,8 @@ function upsertPlant(draft) {
     speciesId: draft.speciesId,
     customSpeciesName: String(draft.customSpeciesName || '').trim(),
     customBaseDays: customBase,
+    fertilizeIntervalDays: fertDays,
+    mistIntervalDays: mistDays,
     coldTolerance: draft.coldTolerance !== undefined && draft.coldTolerance !== null
       ? Number(draft.coldTolerance)
       : sp.coldTolerance,
@@ -399,6 +413,8 @@ function upsertPlant(draft) {
     potSize: draft.potSize || sp.defaultSize,
     soilType: draft.soilType || sp.defaultSoil || 'universal',
     lastWateredDate: draft.lastWateredDate || formatDateISO(new Date()),
+    lastFertilizedDate: '',
+    lastMistedDate: '',
     photoPath: draft.photoPath || '',
     note: String(draft.note || '').trim(),
     aiCareProfile: draft.aiCareProfile || null

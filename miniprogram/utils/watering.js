@@ -1,5 +1,5 @@
 // miniprogram/utils/watering.js
-// 动态浇水核心算法 v2（气温曲线 + 天气 + 季节 + 光照 + 盆器 + 配土介质 + 盆径 + 历史习惯校准）
+// 土壤水分积分算法 v3 + 智能施肥/喷雾提醒引擎
 
 const {
   SEASONS,
@@ -9,7 +9,9 @@ const {
   POT_SIZES,
   SOIL_TYPES,
   CITIES,
-  getSpeciesById
+  POT_FERTILIZE_AMOUNTS,
+  getSpeciesById,
+  getSpeciesCareGuide
 } = require('./data');
 
 function round2(n) {
@@ -121,7 +123,7 @@ function calcTemperatureFactor(tempC, dp = 'tropical', mp = 'balanced') {
   };
 }
 
-function evaluatePlantWatering(plant, climate, now = new Date(), climateHistory = null) {
+function evaluatePlantWatering(plant, climate, now = new Date(), climateHistory = null, logs = null) {
   const species = getSpeciesById(plant.speciesId);
   const speciesDisplayName = plant.speciesId === 'custom' && plant.customSpeciesName
     ? plant.customSpeciesName
@@ -311,6 +313,8 @@ function evaluatePlantWatering(plant, climate, now = new Date(), climateHistory 
     }
   ];
 
+  const care = evaluatePlantCare(plant, climate, logs, now, coldTolerance, heatAlertTemp);
+
   return {
     species,
     speciesDisplayName,
@@ -339,7 +343,188 @@ function evaluatePlantWatering(plant, climate, now = new Date(), climateHistory 
     heatAlertTemp,
     effectivePrinciple,
     moistureBudget,
+    fertilize: care.fertilize,
+    mist: care.mist,
     factors
+  };
+}
+
+function findLatestActionDate(plant, logs, action, directField) {
+  let latest = plant[directField] || '';
+  if (Array.isArray(logs) && plant.id) {
+    for (let i = 0; i < logs.length; i++) {
+      const l = logs[i];
+      if (l.plantId === plant.id && l.action === action && l.date) {
+        if (!latest || l.date > latest) latest = l.date;
+      }
+    }
+  }
+  return latest;
+}
+
+function evaluatePlantCare(plant, climate, logs, now = new Date(), coldTolerance = 8, heatAlertTemp = 34) {
+  const guide = getSpeciesCareGuide(plant.speciesId);
+  const ai = plant.aiCareProfile || null;
+  const t = Number(climate.temperature);
+  const humidity = climate.humidity !== undefined && climate.humidity !== null ? Number(climate.humidity) : 55;
+  const potSizeKey = plant.potSize || 'medium';
+  const potAmount = POT_FERTILIZE_AMOUNTS[potSizeKey] || POT_FERTILIZE_AMOUNTS.medium;
+
+  // 1. 施肥评估（含肥种、兑水比例、按盆径用量、休眠停肥保护）
+  const fertType = (ai && ai.fertilizeType) || guide.fertType;
+  const fertDosage = (ai && ai.fertilizeDosage) || guide.fertDosage;
+  const fertNote = (ai && ai.fertilizeNote) || guide.fertNote;
+  const defaultFertDays = (ai && Number(ai.fertilizeIntervalDays) > 0) ? Math.round(Number(ai.fertilizeIntervalDays)) : guide.fertInterval;
+  const fertInterval = (plant.fertilizeIntervalDays !== undefined && plant.fertilizeIntervalDays !== null)
+    ? Math.max(0, Math.min(90, Number(plant.fertilizeIntervalDays)))
+    : defaultFertDays;
+  const lastFertDate = findLatestActionDate(plant, logs, 'fertilize', 'lastFertilizedDate');
+  const lastFertDays = lastFertDate ? Math.max(0, daysBetween(lastFertDate, now)) : null;
+  const lastFertLabel = lastFertDays === null ? '尚未记录' : lastFertDays === 0 ? '今天施过肥' : lastFertDays === 1 ? '昨天施过肥' : `${lastFertDays}天前施过肥`;
+
+  const coldCutoff = Math.max(8, coldTolerance + 2);
+  const heatCutoff = Math.min(34, heatAlertTemp);
+  let fertStatus = 'ok';
+  let fertStatusText = '';
+  let fertHint = '';
+  let fertDaysUntil = null;
+  let nextFertLabel = '';
+
+  if (fertInterval <= 0) {
+    fertStatus = 'off';
+    fertStatusText = '已关闭提醒';
+    fertHint = '你在档案中关闭了该盆的施肥提醒。';
+  } else if (t <= coldCutoff) {
+    fertStatus = 'paused_cold';
+    fertStatusText = '低温休眠 · 暂停施肥';
+    fertHint = `当前 ${t}°C 偏冷，根系吸收慢极易烧根，待回暖至 ${coldCutoff + 1}°C 以上再恢复施肥。`;
+  } else if (t >= heatCutoff) {
+    fertStatus = 'paused_heat';
+    fertStatusText = '高温休眠 · 暂停施肥';
+    fertHint = `当前 ${t}°C 酷暑，请暂停施肥防烧根。`;
+  } else if (!lastFertDate) {
+    fertStatus = 'unrecorded';
+    fertStatusText = `建议每 ${fertInterval} 天`;
+    fertHint = `生长期可每 ${fertInterval} 天薄施一次，点上方「施薄肥」后自动开启倒计时。`;
+  } else {
+    fertDaysUntil = fertInterval - lastFertDays;
+    nextFertLabel = formatShortCNDate(addDaysISO(lastFertDate, fertInterval));
+    if (fertDaysUntil < 0) {
+      fertStatus = 'due';
+      fertStatusText = `已到施肥期（超 ${Math.abs(fertDaysUntil)} 天）`;
+      fertHint = `距上次已 ${lastFertDays} 天，可在盆土微润时按下方用量薄施一次。`;
+    } else if (fertDaysUntil === 0) {
+      fertStatus = 'due';
+      fertStatusText = '今日可施肥';
+      fertHint = '今天刚好到施肥周期，避开正午在盆土微润时灌根即可。';
+    } else if (fertDaysUntil <= 2) {
+      fertStatus = 'soon';
+      fertStatusText = `${fertDaysUntil} 天后施肥`;
+      fertHint = `预计 ${nextFertLabel} 补一次薄肥。`;
+    } else {
+      fertStatus = 'ok';
+      fertStatusText = `还剩 ${fertDaysUntil} 天`;
+      fertHint = `下次建议 ${nextFertLabel} 施肥，期间清淡养护即可。`;
+    }
+  }
+
+  // 2. 喷雾保湿评估（含忌喷品种过滤 + 湿度/阴雨自适应）
+  const defaultMistDays = (ai && ai.mistEnabled === false)
+    ? 0
+    : (ai && Number(ai.mistIntervalDays) > 0)
+      ? Math.round(Number(ai.mistIntervalDays))
+      : (guide.mistEnabled ? guide.mistInterval : 0);
+  const mistBaseInterval = (plant.mistIntervalDays !== undefined && plant.mistIntervalDays !== null)
+    ? Math.max(0, Math.min(30, Number(plant.mistIntervalDays)))
+    : defaultMistDays;
+  const mistTip = (ai && ai.mistTip) || guide.mistTip;
+  const lastMistDate = findLatestActionDate(plant, logs, 'mist', 'lastMistedDate');
+  const lastMistDays = lastMistDate ? Math.max(0, daysBetween(lastMistDate, now)) : null;
+  const lastMistLabel = lastMistDays === null ? '尚未记录' : lastMistDays === 0 ? '今天喷过雾' : lastMistDays === 1 ? '昨天喷过雾' : `${lastMistDays}天前喷过雾`;
+
+  const isDryAir = climate.weather === 'dry' || humidity <= 45;
+  const effectiveMistInterval = mistBaseInterval > 0
+    ? (isDryAir ? Math.max(1, Math.round(mistBaseInterval * 0.65)) : mistBaseInterval)
+    : 0;
+
+  let mistStatus = 'ok';
+  let mistStatusText = '';
+  let mistHint = '';
+  let mistDaysUntil = null;
+  let nextMistLabel = '';
+
+  if (mistBaseInterval <= 0) {
+    const isSpeciesAvoid = defaultMistDays <= 0;
+    mistStatus = isSpeciesAvoid ? 'avoid' : 'off';
+    mistStatusText = isSpeciesAvoid ? '忌喷叶面' : '已关闭提醒';
+    mistHint = isSpeciesAvoid ? mistTip : '你在档案中关闭了该盆的喷雾提醒。';
+  } else if (t <= 6) {
+    mistStatus = 'paused_cold';
+    mistStatusText = '严寒暂停喷雾';
+    mistHint = `气温仅 ${t}°C，叶面沾水极易冻伤，暂不喷雾。`;
+  } else if (climate.weather === 'rainy' || humidity >= 75) {
+    mistStatus = 'paused_humid';
+    mistStatusText = '空气湿润 · 免喷';
+    mistHint = `当前湿度 ${humidity}%${climate.weather === 'rainy' ? '（阴雨）' : ''}，空气已足够湿润，暂停喷雾防霉斑。`;
+  } else if (!lastMistDate) {
+    if (isDryAir) {
+      mistStatus = 'due';
+      mistStatusText = '空气偏干 · 可喷雾';
+      mistHint = `当前湿度偏低（${humidity}%），建议每 ${effectiveMistInterval} 天喷细雾增湿。`;
+    } else {
+      mistStatus = 'unrecorded';
+      mistStatusText = `建议每 ${effectiveMistInterval} 天`;
+      mistHint = `干燥时可每 ${effectiveMistInterval} 天喷一次细雾，点上方「喷雾」后开启倒计时。`;
+    }
+  } else {
+    mistDaysUntil = effectiveMistInterval - lastMistDays;
+    nextMistLabel = formatShortCNDate(addDaysISO(lastMistDate, effectiveMistInterval));
+    if (mistDaysUntil <= 0) {
+      mistStatus = 'due';
+      mistStatusText = isDryAir ? '空气偏干 · 今日可喷雾' : '今日可喷雾';
+      mistHint = `距上次喷雾已 ${lastMistDays} 天，${mistTip}`;
+    } else if (mistDaysUntil === 1) {
+      mistStatus = 'soon';
+      mistStatusText = '明天可喷雾';
+      mistHint = `明天记得给叶片轻喷细雾增湿。`;
+    } else {
+      mistStatus = 'ok';
+      mistStatusText = `还剩 ${mistDaysUntil} 天`;
+      mistHint = `下次建议 ${nextMistLabel} 喷雾。`;
+    }
+  }
+
+  return {
+    fertilize: {
+      status: fertStatus,
+      isDue: fertStatus === 'due',
+      statusText: fertStatusText,
+      hint: fertHint,
+      intervalDays: fertInterval,
+      defaultIntervalDays: defaultFertDays,
+      lastDate: lastFertDate,
+      lastLabel: lastFertLabel,
+      nextLabel: nextFertLabel,
+      daysUntil: fertDaysUntil,
+      type: fertType,
+      dosage: fertDosage,
+      potAmount,
+      note: fertNote
+    },
+    mist: {
+      status: mistStatus,
+      isDue: mistStatus === 'due',
+      statusText: mistStatusText,
+      hint: mistHint,
+      intervalDays: effectiveMistInterval,
+      baseIntervalDays: mistBaseInterval,
+      defaultIntervalDays: defaultMistDays,
+      lastDate: lastMistDate,
+      lastLabel: lastMistLabel,
+      nextLabel: nextMistLabel,
+      daysUntil: mistDaysUntil,
+      tip: mistTip
+    }
   };
 }
 
@@ -630,6 +815,7 @@ module.exports = {
   urgRank,
   calcTemperatureFactor,
   evaluatePlantWatering,
+  evaluatePlantCare,
   analyzeWateringHistory,
   buildClimateAlerts,
   createInitialState

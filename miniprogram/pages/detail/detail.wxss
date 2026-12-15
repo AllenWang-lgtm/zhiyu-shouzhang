@@ -273,3 +273,114 @@
   font-weight: 700;
   color: #D47A53;
 }
+
+.care-plan-block {
+  padding-top: 6rpx;
+}
+
+.care-plan-block.mist-block {
+  margin-top: 20rpx;
+  padding-top: 18rpx;
+  border-top: 2rpx dashed rgba(75, 61, 49, 0.18);
+}
+
+.care-plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+  flex-wrap: wrap;
+}
+
+.care-plan-title {
+  font-size: 25rpx;
+  font-weight: 700;
+  color: #3A2F26;
+}
+
+.care-status-pill {
+  font-size: 21rpx;
+  font-weight: 700;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background-color: #EDF4EC;
+  color: #467249;
+}
+
+.care-status-pill.care-due {
+  background-color: #FBF1DC;
+  color: #9A6318;
+}
+
+.care-status-pill.care-soon {
+  background-color: #F6EFE2;
+  color: #8A6726;
+}
+
+.care-status-pill.care-paused_cold,
+.care-status-pill.care-paused_humid {
+  background-color: #E5F1F7;
+  color: #2E6A8A;
+}
+
+.care-status-pill.care-paused_heat,
+.care-status-pill.care-avoid {
+  background-color: #FBE9E4;
+  color: #A84735;
+}
+
+.care-status-pill.care-off,
+.care-status-pill.care-unrecorded {
+  background-color: #F3ECDC;
+  color: #7B6C5D;
+}
+
+.care-meta-sub {
+  font-size: 22rpx;
+  color: #8E7E6E;
+  margin-top: 6rpx;
+}
+
+.care-hint-line {
+  font-size: 23rpx;
+  color: #5C4F43;
+  line-height: 1.55;
+  margin-top: 8rpx;
+}
+
+.care-spec-box {
+  margin-top: 12rpx;
+  padding: 14rpx 16rpx;
+  border-radius: 18rpx;
+  background-color: #FAF5E9;
+  border: 2rpx dashed rgba(75, 61, 49, 0.22);
+}
+
+.care-spec-row {
+  font-size: 23rpx;
+  color: #4B3D31;
+  line-height: 1.55;
+  margin-bottom: 6rpx;
+}
+
+.care-spec-key {
+  font-weight: 700;
+  color: #5B8A5E;
+}
+
+.care-spec-note {
+  font-size: 22rpx;
+  color: #9B5A2E;
+  line-height: 1.5;
+  margin-top: 6rpx;
+}
+
+.care-mist-tip {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #467249;
+  background-color: #EDF4EC;
+  padding: 10rpx 14rpx;
+  border-radius: 14rpx;
+  line-height: 1.5;
+}

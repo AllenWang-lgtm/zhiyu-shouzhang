@@ -149,6 +149,8 @@
           <text class="plant-species-tag">{{item.ev.speciesDisplayName}}</text>
           <text wx:if="{{item.ev.isColdRisk}}" class="risk-mini-chip cold">怕冷</text>
           <text wx:if="{{item.ev.isHeatRisk}}" class="risk-mini-chip heat">忌晒</text>
+          <text wx:if="{{item.ev.fertilize.isDue}}" class="risk-mini-chip fert">该施肥</text>
+          <text wx:if="{{item.ev.mist.isDue}}" class="risk-mini-chip mist">可喷雾</text>
         </view>
         <view class="badge-line">
           <text class="status-badge {{item.ev.urgency}}">{{item.ev.statusText}}</text>

@@ -5,7 +5,8 @@ const {
   POT_MATERIALS,
   POT_SIZES,
   SOIL_TYPES,
-  getSpeciesById
+  getSpeciesById,
+  getSpeciesCareGuide
 } = require('../../utils/data');
 const { getPlantIllustrationUri } = require('../../utils/plantSvg');
 const {
@@ -31,6 +32,7 @@ Page({
     soilTypes: SOIL_TYPES,
     draft: {},
     selectedSpecies: PLANT_SPECIES[0],
+    selectedCareGuide: getSpeciesCareGuide('monstera'),
     previewVisualSrc: '',
     climateTemp: 21,
     previewInterval: 7,
@@ -49,12 +51,19 @@ Page({
       const existing = state.plants.find((p) => p.id === editId);
       if (existing) {
         const sp = getSpeciesById(existing.speciesId);
+        const cg = getSpeciesCareGuide(existing.speciesId);
         wx.setNavigationBarTitle({ title: '编辑植物档案' });
         this.applyDraft({
           id: existing.id,
           speciesId: existing.speciesId,
           customSpeciesName: existing.customSpeciesName || '',
           customBaseDays: existing.customBaseDays || sp.baseIntervalDays,
+          fertilizeIntervalDays: existing.fertilizeIntervalDays !== undefined && existing.fertilizeIntervalDays !== null
+            ? Number(existing.fertilizeIntervalDays)
+            : cg.fertInterval,
+          mistIntervalDays: existing.mistIntervalDays !== undefined && existing.mistIntervalDays !== null
+            ? Number(existing.mistIntervalDays)
+            : (cg.mistEnabled ? cg.mistInterval : 0),
           coldTolerance: existing.coldTolerance !== undefined && existing.coldTolerance !== null
             ? existing.coldTolerance
             : sp.coldTolerance,
@@ -73,12 +82,15 @@ Page({
     }
 
     const sp = getSpeciesById(presetSpeciesId);
+    const cg = getSpeciesCareGuide(sp.id);
     wx.setNavigationBarTitle({ title: '入住我的阳台' });
     this.applyDraft({
       id: '',
       speciesId: sp.id,
       customSpeciesName: '',
       customBaseDays: sp.baseIntervalDays,
+      fertilizeIntervalDays: cg.fertInterval,
+      mistIntervalDays: cg.mistEnabled ? cg.mistInterval : 0,
       coldTolerance: sp.coldTolerance,
       nickname: '',
       location: sp.defaultLocation,
@@ -95,12 +107,14 @@ Page({
   applyDraft(draft, isEditFlag) {
     const isEdit = isEditFlag !== undefined ? isEditFlag : this.data.isEdit;
     const sp = getSpeciesById(draft.speciesId);
+    const cg = getSpeciesCareGuide(draft.speciesId);
     const ev = evaluatePlantWatering(draft, this._climate || storage.loadState().climate);
 
     this.setData({
       isEdit,
       draft,
       selectedSpecies: sp,
+      selectedCareGuide: cg,
       previewVisualSrc: draft.photoPath || getPlantIllustrationUri(draft.speciesId),
       climateTemp: (this._climate && this._climate.temperature) || 21,
       previewInterval: ev.recommendedInterval
@@ -110,9 +124,12 @@ Page({
   pickSpecies(e) {
     const id = e.currentTarget.dataset.id;
     const sp = getSpeciesById(id);
+    const cg = getSpeciesCareGuide(id);
     const next = Object.assign({}, this.data.draft, {
       speciesId: sp.id,
       customBaseDays: sp.baseIntervalDays,
+      fertilizeIntervalDays: cg.fertInterval,
+      mistIntervalDays: cg.mistEnabled ? cg.mistInterval : 0,
       coldTolerance: sp.coldTolerance
     });
     if (!this.data.isEdit) {
@@ -141,6 +158,16 @@ Page({
     const cur = Number(this.data.draft.customBaseDays || this.data.selectedSpecies.baseIntervalDays);
     const nextVal = Math.max(1, Math.min(40, cur + delta));
     const next = Object.assign({}, this.data.draft, { customBaseDays: nextVal });
+    this.applyDraft(next);
+  },
+
+  stepCareDays(e) {
+    const field = e.currentTarget.dataset.field;
+    const delta = Number(e.currentTarget.dataset.step);
+    const maxVal = field === 'fertilizeIntervalDays' ? 60 : 14;
+    const cur = Number(this.data.draft[field] || 0);
+    const nextVal = Math.max(0, Math.min(maxVal, cur + delta));
+    const next = Object.assign({}, this.data.draft, { [field]: nextVal });
     this.applyDraft(next);
   },
 
@@ -219,6 +246,11 @@ Page({
   },
 
   applyAiResult(r) {
+    const fallbackCg = getSpeciesCareGuide(r.matchedSpeciesId || 'custom');
+    const fertInterval = r.fertilizeIntervalDays !== undefined ? Number(r.fertilizeIntervalDays) : fallbackCg.fertInterval;
+    const mistInterval = r.mistEnabled === false
+      ? 0
+      : (r.mistIntervalDays !== undefined ? Number(r.mistIntervalDays) : (fallbackCg.mistEnabled ? fallbackCg.mistInterval : 0));
     const aiCareProfile = {
       speciesName: r.speciesName || '',
       latin: r.latin || '',
@@ -226,12 +258,21 @@ Page({
       lightPreference: r.lightPreference || '明亮柔和散射光',
       heatAlertTemp: r.heatAlertTemp !== undefined ? r.heatAlertTemp : 34,
       summary: r.summary || '',
+      fertilizeType: r.fertilizeType || fallbackCg.fertType,
+      fertilizeDosage: r.fertilizeDosage || fallbackCg.fertDosage,
+      fertilizeIntervalDays: fertInterval,
+      fertilizeNote: r.fertilizeNote || fallbackCg.fertNote || '',
+      mistEnabled: mistInterval > 0,
+      mistIntervalDays: mistInterval,
+      mistTip: r.mistTip || fallbackCg.mistTip,
       tips: Array.isArray(r.tips) ? r.tips : [],
       healthObservation: r.healthObservation || ''
     };
     const next = Object.assign({}, this.data.draft, {
       speciesId: r.matchedSpeciesId || 'custom',
       customBaseDays: r.recommendedBaseDays || 7,
+      fertilizeIntervalDays: fertInterval,
+      mistIntervalDays: mistInterval,
       coldTolerance: r.coldTolerance !== undefined ? r.coldTolerance : 8,
       potMaterial: r.suggestedPot || 'ceramic',
       soilType: r.suggestedSoil || 'universal',

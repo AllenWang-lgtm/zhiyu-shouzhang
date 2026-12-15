@@ -42,7 +42,7 @@ Page({
       return;
     }
 
-    const ev = evaluatePlantWatering(plant, state.climate, new Date(), state.climateHistory);
+    const ev = evaluatePlantWatering(plant, state.climate, new Date(), state.climateHistory, state.logs);
     const calibration = analyzeWateringHistory(plant, state.logs, ev);
     const recentLogs = state.logs
       .filter((l) => l.plantId === plant.id)
@@ -86,15 +86,22 @@ Page({
 
   handleQuickCare(e) {
     const action = e.currentTarget.dataset.action;
+    const ev = this.data.ev;
+    let defaultNote = '';
+    if (action === 'fertilize' && ev && ev.fertilize) {
+      defaultNote = `薄施了一次肥（推荐：${ev.fertilize.type}，${ev.fertilize.potAmount}）。`;
+    } else if (action === 'mist' && ev && ev.mist) {
+      defaultNote = `完成了一次喷雾保湿（当前湿度 ${ev.mist.status === 'due' ? '偏干' : '适宜'}）。`;
+    }
     const res = storage.logCareAction({
       plantId: this.data.plantId,
       action,
       date: formatDateISO(new Date()),
-      note: ''
+      note: defaultNote
     });
     if (!res) return;
     this.refreshView(res.state);
-    wx.showToast({ title: `已记录${res.act.shortLabel}`, icon: 'none' });
+    wx.showToast({ title: `已记录${res.act.shortLabel}并更新倒计时`, icon: 'none' });
   },
 
   handleApplyCalibration() {

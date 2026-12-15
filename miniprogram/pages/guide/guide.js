@@ -80,7 +80,9 @@ Page({
     this.setData({
       activeSpecies: Object.assign({}, sp, {
         illustration: getPlantIllustrationUri(sp.id),
-        recommendedInterval: ev.recommendedInterval
+        recommendedInterval: ev.recommendedInterval,
+        fertilize: ev.fertilize,
+        mist: ev.mist
       })
     });
   },

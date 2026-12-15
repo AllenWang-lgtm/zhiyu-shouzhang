@@ -49,6 +49,48 @@ const PLANT_SPECIES=[
 ];
 function getSpeciesById(id){return PLANT_SPECIES.find((s)=>s.id===id)||PLANT_SPECIES[0];}
 
+const POT_FERTILIZE_AMOUNTS={
+  small:'小盆约 150-200ml 肥液（缓释肥约 10-15 粒）',
+  medium:'中盆约 300-450ml 肥液（缓释肥约 20-30 粒）',
+  large:'大盆约 600-900ml 肥液（缓释肥约 40-50 粒）'
+};
+
+const SPECIES_CARE_GUIDES={
+  monstera:{fertInterval:15,fertType:'观叶均衡水溶肥（花多多1号）或缓释肥奥绿318S',fertDosage:'1:1000 兑水灌根（约1克兑1升水），春秋生长期薄肥勤施',fertNote:'冬季低于 12°C 停肥，施肥前保持盆土微润防烧根。',mistEnabled:true,mistInterval:2,mistTip:'向叶面、叶背及气生根轻喷细雾，顺手用湿布擦尘更油亮。'},
+  pothos:{fertInterval:15,fertType:'观叶氮钾液肥（花多多1号 / 绿叶营养液）',fertDosage:'1:1200 兑水灌根（约1克兑1.2升水）',fertNote:'水培绿萝请改用水培营养液（每次 3-5 滴），换水时加。',mistEnabled:true,mistInterval:2,mistTip:'干燥季喷雾可明显减少叶尖焦枯，避开低温夜间。'},
+  succulent:{fertInterval:30,fertType:'多肉缓释肥（奥绿A2）或极薄低氮高钾液肥',fertDosage:'缓释肥浅埋 8-15 粒（每季1次），液肥务必 1:2500 极薄灌根',fertNote:'高于 30°C 或低于 10°C 严格停肥，控养出状态期可少肥甚至不肥。',mistEnabled:false,mistInterval:0,mistTip:'忌叶面喷雾！积水在叶心或冲掉白粉极易黑腐化水。'},
+  snake_plant:{fertInterval:30,fertType:'通用均衡液肥或缓释肥（奥绿318S）',fertDosage:'1:2000 极薄灌根，或春秋沿盆边埋缓释肥 10-15 粒',fertNote:'虎皮兰极耐贫瘠，宁可少肥也不要施浓肥。',mistEnabled:false,mistInterval:0,mistTip:'忌向叶心喷水防烂芯，灰尘用微湿软布顺纹路擦拭即可。'},
+  fiddle_leaf:{fertInterval:20,fertType:'观叶通用水溶肥（花多多1号）+ 缓释肥',fertDosage:'1:1200 兑水沿盆边灌根（约1克兑1.2升水）',fertNote:'新叶展开期最需养分；低于 12°C 停肥。',mistEnabled:true,mistInterval:3,mistTip:'空气干燥时轻喷细雾并配合湿布擦拭大叶，保持通风。'},
+  money_tree:{fertInterval:25,fertType:'观叶稀薄液肥（花多多1号）',fertDosage:'1:1500～1:2000 极薄兑水，沿盆边少量浇灌',fertNote:'发财树根系浅小极怕浓肥烧根，切忌过频施肥。',mistEnabled:true,mistInterval:2,mistTip:'少浇土、多喷叶！干燥季常给枝叶喷细雾最能保叶色油绿。'},
+  orchid:{fertInterval:20,fertType:'兰科专用水溶肥（生长期花多多1号 / 抽箭期花多多2号）',fertDosage:'1:2000 极薄兑水（0.5克兑1升水）浸润水苔/树皮',fertNote:'盛花期暂停施肥防提前落花；切忌肥液流进叶心。',mistEnabled:true,mistInterval:3,mistTip:'仅向盆周空气与气根轻轻喷雾，严禁喷到花朵和叶芯！'},
+  rose:{fertInterval:10,fertType:'生长期花多多1号；孕蕾促花期换花多多2号 / 磷酸二氢钾',fertDosage:'1:1000 兑水灌根（1克兑1升水），春秋可配合腐熟羊粪底肥',fertNote:'花苞露色后停肥防消苞；冬季休眠期可埋冬肥、停水溶肥。',mistEnabled:false,mistInterval:0,mistTip:'尽量不喷叶面（尤其傍晚），叶面潮湿极易诱发黑斑病与白粉病。'},
+  peace_lily:{fertInterval:15,fertType:'观花均衡水溶肥（花多多1号与2号交替）',fertDosage:'1:1500 兑水灌根（避免浓肥烧焦叶尖）',fertNote:'春末夏初补 1-2 次高磷钾肥更容易抽出洁白佛焰苞。',mistEnabled:true,mistInterval:2,mistTip:'喜高湿空气，干燥季常给叶片喷雾（尽量避开白花佛焰苞）。'},
+  calathea:{fertInterval:20,fertType:'温和观叶液肥（花多多1号）',fertDosage:'1:1500～1:2000 用晾晒过一天的软水稀释灌根',fertNote:'竹芋根系娇气怕盐分累积，务必薄肥，低于 15°C 停肥。',mistEnabled:true,mistInterval:2,mistTip:'超爱高湿！干燥/空调房每 1-2 天向叶面和周围喷细雾防卷边焦边。'},
+  spider_plant:{fertInterval:15,fertType:'观叶通用水溶肥（花多多1号）',fertDosage:'1:1200 兑水灌根，春秋生长期最利抽走茎',fertNote:'金边/金心吊兰别过量施纯氮肥，以免金边退绿。',mistEnabled:true,mistInterval:2,mistTip:'空气偏干时轻喷水雾，能有效缓解细长叶尖发黄干尖。'},
+  aloe:{fertInterval:30,fertType:'多肉缓释肥或极稀薄均衡液肥',fertDosage:'缓释肥 10-15 粒（每季1次），或 1:2500 稀薄液肥灌根',fertNote:'耐贫瘠怕浓肥，冬夏极端温度严禁施肥。',mistEnabled:false,mistInterval:0,mistTip:'肉质厚叶无需喷雾，叶腋积水易烂心，落灰轻擦即可。'},
+  rubber_plant:{fertInterval:20,fertType:'观叶均衡肥（花多多1号）+ 缓释肥',fertDosage:'1:1000～1:1200 兑水灌根，春夏新芽猛长期最需肥',fertNote:'低于 12°C 停肥，施肥后保持通风。',mistEnabled:true,mistInterval:3,mistTip:'干燥天可喷细雾，平时用湿软布擦拭革质厚叶更亮泽。'},
+  cactus:{fertInterval:30,fertType:'低氮高磷钾仙人掌肥 / 花多多2号（春季促花）',fertDosage:'1:2500 极薄沿盆边灌根，或缓释肥 8-12 粒',fertNote:'全年只需春秋施 2-4 次极薄肥，冬夏休眠严禁施肥。',mistEnabled:false,mistInterval:0,mistTip:'严禁向球体与绒毛喷水，潮湿极易引起球体腐烂。'},
+  hydrangea:{fertInterval:14,fertType:'生长期花多多1号；春末孕蕾换花多多2号（调蓝另配硫酸铝）',fertDosage:'1:1000 兑水灌根，每月可补 1 次 1:1000 硫酸亚铁防黄叶',fertNote:'花球全开后停肥延花期；冬季落叶休眠停肥。',mistEnabled:true,mistInterval:2,mistTip:'春夏季干燥炎热时，早晚向叶面和周围空气喷雾降温保湿（避开花球）。'},
+  jasmine:{fertInterval:12,fertType:'喜酸促花肥（花多多1号/2号交替 + 硫酸亚铁）',fertDosage:'1:1000 兑水灌根；每 3-4 周补一次 1:1000 硫酸亚铁调酸防黄叶',fertNote:'每次花败轻剪后追一次均衡肥，长新枝后再转磷钾肥促下茬花。',mistEnabled:true,mistInterval:3,mistTip:'盛夏干热傍晚可给枝叶轻喷降温，盛花期避开花朵防烂花。'},
+  clivia:{fertInterval:20,fertType:'君子兰专用肥或稀薄腐熟有机液肥（抽箭前换磷酸二氢钾）',fertDosage:'1:1500 沿盆边缓慢灌根，绝不沾叶心',fertNote:'夏季高于 30°C 严格停肥防肉质根腐烂！',mistEnabled:false,mistInterval:0,mistTip:'严禁喷进叶芯防烂心！用拧干的湿软布轻轻擦拭叶片两面即可。'},
+  mint:{fertInterval:14,fertType:'可食用有机营养液 / 腐熟羊粪 / 氮肥为主水溶肥',fertDosage:'1:1000 兑水灌根（修剪采摘后追肥发芽最快）',fertNote:'食用安全提示：若计划摘叶泡饮，施化肥后请隔 7 天以上再采摘。',mistEnabled:true,mistInterval:2,mistTip:'喜清凉湿润，晴热干燥天早晚喷雾叶片更脆嫩浓香。'},
+  bird_of_paradise:{fertInterval:15,fertType:'观叶高氮钾水溶肥（花多多1号）+ 缓释肥',fertDosage:'1:1000 兑水灌根，春夏出新卷叶期每半月 1 次',fertNote:'大盆根深，可先少量清水润土再浇肥液，吸收更均匀。',mistEnabled:true,mistInterval:2,mistTip:'大叶片易因空气干而卷边，定期向叶面叶背喷雾很管用。'},
+  kalanchoe:{fertInterval:15,fertType:'秋冬春孕蕾期用高磷钾肥（花多多2号 / 磷酸二氢钾）',fertDosage:'1:1500 兑水灌根，花谢修剪后追 1 次均衡肥（花多多1号）',fertNote:'夏季高于 30°C 半休眠严格停肥，盛花期停肥。',mistEnabled:false,mistInterval:0,mistTip:'厚叶多浆且花球密集，忌喷叶面与花苞，通风控水最重要。'},
+  bougainvillea:{fertInterval:12,fertType:'长叶期花多多1号；促花期改用磷酸二氢钾 / 花多多2号',fertDosage:'1:1000 兑水灌根（花前可配合控水施 2-3 次磷酸二氢钾催花）',fertNote:'盛花期暂停施肥防掉花；冬季低温落叶停肥。',mistEnabled:false,mistInterval:0,mistTip:'喜干燥强日照与通风，平时无需喷雾，过度闷湿反而不利促花。'},
+  string_of_buttons:{fertInterval:30,fertType:'多肉缓释肥（奥绿A2）或极薄低氮液肥',fertDosage:'缓释肥小盆 8-12 粒浅埋，或 1:2500 极薄液肥沿盆边浇',fertNote:'锦化多肉生长偏慢，春秋季各施 1-2 次薄肥即可，忌氮肥过多退锦。',mistEnabled:false,mistInterval:0,mistTip:'忌叶面喷水！层叠叶片间隙积水极易黑腐掉叶。'},
+  jade_variegata:{fertInterval:30,fertType:'多肉缓释肥（奥绿A2）或极稀薄低氮高钾液肥',fertDosage:'缓释肥小盆 6-10 粒（每季1次），液肥务必 1:3000 极薄',fertNote:'锦斑植物叶绿素少吸收慢，严禁浓肥，高于 28°C 停肥。',mistEnabled:false,mistInterval:0,mistTip:'严禁喷雾！锦化叶片娇弱，积水加高温极易化水。'},
+  moonstones:{fertInterval:30,fertType:'多肉专用缓释肥（奥绿A2）',fertDosage:'春秋小盆撒 6-10 粒缓释肥浅埋即可（控养期可不施液肥）',fertNote:'桃蛋少氮肥才不容易徒长变绿，保持粉胖圆润。',mistEnabled:false,mistInterval:0,mistTip:'绝对不要喷水！水珠会破坏叶面白色防晒粉，抹掉无法恢复。'},
+  serissa:{fertInterval:15,fertType:'稀薄通用液肥（花多多1号，初夏花前改用花多多2号）',fertDosage:'1:1500 兑水灌根，遵循“薄肥勤施”防细根烧伤',fertNote:'盛夏高于 33°C 及冬季休眠期停肥。',mistEnabled:true,mistInterval:2,mistTip:'须根浅且小叶易失水，干燥或盛夏早晚喷细雾可明显提神降温。'},
+  plumbago:{fertInterval:12,fertType:'花多多1号（长枝）与花多多2号 / 磷酸二氢钾（爆花）交替',fertDosage:'1:1000 兑水灌根，花量大需肥勤，花后剪枝马上补肥',fertNote:'蓝雪花耐热，夏季只要低于 35°C 且在开花就可照常薄施。',mistEnabled:false,mistInterval:0,mistTip:'喜强阳通风，花朵粘性且易淋烂，无需叶面喷雾。'},
+  camellia:{fertInterval:20,fertType:'喜酸花卉肥（花多多1号/2号）+ 硫酸亚铁',fertDosage:'1:1500 兑水灌根；每 1-2 月补 1 次 1:1000 硫酸亚铁防黄叶',fertNote:'花苞显色后停肥防掉蕾；盛夏高于 32°C 停肥。',mistEnabled:true,mistInterval:3,mistTip:'空气干燥时向周边空气与叶片轻喷细雾（务必避开花苞与花朵）。'},
+  osmanthus:{fertInterval:15,fertType:'春夏花多多1号 / 腐熟饼肥水；7-8月改用磷酸二氢钾促花',fertDosage:'1:1000 兑水灌根，秋花绽放前补足磷钾肥香气更浓',fertNote:'开花期及冬季低温停肥。',mistEnabled:true,mistInterval:4,mistTip:'室内干燥暖气房可偶尔轻喷叶面除尘保湿，室外通风处一般无需喷。'},
+  rosemary:{fertInterval:30,fertType:'有机缓释肥（腐熟羊粪/奥绿）或极稀薄均衡液肥',fertDosage:'中盆 10-15 粒缓释肥，或 1:2000 稀薄液肥（忌浓肥）',fertNote:'食用提示：如采摘做菜，施化肥后请间隔 7 天以上；迷迭香喜贫瘠少肥。',mistEnabled:false,mistInterval:0,mistTip:'严禁频繁喷水！枝叶内部闷湿极易导致迷迭香黑杆枯萎。'},
+  jade_plant:{fertInterval:25,fertType:'多肉缓释肥或稀薄均衡液肥（花多多1号）',fertDosage:'缓释肥中盆 15-20 粒，或 1:2000 稀薄液肥春秋灌根',fertNote:'夏高于 32°C、冬低于 10°C 停肥，忌氮肥过量徒长。',mistEnabled:false,mistInterval:0,mistTip:'厚叶多浆耐旱无需喷雾，叶面落灰用湿软布轻轻擦拭即可。'},
+  custom:{fertInterval:15,fertType:'通用均衡水溶肥（花多多1号，观花植物孕蕾期改花多多2号）',fertDosage:'1:1000～1:1500 兑水灌根（遵循薄肥勤施，宁淡勿浓）',fertNote:'冬季低温（≤10°C）或盛夏酷暑（≥33°C）自动暂停施肥防烧根。',mistEnabled:true,mistInterval:3,mistTip:'喜湿观叶干燥时可轻喷叶面；若为多肉或绒毛叶请在编辑页关闭喷雾提醒。'}
+};
+
+function getSpeciesCareGuide(id){return SPECIES_CARE_GUIDES[id]||SPECIES_CARE_GUIDES.custom;}
+
 module.exports = {
   SEASONS,
   WEATHERS,
@@ -61,6 +103,9 @@ module.exports = {
   CLIMATE_ZONE_DEFAULTS,
   CITIES,
   PLANT_SPECIES,
+  POT_FERTILIZE_AMOUNTS,
+  SPECIES_CARE_GUIDES,
   getCityById,
-  getSpeciesById
+  getSpeciesById,
+  getSpeciesCareGuide
 };

@@ -112,7 +112,7 @@ Page({
           : '手动模拟 · 点「同步」获取实况';
 
     const evaluated = state.plants.map((p) => {
-      const ev = evaluatePlantWatering(p, c, today, state.climateHistory);
+      const ev = evaluatePlantWatering(p, c, today, state.climateHistory, state.logs);
       return Object.assign({}, p, {
         ev,
         isPhoto: Boolean(p.photoPath),

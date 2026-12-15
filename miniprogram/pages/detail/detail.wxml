@@ -55,6 +55,40 @@
     </view>
   </view>
 
+  <!-- 施肥与喷雾养护计划（种类 + 用量 + 智能周期） -->
+  <view class="factor-slip" wx:if="{{ev.fertilize && ev.mist}}">
+    <view class="factor-slip-title">
+      <text>🌱 施肥与喷雾周期指南</text>
+    </view>
+
+    <!-- 施肥模块 -->
+    <view class="care-plan-block">
+      <view class="care-plan-head">
+        <text class="care-plan-title">🌱 施肥计划（{{ev.fertilize.intervalDays > 0 ? '生长期每 ' + ev.fertilize.intervalDays + ' 天' : '已关闭'}}）</text>
+        <text class="care-status-pill care-{{ev.fertilize.status}}">{{ev.fertilize.statusText}}</text>
+      </view>
+      <view class="care-meta-sub">上次：{{ev.fertilize.lastLabel}}{{ev.fertilize.nextLabel ? ' · 下次 ' + ev.fertilize.nextLabel : ''}}</view>
+      <view class="care-hint-line">{{ev.fertilize.hint}}</view>
+      <view class="care-spec-box">
+        <view class="care-spec-row"><text class="care-spec-key">推荐肥种：</text>{{ev.fertilize.type}}</view>
+        <view class="care-spec-row"><text class="care-spec-key">稀释比例：</text>{{ev.fertilize.dosage}}</view>
+        <view class="care-spec-row"><text class="care-spec-key">本盆用量：</text>{{ev.fertilize.potAmount}}</view>
+        <view wx:if="{{ev.fertilize.note}}" class="care-spec-note">⚠️ {{ev.fertilize.note}}</view>
+      </view>
+    </view>
+
+    <!-- 喷雾模块 -->
+    <view class="care-plan-block mist-block">
+      <view class="care-plan-head">
+        <text class="care-plan-title">🌫️ 喷雾保湿{{ev.mist.intervalDays > 0 ? '（当前约每 ' + ev.mist.intervalDays + ' 天）' : ''}}</text>
+        <text class="care-status-pill care-{{ev.mist.status}}">{{ev.mist.statusText}}</text>
+      </view>
+      <view wx:if="{{ev.mist.status !== 'avoid'}}" class="care-meta-sub">上次：{{ev.mist.lastLabel}}{{ev.mist.nextLabel ? ' · 下次 ' + ev.mist.nextLabel : ''}}</view>
+      <view class="care-hint-line">{{ev.mist.hint}}</view>
+      <view wx:if="{{ev.mist.status !== 'avoid'}}" class="care-mist-tip">💡 要点：{{ev.mist.tip}}</view>
+    </view>
+  </view>
+
   <!-- 个人浇水习惯校准提示 -->
   <view wx:if="{{calibration}}" class="calibration-banner">
     <view class="calib-title">🎯 个人浇水习惯校准提示</view>
