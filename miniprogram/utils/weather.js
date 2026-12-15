@@ -2,7 +2,10 @@
 // 全国 105 城本地检索 + 免权限 IP 识别城市 + Open-Meteo / wttr.in 实时天气与全球城市检索
 
 const { CITIES, CLIMATE_ZONE_DEFAULTS, getCityById } = require('./data');
-const { detectSeason, findNearestCity, formatDateISO, parseLocalDate, formatNowTime } = require('./watering');
+const { detectSeason, findNearestCity, formatDateISO, parseLocalDate, daysBetween, formatNowTime } = require('./watering');
+
+const FORECAST_ICON_MAP = { sunny: '☀️', cloudy: '⛅', rainy: '🌧️', dry: '💨' };
+const FORECAST_LABEL_MAP = { sunny: '晴', cloudy: '阴', rainy: '雨', dry: '干' };
 
 function weatherFromWmoCode(code, humidity) {
   const c = Number(code);
@@ -10,6 +13,15 @@ function weatherFromWmoCode(code, humidity) {
   if (humidity !== undefined && humidity !== null && Number(humidity) <= 36) return 'dry';
   if (c === 0 || c === 1) return 'sunny';
   return 'cloudy';
+}
+
+function formatForecastDayLabel(dateStr, todayISO) {
+  const diff = daysBetween(todayISO, parseLocalDate(dateStr));
+  if (diff === 1) return '明天';
+  if (diff === 2) return '后天';
+  if (diff === 3) return '大后天';
+  const parts = String(dateStr || '').split('-');
+  return parts.length === 3 ? `${Number(parts[1])}/${Number(parts[2])}` : dateStr;
 }
 
 function parseOpenMeteoDailyHistory(daily, todayISO) {
@@ -37,6 +49,62 @@ function parseOpenMeteoDailyHistory(daily, todayISO) {
     };
   }
   return history;
+}
+
+function parseOpenMeteoForecast(daily, todayISO) {
+  const list = [];
+  if (!daily || !Array.isArray(daily.time)) return list;
+  const maxArr = Array.isArray(daily.temperature_2m_max) ? daily.temperature_2m_max : [];
+  const minArr = Array.isArray(daily.temperature_2m_min) ? daily.temperature_2m_min : [];
+  const codeArr = Array.isArray(daily.weather_code) ? daily.weather_code : [];
+  for (let i = 0; i < daily.time.length; i++) {
+    const dateStr = String(daily.time[i] || '').slice(0, 10);
+    if (!dateStr || (todayISO && dateStr <= todayISO)) continue;
+    const tMax = Number(maxArr[i]);
+    const tMin = Number(minArr[i]);
+    if (Number.isNaN(tMax) && Number.isNaN(tMin)) continue;
+    const minTemp = Math.round(!Number.isNaN(tMin) ? tMin : tMax);
+    const maxTemp = Math.round(!Number.isNaN(tMax) ? tMax : tMin);
+    const weather = weatherFromWmoCode(codeArr[i]);
+    list.push({
+      date: dateStr,
+      dateLabel: formatForecastDayLabel(dateStr, todayISO),
+      minTemp,
+      maxTemp,
+      weather,
+      weatherLabel: FORECAST_LABEL_MAP[weather] || '阴',
+      icon: FORECAST_ICON_MAP[weather] || '⛅'
+    });
+    if (list.length >= 3) break;
+  }
+  return list;
+}
+
+function parseWttrForecast(weatherArr, todayISO) {
+  const list = [];
+  if (!Array.isArray(weatherArr)) return list;
+  for (let i = 0; i < weatherArr.length; i++) {
+    const item = weatherArr[i];
+    const dateStr = String((item && item.date) || '').slice(0, 10);
+    if (!dateStr || (todayISO && dateStr <= todayISO)) continue;
+    const minTemp = Math.round(Number(item.mintempC));
+    const maxTemp = Math.round(Number(item.maxtempC));
+    if (Number.isNaN(minTemp) || Number.isNaN(maxTemp)) continue;
+    const midHour = Array.isArray(item.hourly) ? (item.hourly[4] || item.hourly[0]) : null;
+    const wc = Number(midHour && midHour.weatherCode) || 116;
+    const weather = (wc >= 176 || wc === 143) ? 'rainy' : wc === 113 ? 'sunny' : 'cloudy';
+    list.push({
+      date: dateStr,
+      dateLabel: formatForecastDayLabel(dateStr, todayISO),
+      minTemp,
+      maxTemp,
+      weather,
+      weatherLabel: FORECAST_LABEL_MAP[weather] || '阴',
+      icon: FORECAST_ICON_MAP[weather] || '⛅'
+    });
+    if (list.length >= 3) break;
+  }
+  return list;
 }
 
 function searchLocalCities(q) {
@@ -98,7 +166,7 @@ function fetchWeatherByLocation(cityObj, seasonOverride) {
   const city = cityObj && typeof cityObj.lat === 'number'
     ? cityObj
     : getCityById((cityObj && cityObj.id) || cityObj);
-  const openMeteoUrl = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&past_days=14&forecast_days=1&timezone=auto`;
+  const openMeteoUrl = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&past_days=14&forecast_days=4&timezone=auto`;
   const wttrUrl = `https://wttr.in/${city.lat},${city.lon}?format=j1`;
 
   return requestJSON(openMeteoUrl, 8500)
@@ -112,6 +180,7 @@ function fetchWeatherByLocation(cityObj, seasonOverride) {
       const weather = weatherFromWmoCode(cur.weather_code, humidity);
       const todayISO = formatDateISO(new Date());
       const dailyHistory = parseOpenMeteoDailyHistory(data.daily, todayISO);
+      const forecast = parseOpenMeteoForecast(data.daily, todayISO);
       dailyHistory[todayISO] = {
         temperature,
         weather,
@@ -127,6 +196,7 @@ function fetchWeatherByLocation(cityObj, seasonOverride) {
         humidity,
         weather,
         dailyHistory,
+        forecast,
         syncedAt: formatNowTime(),
         syncedTs: Date.now()
       };
@@ -149,6 +219,8 @@ function fetchWeatherByLocation(cityObj, seasonOverride) {
               : wc === 113
                 ? 'sunny'
                 : 'cloudy';
+          const todayISO = formatDateISO(new Date());
+          const forecast = parseWttrForecast(data2.weather, todayISO);
           return {
             ok: true,
             source: 'wttr',
@@ -156,6 +228,7 @@ function fetchWeatherByLocation(cityObj, seasonOverride) {
             temperature,
             humidity,
             weather,
+            forecast,
             syncedAt: formatNowTime(),
             syncedTs: Date.now()
           };

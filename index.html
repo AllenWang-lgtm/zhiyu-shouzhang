@@ -76,13 +76,28 @@
     .weather-chip{display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 4px;border-radius:11px;border:1.4px solid rgba(58,47,38,0.22);background:var(--paper-bg);font-size:12px;font-weight:600;color:var(--ink-soft);}
     .weather-chip svg{width:15px;height:15px;flex-shrink:0;}
     .weather-chip.active{background:#FFFDF7;color:var(--ink);border-color:var(--ink-border);box-shadow:2px 2px 0 rgba(58,47,38,0.14);transform:translateY(-1px);}
+    .forecast-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;padding-top:9px;border-top:1px dashed rgba(75,61,49,0.2);}
+    .forecast-pill{padding:6px 6px;border-radius:11px;background:var(--paper-bg);border:1.2px solid rgba(58,47,38,0.16);text-align:center;font-size:11.5px;}
+    .forecast-pill.is-cold{background:#EAF3F8;border-color:rgba(91,151,184,0.65);}
+    .forecast-pill.is-heat{background:#FDF0E6;border-color:rgba(212,122,83,0.65);}
+    .forecast-head{display:flex;align-items:center;justify-content:center;gap:4px;font-weight:700;color:var(--ink);}
+    .forecast-risk{font-size:10px;padding:1px 5px;border-radius:999px;font-weight:700;}
+    .forecast-risk.cold{background:#D6EAF5;color:#255670;}
+    .forecast-risk.heat{background:#FADFD2;color:#964120;}
+    .forecast-temps{margin-top:2px;font-weight:700;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
     .climate-alert{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border-radius:15px 18px 16px 14px;border:1.5px solid var(--ink-border);box-shadow:var(--stamp-shadow-sm);margin-bottom:13px;font-size:12.5px;line-height:1.48;}
     .climate-alert.cold{background:#EAF3F8;border-color:#5B97B8;color:#254D64;}
+    .climate-alert.forecast_cold{background:#EFF7FC;border:1.6px dashed #4B89AD;color:#224C64;}
     .climate-alert.heat{background:#FDF0E6;border-color:#D47A53;color:#7D3B20;}
+    .climate-alert.forecast_heat{background:#FFF5EC;border:1.6px dashed #D47A53;color:#823E20;}
     .climate-alert.rain{background:#EEF4EE;border-color:#5B8A5E;color:#2E5231;}
-    .climate-alert-icon{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;margin-top:1px;background:rgba(255,253,247,0.78);}
+    .climate-alert-badge{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:rgba(255,253,247,0.86);border:1px solid currentColor;margin-left:5px;vertical-align:middle;}
+    .climate-alert-icon{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;margin-top:1px;background:rgba(255,253,247,0.78);font-size:14px;}
     .climate-alert-icon svg{width:15px;height:15px;}
     .climate-alert strong{display:block;font-size:13px;margin-bottom:2px;}
+    .doctor-entry-bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;margin-bottom:12px;border-radius:15px;background:linear-gradient(135deg,#F6EFFB 0%,#EDF6EE 100%);border:1.5px solid #8A6BAA;box-shadow:2px 3px 0 rgba(95,68,125,0.14);text-align:left;cursor:pointer;}
+    .symptom-tag{padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;background:var(--paper-bg);color:var(--ink-soft);border:1.2px solid rgba(75,61,49,0.25);cursor:pointer;}
+    .symptom-tag.active{background:#EFE4FA;color:#513270;border-color:#7A589E;box-shadow:1.5px 2px 0 rgba(95,68,125,0.16);}
     .section-bar{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 10px;gap:8px;}
     .section-title{font-family:var(--font-serif);font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px;}
     .filter-pills{display:flex;gap:5px;flex-wrap:wrap;}
@@ -491,21 +506,58 @@
       if(sug===curEv.baseDays)return null;
       return{avgActualDays:avg,diff,suggestedBaseDays:sug,message:diff>0?`你最近 ${gaps.length+1} 次实际平均每 ${avg} 天浇一次，比系统建议略晚 ${diff} 天；可微调基准为 ${sug} 天。`:`你最近 ${gaps.length+1} 次实际平均每 ${avg} 天浇一次，比系统建议更勤 ${Math.abs(diff)} 天；可微调基准为 ${sug} 天。`};
     }
-    function buildClimateAlerts(plants,climate){
-      const alerts=[],t=Number(climate.temperature);
-      const cold=plants.filter((p)=>t<=(p.coldTolerance??getSpeciesById(p.speciesId).coldTolerance??8));
+    const FORECAST_ICON_MAP={sunny:'☀️',cloudy:'⛅',rainy:'🌧️',dry:'💨'};
+    const getPlantColdTol=(p)=>p.coldTolerance!==undefined&&p.coldTolerance!==null?Number(p.coldTolerance):(getSpeciesById(p.speciesId).coldTolerance??8);
+    const getPlantHeatTol=(p)=>(p.aiCareProfile&&p.aiCareProfile.heatAlertTemp!==undefined&&p.aiCareProfile.heatAlertTemp!==null)?Number(p.aiCareProfile.heatAlertTemp):(getSpeciesById(p.speciesId).heatAlertTemp??34);
+    function getFutureForecastDays(climate,now=new Date()){
+      const todayISO=formatDateISO(now),raw=Array.isArray(climate?.forecast)?climate.forecast:[];
+      return raw.filter((d)=>d&&d.date&&d.date>todayISO&&!Number.isNaN(Number(d.minTemp))&&!Number.isNaN(Number(d.maxTemp))).slice(0,3).map((d)=>{
+        const diff=daysBetween(todayISO,parseLocalDate(d.date)),pts=String(d.date).split('-');
+        const dateLabel=diff===1?'明天':diff===2?'后天':diff===3?'大后天':`${Number(pts[1])}/${Number(pts[2])}`;
+        return {...d,dateLabel,minTemp:Math.round(Number(d.minTemp)),maxTemp:Math.round(Number(d.maxTemp))};
+      });
+    }
+    function annotateForecastDays(plants,climate,now=new Date()){
+      return getFutureForecastDays(climate,now).map((d)=>{
+        const isColdAlert=(plants||[]).some((p)=>d.minTemp<=getPlantColdTol(p));
+        const isHeatAlert=(plants||[]).some((p)=>d.maxTemp>=getPlantHeatTol(p)||(d.maxTemp>=33&&p.location==='south_balcony'));
+        return {...d,isColdAlert,isHeatAlert,riskTag:isColdAlert?'防冻':isHeatAlert?'防晒':''};
+      });
+    }
+    function buildClimateAlerts(plants,climate,now=new Date()){
+      const alerts=[],t=Number(climate.temperature),list=Array.isArray(plants)?plants:[];
+      const cold=list.filter((p)=>t<=getPlantColdTol(p));
       if(cold.length)alerts.push({type:'cold',title:t<=4?'严寒防冻提醒':'低温防冻提醒',message:`当前 ${t}°C 已低于「${cold.slice(0,3).map((p)=>p.nickname).join('、')}」${cold.length>3?` 等 ${cold.length} 盆`:''}耐寒线，请及时移入温暖室内并减少浇水。`});
       else if(t<=10)alerts.push({type:'cold',title:'微寒控水提醒',message:`当前仅 ${t}°C，多数植物慢长，建议晴朗中午用温水沿盆边少量给水。`});
-      const heat=plants.filter((p)=>t>=((p.aiCareProfile&&p.aiCareProfile.heatAlertTemp)??getSpeciesById(p.speciesId).heatAlertTemp??34)||(t>=32&&p.location==='south_balcony'));
+      const heat=list.filter((p)=>t>=getPlantHeatTol(p)||(t>=32&&p.location==='south_balcony'));
       if(heat.length)alerts.push({type:'heat',title:'酷暑遮阴提醒',message:`当前 ${t}°C 偏高，「${heat.slice(0,3).map((p)=>p.nickname).join('、')}」${heat.length>3?` 等 ${heat.length} 盆`:''}请注意正午遮阴与通风，切勿烈日下浇水。`});
       else if(t>=33)alerts.push({type:'heat',title:'高温养护提醒',message:`气温达 ${t}°C，建议清晨或傍晚浇透，多肉注意通风控水。`});
+      const futureDays=getFutureForecastDays(climate,now);
+      if(futureDays.length){
+        let coldest=futureDays[0],hottest=futureDays[0];
+        futureDays.forEach((d)=>{if(d.minTemp<coldest.minTemp)coldest=d;if(d.maxTemp>hottest.maxTemp)hottest=d;});
+        const firstCold=futureDays.find((d)=>list.some((p)=>d.minTemp<=getPlantColdTol(p)));
+        const coldAhead=firstCold?list.filter((p)=>coldest.minTemp<=getPlantColdTol(p)):[];
+        if(coldAhead.length&&(!cold.length||coldest.minTemp<=t-3||coldAhead.length>cold.length)){
+          const names=coldAhead.slice(0,3).map((p)=>p.nickname).join('、'),ex=coldAhead.length>3?` 等 ${coldAhead.length} 盆`:'',sp=coldest.date!==firstCold.date&&coldest.minTemp<firstCold.minTemp?`（${coldest.dateLabel}将进一步降至 ${coldest.minTemp}°C）`:'';
+          alerts.push({type:'forecast_cold',badge:'未来3天提前预警',icon:'🥶',title:`寒潮提前预警 · ${firstCold.dateLabel}最低 ${firstCold.minTemp}°C`,message:`${firstCold.dateLabel}夜间降温${sp}将低于「${names}」${ex}耐寒线，请提前搬入温暖室内并暂停浇水施肥。`});
+        }else if(!cold.length&&t-coldest.minTemp>=9&&coldest.minTemp<=12){
+          alerts.push({type:'forecast_cold',badge:'未来3天提前预警',icon:'🌬️',title:`大幅降温预警 · ${coldest.dateLabel}最低 ${coldest.minTemp}°C`,message:`未来3天温差较大（较当前低 ${t-coldest.minTemp}°C），建议提前避风并适度控水。`});
+        }
+        const firstHeat=futureDays.find((d)=>list.some((p)=>d.maxTemp>=getPlantHeatTol(p)||(d.maxTemp>=33&&p.location==='south_balcony')));
+        const heatAhead=firstHeat?list.filter((p)=>hottest.maxTemp>=getPlantHeatTol(p)||(hottest.maxTemp>=33&&p.location==='south_balcony')):[];
+        if(heatAhead.length&&(!heat.length||hottest.maxTemp>=t+3||heatAhead.length>heat.length)){
+          const names=heatAhead.slice(0,3).map((p)=>p.nickname).join('、'),ex=heatAhead.length>3?` 等 ${heatAhead.length} 盆`:'',sp=hottest.date!==firstHeat.date&&hottest.maxTemp>firstHeat.maxTemp?`（${hottest.dateLabel}最高达 ${hottest.maxTemp}°C）`:'';
+          alerts.push({type:'forecast_heat',badge:'未来3天提前预警',icon:'☀️',title:`暴晒高温预警 · ${firstHeat.dateLabel}最高 ${firstHeat.maxTemp}°C`,message:`${firstHeat.dateLabel}气温攀升${sp}将触及「${names}」${ex}高温警戒线，记得提前拉遮阳网、清晨补水并通风。`});
+        }
+      }
       if(climate.weather==='rainy'&&!alerts.length)alerts.push({type:'rain',title:'阴雨潮湿提示',message:'近期空气湿度高、盆土干得慢，系统已自动为你拉长所有植物的建议间隔。'});
       return alerts;
     }
 
     function createInitialState(now=new Date()){
       const today=formatDateISO(now),season=detectSeason(now),initialTemp={spring:21,summer:29,autumn:20,winter:12}[season]??21;
-      const climate={cityId:'shanghai',cityName:'上海',cityLat:31.2304,cityLon:121.4737,temperature:initialTemp,weather:season==='winter'?'cloudy':'sunny',season,humidity:55,syncSource:'manual',lastSyncedAt:null};
+      const climate={cityId:'shanghai',cityName:'上海',cityLat:31.2304,cityLon:121.4737,temperature:initialTemp,weather:season==='winter'?'cloudy':'sunny',season,humidity:55,forecast:[],syncSource:'manual',lastSyncedAt:null};
       const bps=[
         {id:'plant_monstera_1',speciesId:'monstera',nickname:'小龟',location:'bright_window',potMaterial:'terracotta',potSize:'large',soilType:'universal',targetOffset:2,note:'客厅落地窗旁，上周刚抽出了一片带开背的新卷叶。',wNote:'表土下三厘米都干透了，痛痛快快浇到盆底渗水。'},
         {id:'plant_pothos_2',speciesId:'pothos',nickname:'垂瀑绿萝',location:'indoor_shade',potMaterial:'ceramic',potSize:'medium',soilType:'universal',targetOffset:0,note:'放在书架顶层，藤蔓已经垂下来快半米长啦。',wNote:'浇透水并给垂下来的叶片轻轻喷了水雾。'},
@@ -536,7 +588,7 @@
     const STORAGE_KEY='zhiyu_botanical_journal_v2',AI_KEY='zhiyu_ai_vision_config_v1';
     const DEFAULT_AI={preset:'zhipu',provider:'openai_compat',endpoint:'https://open.bigmodel.cn/api/paas/v4/chat/completions',model:'glm-4v-flash',apiKey:''};
     const storage={
-      load(){try{const p=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(p&&Array.isArray(p.plants)&&p.climate){if(!p.climateHistory||typeof p.climateHistory!=='object')p.climateHistory={};return p;}return null;}catch(_){return null;}},
+      load(){try{const p=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(p&&Array.isArray(p.plants)&&p.climate){if(!p.climateHistory||typeof p.climateHistory!=='object')p.climateHistory={};if(!Array.isArray(p.climate.forecast))p.climate.forecast=[];return p;}return null;}catch(_){return null;}},
       save(s){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(s));}catch(_){}},
       clear(){try{localStorage.removeItem(STORAGE_KEY);}catch(_){}},
       loadAi(){try{return{...DEFAULT_AI,...JSON.parse(localStorage.getItem(AI_KEY)||'{}')};}catch(_){return{...DEFAULT_AI};}},
@@ -549,40 +601,54 @@
     async function fetchWeatherByLocation(cityObj,seasonOverride){
       const city=cityObj&&typeof cityObj.lat==='number'?cityObj:getCityById(cityObj?.id||cityObj);
       const nowHM=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
-      // 1) Primary live weather + past 14-day daily history: Open-Meteo
+      // 1) Primary live weather + past 14-day history + next 3-day forecast: Open-Meteo
       try{
         const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),8500);
-        const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&past_days=14&forecast_days=1&timezone=auto`,{signal:ctrl.signal,cache:'no-store'});
+        const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&past_days=14&forecast_days=4&timezone=auto`,{signal:ctrl.signal,cache:'no-store'});
         clearTimeout(tm);
         if(!r.ok)throw new Error('open-meteo-http');
         const json=await r.json(),cur=json.current;
         if(!cur||typeof cur.temperature_2m!=='number')throw new Error('open-meteo-empty');
         const temperature=Math.max(-2,Math.min(40,Math.round(cur.temperature_2m))),humidity=Math.round(cur.relative_humidity_2m??55),weather=wmoToWeather(cur.weather_code,humidity);
-        const todayISO=formatDateISO(new Date()),dailyHistory={};
+        const todayISO=formatDateISO(new Date()),dailyHistory={},forecast=[];
         const dl=json.daily;
         if(dl&&Array.isArray(dl.time)){
           dl.time.forEach((ds,i)=>{
-            const k=String(ds||'').slice(0,10);if(!k||k>=todayISO)return;
+            const k=String(ds||'').slice(0,10);if(!k)return;
             const mx=Number(dl.temperature_2m_max?.[i]),mn=Number(dl.temperature_2m_min?.[i]);
             if(Number.isNaN(mx)&&Number.isNaN(mn))return;
-            const avg=(!Number.isNaN(mx)&&!Number.isNaN(mn))?(mx+mn)/2:(!Number.isNaN(mx)?mx:mn);
-            dailyHistory[k]={temperature:Math.max(-2,Math.min(40,Math.round(avg))),weather:wmoToWeather(dl.weather_code?.[i]),season:detectSeason(parseLocalDate(k)),source:'open-meteo'};
+            const wCode=wmoToWeather(dl.weather_code?.[i]);
+            if(k<todayISO){
+              const avg=(!Number.isNaN(mx)&&!Number.isNaN(mn))?(mx+mn)/2:(!Number.isNaN(mx)?mx:mn);
+              dailyHistory[k]={temperature:Math.max(-2,Math.min(40,Math.round(avg))),weather:wCode,season:detectSeason(parseLocalDate(k)),source:'open-meteo'};
+            }else if(k>todayISO&&forecast.length<3){
+              forecast.push({date:k,minTemp:Math.round(!Number.isNaN(mn)?mn:mx),maxTemp:Math.round(!Number.isNaN(mx)?mx:mn),weather:wCode,icon:FORECAST_ICON_MAP[wCode]||'⛅'});
+            }
           });
         }
         dailyHistory[todayISO]={temperature,weather,season:detectSeason(new Date()),source:'open-meteo'};
-        return{ok:true,source:'open-meteo',city,temperature,humidity,weather,dailyHistory,syncedAt:nowHM,syncedTs:Date.now()};
+        return{ok:true,source:'open-meteo',city,temperature,humidity,weather,dailyHistory,forecast,syncedAt:nowHM,syncedTs:Date.now()};
       }catch(_){}
-      // 2) Secondary live weather: wttr.in station observation
+      // 2) Secondary live weather: wttr.in station observation + 2-day forecast
       try{
         const ctrl2=new AbortController(),tm2=setTimeout(()=>ctrl2.abort(),7500);
         const r2=await fetch(`https://wttr.in/${city.lat},${city.lon}?format=j1`,{signal:ctrl2.signal,cache:'no-store'});
         clearTimeout(tm2);
         if(!r2.ok)throw new Error('wttr-http');
-        const cc=(await r2.json())?.current_condition?.[0];
+        const wJson=await r2.json(),cc=wJson?.current_condition?.[0];
         if(!cc||cc.temp_C===undefined)throw new Error('wttr-empty');
         const temperature=Math.max(-2,Math.min(40,Math.round(Number(cc.temp_C)))),humidity=Math.round(Number(cc.humidity)||55),wc=Number(cc.weatherCode)||116;
         const weather=(wc>=176||wc===143)?'rainy':humidity<=36?'dry':(wc===113)?'sunny':'cloudy';
-        return{ok:true,source:'wttr',city,temperature,humidity,weather,syncedAt:nowHM,syncedTs:Date.now()};
+        const todayISO=formatDateISO(new Date()),forecast=[];
+        (wJson?.weather||[]).forEach((it)=>{
+          const k=String(it?.date||'').slice(0,10);if(!k||k<=todayISO||forecast.length>=3)return;
+          const mn=Math.round(Number(it.mintempC)),mx=Math.round(Number(it.maxtempC));
+          if(Number.isNaN(mn)||Number.isNaN(mx))return;
+          const hwc=Number(it.hourly?.[4]?.weatherCode||it.hourly?.[0]?.weatherCode||116);
+          const ww=(hwc>=176||hwc===143)?'rainy':hwc===113?'sunny':'cloudy';
+          forecast.push({date:k,minTemp:mn,maxTemp:mx,weather:ww,icon:FORECAST_ICON_MAP[ww]||'⛅'});
+        });
+        return{ok:true,source:'wttr',city,temperature,humidity,weather,forecast,syncedAt:nowHM,syncedTs:Date.now()};
       }catch(_){}
       // 3) Offline seasonal fallback
       const season=seasonOverride||detectSeason(new Date()),def=CLIMATE_ZONE_DEFAULTS[city.zone]||CLIMATE_ZONE_DEFAULTS.east;
@@ -595,23 +661,25 @@
       return fetchWeatherByLocation({...near.city,lat:coords.lat,lon:coords.lon,locatedLabel:near.distanceKm<=60?near.city.name:`${near.city.name}附近`},seasonOverride);
     }
     const AI_PRESETS={zhipu:{id:'zhipu',label:'智谱 GLM-4V',provider:'openai_compat',endpoint:'https://open.bigmodel.cn/api/paas/v4/chat/completions',model:'glm-4v-flash',hint:'glm-4v-flash 为智谱官方免费视觉模型'},qwen_vl:{id:'qwen_vl',label:'通义千问 VL',provider:'openai_compat',endpoint:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',model:'qwen-vl-plus',hint:'阿里云百炼多模态视觉模型'},deepseek:{id:'deepseek',label:'DeepSeek',provider:'openai_compat',endpoint:'https://api.deepseek.com/chat/completions',model:'deepseek-vl2',hint:'注：DeepSeek 官方直连暂不支持传图，可通过硅基流动等中转地址 https://api.siliconflow.cn/v1/chat/completions 调用'},gemini:{id:'gemini',label:'Google Gemini',provider:'gemini',endpoint:'',model:'gemini-2.0-flash',hint:'Google Gemini Vision 多模态模型'}};
-    async function identifyPlantFromPhoto(photoDataUrl){
+    const SYMPTOM_TAGS=['黄叶','焦边/干尖','掉叶/落蕾','黑斑/白粉','疑似虫害','发软/烂根','徒长/发蔫'];
+    async function callVisionApiRaw(photoDataUrl,prompt){
       const cfg=storage.loadAi();
       if(!cfg.apiKey?.trim()){const e=new Error('NEED_API_KEY');e.code='NEED_API_KEY';throw e;}
-      const spList=PLANT_SPECIES.filter((s)=>s.id!=='custom').map((s)=>`${s.id}:${s.name}`).join(', ');
-      const prompt=`你是温和专业的家庭园艺师。识别照片中的盆栽植物，并输出完整家庭养护小抄（含施肥肥种/用量与喷雾建议）。严格仅返回纯JSON：{ "speciesName":"中文名","latin":"拉丁学名","matchedSpeciesId":"从[${spList}]选最接近id否则custom","recommendedBaseDays":1-30整数,"coldTolerance":0-15整数,"heatAlertTemp":28-40整数,"suggestedPot":"terracotta/ceramic/plastic/glass","suggestedSoil":"universal/gritty/peat/moss","suggestedLocation":"south_balcony/bright_window/indoor_shade","wateringPrinciple":"8字以内浇水口诀","lightPreference":"一句话光照偏好","summary":"一句话总结生长习性与缺水信号","fertilizeType":"具体家庭常用肥料种类（如花多多1号、磷酸二氢钾、奥绿缓释肥等）","fertilizeDosage":"稀释比例与单盆用量（如1:1500兑水，每盆灌150ml）","fertilizeIntervalDays":7-60整数,"fertilizeNote":"施肥禁忌或注意","mistEnabled":true或false,"mistIntervalDays":0-10整数（不建议喷雾填0）,"mistTip":"喷雾方式或忌喷原因","tips":["养护要点1","养护要点2","养护要点3"],"healthObservation":"针对照片状态的一句话温和观察" }`;
-      let text='';
       if(cfg.provider==='gemini'){
         const b64=photoDataUrl.split(',')[1]||'',mime=(photoDataUrl.match(/^data:([^;]+);/)||[])[1]||'image/jpeg';
         const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model||'gemini-2.0-flash')}:generateContent?key=${encodeURIComponent(cfg.apiKey.trim())}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:mime,data:b64}}]}]})});
         if(!r.ok)throw new Error(`Gemini 返回 ${r.status}`);
-        text=(await r.json())?.candidates?.[0]?.content?.parts?.[0]?.text||'';
-      }else{
-        const ep=(cfg.endpoint||AI_PRESETS.zhipu.endpoint).trim();
-        const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${cfg.apiKey.trim()}`},body:JSON.stringify({model:(cfg.model||'glm-4v-flash').trim(),temperature:0.2,messages:[{role:'user',content:[{type:'text',text:prompt},{type:'image_url',image_url:{url:photoDataUrl}}]}]})});
-        if(!r.ok){if(ep.includes('api.deepseek.com'))throw new Error('DeepSeek 官方直连暂不支持传图，请改用智谱 glm-4v-flash / 通义千问 VL 或支持视觉的中转地址');throw new Error(`接口返回 ${r.status}`);}
-        text=(await r.json())?.choices?.[0]?.message?.content||'';
+        return(await r.json())?.candidates?.[0]?.content?.parts?.[0]?.text||'';
       }
+      const ep=(cfg.endpoint||AI_PRESETS.zhipu.endpoint).trim();
+      const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${cfg.apiKey.trim()}`},body:JSON.stringify({model:(cfg.model||'glm-4v-flash').trim(),temperature:0.2,messages:[{role:'user',content:[{type:'text',text:prompt},{type:'image_url',image_url:{url:photoDataUrl}}]}]})});
+      if(!r.ok){if(ep.includes('api.deepseek.com'))throw new Error('DeepSeek 官方直连暂不支持传图，请改用智谱 glm-4v-flash / 通义千问 VL 或支持视觉的中转地址');throw new Error(`接口返回 ${r.status}`);}
+      return(await r.json())?.choices?.[0]?.message?.content||'';
+    }
+    async function identifyPlantFromPhoto(photoDataUrl){
+      const spList=PLANT_SPECIES.filter((s)=>s.id!=='custom').map((s)=>`${s.id}:${s.name}`).join(', ');
+      const prompt=`你是温和专业的家庭园艺师。识别照片中的盆栽植物，并输出完整家庭养护小抄（含施肥肥种/用量与喷雾建议）。严格仅返回纯JSON：{ "speciesName":"中文名","latin":"拉丁学名","matchedSpeciesId":"从[${spList}]选最接近id否则custom","recommendedBaseDays":1-30整数,"coldTolerance":0-15整数,"heatAlertTemp":28-40整数,"suggestedPot":"terracotta/ceramic/plastic/glass","suggestedSoil":"universal/gritty/peat/moss","suggestedLocation":"south_balcony/bright_window/indoor_shade","wateringPrinciple":"8字以内浇水口诀","lightPreference":"一句话光照偏好","summary":"一句话总结生长习性与缺水信号","fertilizeType":"具体家庭常用肥料种类（如花多多1号、磷酸二氢钾、奥绿缓释肥等）","fertilizeDosage":"稀释比例与单盆用量（如1:1500兑水，每盆灌150ml）","fertilizeIntervalDays":7-60整数,"fertilizeNote":"施肥禁忌或注意","mistEnabled":true或false,"mistIntervalDays":0-10整数（不建议喷雾填0）,"mistTip":"喷雾方式或忌喷原因","tips":["养护要点1","养护要点2","养护要点3"],"healthObservation":"针对照片状态的一句话温和观察" }`;
+      const text=await callVisionApiRaw(photoDataUrl,prompt);
       const c=text.replace(/```json|```/gi,'').trim(),raw=JSON.parse(c.slice(c.indexOf('{'),c.lastIndexOf('}')+1));
       const ids=new Set(PLANT_SPECIES.map((s)=>s.id)),mid=ids.has(raw.matchedSpeciesId)?raw.matchedSpeciesId:'custom',fsp=getSpeciesById(mid),fcg=getSpeciesCareGuide(mid);
       const tips=Array.isArray(raw.tips)?raw.tips.map((x)=>String(x||'').trim()).filter(Boolean).slice(0,4):[];
@@ -619,6 +687,21 @@
       const mEn=typeof raw.mistEnabled==='boolean'?raw.mistEnabled:(raw.mistIntervalDays!==undefined?Number(raw.mistIntervalDays)>0:fcg.mistEnabled);
       const mInt=mEn?Math.max(1,Math.min(14,Math.round(Number(raw.mistIntervalDays)||(fcg.mistInterval||3)))):0;
       return{speciesName:raw.speciesName||fsp.name||'未知绿植',latin:raw.latin||(mid!=='custom'?fsp.latin:''),matchedSpeciesId:mid,recommendedBaseDays:Math.max(1,Math.min(35,Math.round(Number(raw.recommendedBaseDays)||fsp.baseIntervalDays||7))),coldTolerance:Math.max(0,Math.min(18,Math.round(Number(raw.coldTolerance??fsp.coldTolerance)||8))),heatAlertTemp:Math.max(26,Math.min(42,Math.round(Number(raw.heatAlertTemp??fsp.heatAlertTemp)||34))),suggestedPot:['terracotta','ceramic','plastic','glass'].includes(raw.suggestedPot)?raw.suggestedPot:fsp.defaultPot,suggestedSoil:['universal','gritty','peat','moss'].includes(raw.suggestedSoil)?raw.suggestedSoil:fsp.defaultSoil,suggestedLocation:['south_balcony','bright_window','indoor_shade'].includes(raw.suggestedLocation)?raw.suggestedLocation:fsp.defaultLocation,wateringPrinciple:raw.wateringPrinciple||fsp.wateringPrinciple||'见干见湿',lightPreference:raw.lightPreference||fsp.lightPreference||'明亮散射光',summary:raw.summary||fsp.summary||'',fertilizeType:raw.fertilizeType||fcg.fertType,fertilizeDosage:raw.fertilizeDosage||fcg.fertDosage,fertilizeIntervalDays:fInt,fertilizeNote:raw.fertilizeNote||fcg.fertNote||'',mistEnabled:mEn,mistIntervalDays:mInt,mistTip:raw.mistTip||fcg.mistTip,tips:tips.length?tips:(fsp.tips||[]).slice(0,3),healthObservation:raw.healthObservation||'已为你识别品种并生成专属养护小抄。'};
+    }
+    async function diagnosePlantFromPhoto(photoDataUrl,ctx){
+      const logsTxt=(ctx.recentLogs||[]).length?ctx.recentLogs.map((l)=>`- ${l.date} ${l.actionLabel}（${l.temperature}°C）：${l.note||'无'}`).join('\n'):'- 暂无记录';
+      const prompt=`你是温暖专业的家庭植物医生。结合照片和这盆植物的完整养护病历诊断健康问题并给急救方案。\n【病历】品种：${ctx.speciesName}（${ctx.plantName}）；盆土：${ctx.potDesc}；光照：${ctx.locationDesc}；耐寒${ctx.coldTolerance}°C/高温${ctx.heatAlertTemp}°C；环境：${ctx.temperature}°C、湿度${ctx.humidity}%、${ctx.weatherLabel}；状态：${ctx.lastWateredLabel}，${ctx.lastFertilizedLabel}；症状标签：${(ctx.symptoms||[]).join('、')||'未选'}；用户描述：${ctx.userNote||'无'}\n最近记录：\n${logsTxt}\n严格仅返回纯JSON：{"diagnosisTitle":"12字以内诊断结论","severity":"mild/moderate/urgent","severityLabel":"轻微关注/需及时处理/紧急急救","likelyCauses":["原因1","原因2"],"immediateSteps":["今天实操步骤1","步骤2","步骤3"],"next7DaysTips":"未来7天避坑提示","summaryNote":"存入养护手账的一句话摘要"}`;
+      const text=await callVisionApiRaw(photoDataUrl,prompt);
+      const c=text.replace(/```json|```/gi,'').trim(),raw=JSON.parse(c.slice(c.indexOf('{'),c.lastIndexOf('}')+1));
+      const sev=['mild','moderate','urgent'].includes(raw.severity)?raw.severity:'moderate';
+      const sevLbl=raw.severityLabel||(sev==='urgent'?'紧急急救':sev==='mild'?'轻微关注':'需及时处理');
+      return{diagnosisTitle:String(raw.diagnosisTitle||'疑似养护环境失衡').slice(0,24),severity:sev,severityLabel:String(sevLbl).slice(0,12),likelyCauses:Array.isArray(raw.likelyCauses)&&raw.likelyCauses.length?raw.likelyCauses.slice(0,4):['结合当前温湿度与浇水节奏，植物出现轻微应激。'],immediateSteps:Array.isArray(raw.immediateSteps)&&raw.immediateSteps.length?raw.immediateSteps.slice(0,4):['检查深层盆土干湿并加强通风。','剪除完全枯黄病叶。','暂缓施肥观察一周。'],next7DaysTips:String(raw.next7DaysTips||'未来7天暂停施肥，等表土下2-3cm干爽再给水。').slice(0,160),summaryNote:String(raw.summaryNote||`AI问诊：${raw.diagnosisTitle||'叶片异常'}，已控水通风处理。`).slice(0,90)};
+    }
+    async function simulateDiagnosis(ctx){
+      await new Promise((r)=>setTimeout(r,550));const syms=ctx.symptoms||[];
+      if(syms.includes('疑似虫害'))return{diagnosisTitle:'（演示）疑似红蜘蛛/蚜虫初期侵害',severity:'moderate',severityLabel:'需及时处理',likelyCauses:[`当前湿度 ${ctx.humidity??55}% 且室内通风偏弱，叶背容易滋生红蜘蛛或小蚜虫。`,'新梢嫩叶汁液丰富，是害虫最先聚集的部位。'],immediateSteps:['先将该盆与周边健康植物隔离开，避免虫害扩散。','用清水或稀释洗洁精水（1:500）重点冲洗叶背与叶腋后擦干。','3天后复查叶背，若仍有虫可使用家庭护花神或吡虫啉喷洒叶背。'],next7DaysTips:'未来 7 天暂停施肥，保持明亮通风；喜湿绿植早晨可适度增湿。',summaryNote:'AI问诊（演示）：疑似初期虫害，已隔离冲洗叶背并持续观察。'};
+      if(syms.includes('发软/烂根')||syms.includes('黑斑/白粉'))return{diagnosisTitle:'（演示）盆土偏闷引发根系缺氧',severity:'urgent',severityLabel:'紧急急救',likelyCauses:[`结合「${ctx.lastWateredLabel||'近期浇水'}」判断，深层盆土可能积水闷根。`,'通风不足导致叶面出现水渍或暗斑扩散。'],immediateSteps:['立刻停水停肥，将花盆垫高移至通风散射光处加速散湿。','剪去发黑软烂病叶，伤口保持干燥切勿碰水。','若2天后茎基仍发软，建议脱盆修烂根换透气颗粒土。'],next7DaysTips:'未来 7 天严禁再浇大水与施肥，可沿盆边松土透气。',summaryNote:'AI问诊（演示）：疑似闷根积水，已剪除病叶并垫高控水通风。'};
+      return{diagnosisTitle:'（演示）水湿失衡伴空气偏干',severity:'mild',severityLabel:'轻微关注',likelyCauses:[`结合当前 ${ctx.temperature??20}°C / 湿度 ${ctx.humidity??55}% 与「${ctx.lastWateredLabel||'近期记录'}」，表土干湿交替略不稳定。`,'老叶自然代谢叠加空气偏干，易先出现叶尖泛黄干边。'],immediateSteps:['手指探土 2-3cm 检查真实干湿：深处潮湿就等干，干透再缓慢浇透。','顺着叶形剪掉已完全枯黄的叶尖（留 1mm 干边）。','移至明亮散射光微风处，避开空调暖气直吹。'],next7DaysTips:'未来 7 天先暂停施肥，观察新抽叶片是否翠绿挺括。',summaryNote:'AI问诊（演示）：轻微黄叶干尖，已修剪枯边并调整通风浇水节奏。'};
     }
     async function simulateIdentify(){await new Promise((r)=>setTimeout(r,600));const d=[{speciesName:'三角梅',latin:'Bougainvillea spectabilis',matchedSpeciesId:'bougainvillea',recommendedBaseDays:4,coldTolerance:5,heatAlertTemp:38,suggestedPot:'terracotta',suggestedSoil:'universal',suggestedLocation:'south_balcony',wateringPrinciple:'见干见湿 · 控水促花',lightPreference:'全日照南阳台，越晒花越爆',summary:'阳光热烈的“叶子花”，盛花期不能缺水，花前适度微旱控水能催出满枝玫红花海。',fertilizeType:'花多多2号或磷酸二氢钾（促花高磷钾）',fertilizeDosage:'1:1000 兑水灌根（1g 兑 1L 水）',fertilizeIntervalDays:10,fertilizeNote:'控水促花期配磷钾肥最易爆花，盛花期停肥延长花期。',mistEnabled:false,mistIntervalDays:0,mistTip:'喜晒喜干爽，不需喷雾，花苞沾水易落花。',tips:['促花期可等叶片微蔫再给半透水，见花苞后恢复正常浇透。','喜大太阳与强通风，光照不足易只长叶不开花。','冬季低于 5°C 搬入室内避风控水，落叶属正常休眠。'],healthObservation:'（演示结果）枝叶舒展油绿，已自动生成三角梅专属习性与施肥要点。'},{speciesName:'桃蛋',latin:'Pachyphytum oviferum',matchedSpeciesId:'moonstones',recommendedBaseDays:16,coldTolerance:5,heatAlertTemp:33,suggestedPot:'terracotta',suggestedSoil:'gritty',suggestedLocation:'south_balcony',wateringPrinciple:'底叶微皱再浇透',lightPreference:'全日照大温差，越晒越粉胖',summary:'圆滚滚的粉胖小鹅卵石，表面自带仙气白粉，控养少水才能保持圆润紧实。',fertilizeType:'多肉专用缓释肥（如奥绿 318S）',fertilizeDosage:'极少量沿盆边埋 3-6 粒即可，春秋各一次',fertilizeIntervalDays:45,fertilizeNote:'少肥才能粉胖出状态，肥多反而徒长褪色。',mistEnabled:false,mistIntervalDays:0,mistTip:'绝对禁止喷水！水珠会冲掉叶面珍贵白粉并留水渍。',tips:['切勿用手擦拭叶面白色防晒粉，抹掉后难以恢复。','沿红陶盆边溜水并保持通风，切忌淋在叶片上。','宁可晚浇一周也别手勤，水多容易摊大饼甚至掉叶。'],healthObservation:'（演示结果）叶片圆润带白粉，已自动匹配高颗粒土与施肥禁忌。'},{speciesName:'镜面草',latin:'Pilea peperomioides',matchedSpeciesId:'custom',recommendedBaseDays:6,coldTolerance:8,heatAlertTemp:32,suggestedPot:'ceramic',suggestedSoil:'universal',suggestedLocation:'bright_window',wateringPrinciple:'见干见湿 · 忌积水',lightPreference:'明亮柔和散射光，每周转盆防长歪',summary:'铜钱般圆润的北欧风小绿植，表土下 2cm 干爽再浇透，爱追着阳光倾斜生长。',fertilizeType:'均衡观叶液肥（如花多多1号）',fertilizeDosage:'1:1500 兑水薄施，春秋每月 2 次',fertilizeIntervalDays:15,fertilizeNote:'冬季 12°C 以下停肥，避免肥水溅到嫩叶心。',mistEnabled:true,mistIntervalDays:4,mistTip:'空气干燥时朝周围空气轻喷增湿，叶面不留积水即可。',tips:['每隔 7-10 天转盆 180°，让圆圆的叶片保持对称伞状株型。','盆土干透大半再浇透，长期潮湿易导致叶柄发黑脱落。','冬季保持 8°C 以上并拉长浇水周期，避免冷风直吹。'],healthObservation:'（演示结果）叶片翠绿圆润！已识别自定义品种并生成完整施肥与养护小抄。'}];return d[Math.floor(Math.random()*d.length)];}
 
@@ -642,14 +725,29 @@
       const keys=Object.keys(base).sort();
       if(keys.length>45){const trimmed={};keys.slice(-45).forEach((k)=>{trimmed[k]=base[k];});appState.data.climateHistory=trimmed;}else{appState.data.climateHistory=base;}
     }
-    async function applyCity(cityObj,silent=false){const prevCityId=appState.data.climate.cityId,cityChanged=Boolean(prevCityId&&cityObj.id&&prevCityId!==cityObj.id);Object.assign(appState.data.climate,{cityId:cityObj.id,cityName:cityObj.locatedLabel||cityObj.name,cityLat:cityObj.lat,cityLon:cityObj.lon});appState.syncingWeather=true;if(!silent&&appState.sheet?.type==='city')appState.sheet=null;renderAll();const r=await fetchWeatherByLocation(cityObj,appState.data.climate.season);appState.syncingWeather=false;Object.assign(appState.data.climate,{temperature:r.temperature,weather:r.weather,humidity:r.humidity,syncSource:r.source,lastSyncedAt:r.syncedAt,lastSyncedTs:r.syncedTs});recordClimateHistory(r.dailyHistory,cityChanged&&Boolean(r.dailyHistory));persist();renderAll();if(!silent)showToast(r.ok?`已同步${appState.data.climate.cityName}实时天气 · ${r.temperature}°C`:`联网同步超时，暂用${appState.data.climate.cityName}季节参考（${r.temperature}°C）`);}
-    async function handleLocate(){appState.locatingCity=true;renderAll();try{const prevCityId=appState.data.climate.cityId,r=await autoLocateAndFetchWeather(appState.data.climate.season);appState.locatingCity=false;const cityChanged=Boolean(prevCityId&&r.city.id&&prevCityId!==r.city.id);Object.assign(appState.data.climate,{cityId:r.city.id,cityName:r.city.locatedLabel||r.city.name,cityLat:r.city.lat,cityLon:r.city.lon,temperature:r.temperature,weather:r.weather,humidity:r.humidity,syncSource:r.source,lastSyncedAt:r.syncedAt,lastSyncedTs:r.syncedTs});recordClimateHistory(r.dailyHistory,cityChanged&&Boolean(r.dailyHistory));if(appState.sheet?.type==='city')appState.sheet=null;persist();renderAll();showToast(`已定位至「${appState.data.climate.cityName}」· ${r.temperature}°C`);}catch(err){appState.locatingCity=false;renderAll();showToast(err.message||'无法定位，请搜索选择城市');}}
+    async function applyCity(cityObj,silent=false){const prevCityId=appState.data.climate.cityId,prevFc=appState.data.climate.forecast||[],cityChanged=Boolean(prevCityId&&cityObj.id&&prevCityId!==cityObj.id);Object.assign(appState.data.climate,{cityId:cityObj.id,cityName:cityObj.locatedLabel||cityObj.name,cityLat:cityObj.lat,cityLon:cityObj.lon});appState.syncingWeather=true;if(!silent&&appState.sheet?.type==='city')appState.sheet=null;renderAll();const r=await fetchWeatherByLocation(cityObj,appState.data.climate.season);appState.syncingWeather=false;Object.assign(appState.data.climate,{temperature:r.temperature,weather:r.weather,humidity:r.humidity,forecast:Array.isArray(r.forecast)&&r.forecast.length?r.forecast:(cityChanged?[]:prevFc),syncSource:r.source,lastSyncedAt:r.syncedAt,lastSyncedTs:r.syncedTs});recordClimateHistory(r.dailyHistory,cityChanged&&Boolean(r.dailyHistory));persist();renderAll();if(!silent)showToast(r.ok?`已同步${appState.data.climate.cityName}实时天气 · ${r.temperature}°C`:`联网同步超时，暂用${appState.data.climate.cityName}季节参考（${r.temperature}°C）`);}
+    async function handleLocate(){appState.locatingCity=true;renderAll();try{const prevCityId=appState.data.climate.cityId,prevFc=appState.data.climate.forecast||[],r=await autoLocateAndFetchWeather(appState.data.climate.season);appState.locatingCity=false;const cityChanged=Boolean(prevCityId&&r.city.id&&prevCityId!==r.city.id);Object.assign(appState.data.climate,{cityId:r.city.id,cityName:r.city.locatedLabel||r.city.name,cityLat:r.city.lat,cityLon:r.city.lon,temperature:r.temperature,weather:r.weather,humidity:r.humidity,forecast:Array.isArray(r.forecast)&&r.forecast.length?r.forecast:(cityChanged?[]:prevFc),syncSource:r.source,lastSyncedAt:r.syncedAt,lastSyncedTs:r.syncedTs});recordClimateHistory(r.dailyHistory,cityChanged&&Boolean(r.dailyHistory));if(appState.sheet?.type==='city')appState.sheet=null;persist();renderAll();showToast(`已定位至「${appState.data.climate.cityName}」· ${r.temperature}°C`);}catch(err){appState.locatingCity=false;renderAll();showToast(err.message||'无法定位，请搜索选择城市');}}
     async function handleAi(useDemo){if(appState.sheet?.type!=='form')return;syncForm();const d=appState.sheet.payload;if(!useDemo&&!d.photoDataUrl){openLiveCamera(true);return;}appState.identifyingPhoto=true;renderAll();try{const r=useDemo?await simulateIdentify():await identifyPlantFromPhoto(d.photoDataUrl);appState.identifyingPhoto=false;const fcg=getSpeciesCareGuide(r.matchedSpeciesId||'custom'),fDays=r.fertilizeIntervalDays??fcg.fertInterval,mDays=r.mistEnabled===false?0:(r.mistIntervalDays??(fcg.mistEnabled?fcg.mistInterval:0));d.speciesId=r.matchedSpeciesId;if(r.matchedSpeciesId==='custom')d.customSpeciesName=r.speciesName;if(!d.nickname)d.nickname=r.speciesName;d.customBaseDays=r.recommendedBaseDays;d.fertilizeIntervalDays=fDays;d.mistIntervalDays=mDays;d.coldTolerance=r.coldTolerance;d.potMaterial=r.suggestedPot;d.soilType=r.suggestedSoil;d.location=r.suggestedLocation;d.aiObservation=r.healthObservation;d.aiCareProfile={speciesName:r.speciesName,latin:r.latin||'',wateringPrinciple:r.wateringPrinciple||'见干见湿',lightPreference:r.lightPreference||'',heatAlertTemp:r.heatAlertTemp??34,summary:r.summary||'',fertilizeType:r.fertilizeType||fcg.fertType,fertilizeDosage:r.fertilizeDosage||fcg.fertDosage,fertilizeIntervalDays:fDays,fertilizeNote:r.fertilizeNote||fcg.fertNote||'',mistEnabled:mDays>0,mistIntervalDays:mDays,mistTip:r.mistTip||fcg.mistTip,tips:Array.isArray(r.tips)?r.tips:[],healthObservation:r.healthObservation||''};if(!d.note)d.note=r.healthObservation;renderAll();showToast(`已识别「${r.speciesName}」并生成养护小抄`);}catch(err){appState.identifyingPhoto=false;renderAll();showToast(err.code==='NEED_API_KEY'?'照片已就绪！未配置 API Key，可点「演示识图」或去右上角整理台配置（推荐智谱免费 glm-4v-flash）':`识图失败：${err.message}`);}}
+    async function handleDoctor(useDemo){
+      if(appState.sheet?.type!=='doctor')return;
+      const ni=document.getElementById('doctor-note-input');if(ni)appState.sheet.payload.note=ni.value;
+      const d=appState.sheet.payload,p=appState.data.plants.find((x)=>x.id===d.plantId);if(!p)return;
+      if(!useDemo&&!d.photoDataUrl){openLiveCamera(true);return;}
+      const c=appState.data.climate,ev=evaluatePlantWatering(p,c,new Date(),appState.data.climateHistory,appState.data.logs);
+      const pm=(POT_MATERIALS.find((x)=>x.id===p.potMaterial)||{}).label||'常规花盆',ps=(POT_SIZES.find((x)=>x.id===p.potSize)||{}).label||'中盆',so=(SOIL_TYPES.find((x)=>x.id===p.soilType)||{}).label||'通用土',lc=(LIGHT_LOCATIONS.find((x)=>x.id===p.location)||{}).label||'散射光',wo=(WEATHERS.find((x)=>x.id===c.weather)||{}).label||'多云';
+      const rLogs=appState.data.logs.filter((l)=>l.plantId===p.id).slice(0,5).map((l)=>({...l,actionLabel:(CARE_ACTIONS.find((a)=>a.id===l.action)||CARE_ACTIONS[0]).label}));
+      const ctx={plantName:p.nickname,speciesName:ev.speciesDisplayName,potDesc:`${ps}·${pm}·${so}`,locationDesc:lc,coldTolerance:ev.coldTolerance,heatAlertTemp:ev.heatAlertTemp,temperature:c.temperature,humidity:c.humidity??55,weatherLabel:wo,lastWateredLabel:ev.lastWateredLabel,lastFertilizedLabel:ev.fertilize?.lastLabel||'未记录',recentLogs:rLogs,symptoms:d.symptoms||[],userNote:d.note||''};
+      d.loading=true;d.result=null;d.saved=false;renderAll();
+      try{const res=useDemo?await simulateDiagnosis(ctx):await diagnosePlantFromPhoto(d.photoDataUrl,ctx);d.loading=false;d.result=res;renderAll();}
+      catch(err){d.loading=false;renderAll();showToast(err.code==='NEED_API_KEY'?'未配置 API Key，可点「演示问诊」体验或去整理台填智谱免费 glm-4v-flash':`问诊失败：${err.message}`);}
+    }
 
     function renderClimateCard(){
       const c=appState.data.climate,label=c.cityName||getCityById(c.cityId).name;
       const tm=c.lastSyncedAt?`${c.lastSyncedAt} · `:'';
       const meta=c.syncSource==='open-meteo'?`实时天气 · ${tm}湿度${c.humidity}%`:c.syncSource==='wttr'?`实时气象站 · ${tm}湿度${c.humidity}%`:c.syncSource==='fallback'?`离线参考（点同步重试）· 湿度约${c.humidity}%`:'手动调节 · 点「同步」获取实况';
+      const fc=annotateForecastDays(appState.data.plants,c,new Date());
+      const fcHtml=fc.length?`<div class="forecast-strip">${fc.map((d)=>`<div class="forecast-pill ${d.isColdAlert?'is-cold':d.isHeatAlert?'is-heat':''}"><div class="forecast-head"><span>${esc(d.dateLabel)}</span><span>${d.icon||'⛅'}</span>${d.riskTag?`<span class="forecast-risk ${d.isColdAlert?'cold':'heat'}">${d.riskTag}</span>`:''}</div><div class="forecast-temps">${d.minTemp}° ~ ${d.maxTemp}°</div></div>`).join('')}</div>`:'';
       return `<section class="journal-card climate-card"><div class="washi-tape"></div>
         <div class="climate-top-row"><div class="city-sync-group">
           <button type="button" class="city-pill-btn" data-open-city="1">${UI_ICONS.pin}<span>${esc(label)} ▾</span></button>
@@ -659,9 +757,10 @@
         <div class="temp-hero-row"><div class="temp-readout"><span id="temp-readout-val" class="temp-value">${c.temperature}°C</span><span id="temp-readout-tag" class="temp-badge">${tempTag(c.temperature)}</span></div><div id="sync-meta-text" class="sync-meta">${meta}</div></div>
         <div class="temp-slider-wrap"><input id="temp-slider" class="temp-slider" type="range" min="-2" max="40" step="1" value="${c.temperature}" /><div class="temp-scale-ticks"><span>-2°C 寒</span><span>10°C</span><span>22°C 基准</span><span>32°C</span><span>40°C 暑</span></div></div>
         <div class="weather-row">${WEATHERS.map((w)=>`<button type="button" class="weather-chip ${w.id===c.weather?'active':''}" data-weather="${w.id}">${UI_ICONS[w.id]}<span>${w.label}</span></button>`).join('')}</div>
+        ${fcHtml}
       </section>`;
     }
-    function renderAlertsHtml(){return buildClimateAlerts(appState.data.plants,appState.data.climate).map((a)=>`<div class="climate-alert ${a.type}"><div class="climate-alert-icon">${a.type==='cold'?UI_ICONS.snowflake:a.type==='heat'?UI_ICONS.flame:UI_ICONS.rainy}</div><div><strong>${esc(a.title)}</strong><span>${esc(a.message)}</span></div></div>`).join('');}
+    function renderAlertsHtml(){return buildClimateAlerts(appState.data.plants,appState.data.climate,new Date()).map((a)=>`<div class="climate-alert ${a.type}"><div class="climate-alert-icon">${a.icon||(a.type==='cold'?UI_ICONS.snowflake:a.type==='heat'?UI_ICONS.flame:UI_ICONS.rainy)}</div><div><strong>${esc(a.title)}${a.badge?`<span class="climate-alert-badge">${esc(a.badge)}</span>`:''}</strong><span>${esc(a.message)}</span></div></div>`).join('');}
     function renderBalconyListHtml(){
       const evs=appState.data.plants.map((p)=>({plant:p,ev:evaluatePlantWatering(p,appState.data.climate,new Date(),appState.data.climateHistory,appState.data.logs)})).sort((a,b)=>urgRank(a.ev.urgency)-urgRank(b.ev.urgency)||a.ev.daysUntilNext-b.ev.daysUntilNext);
       const urg=evs.filter((e)=>e.ev.urgency==='overdue'||e.ev.urgency==='today').length;
@@ -715,6 +814,7 @@
         body=`<div class="sheet-header"><h2 class="sheet-title">${esc(p.nickname)} · 植物档案</h2><div class="sheet-header-actions"><button type="button" class="detail-top-btn edit" data-edit-plant="${p.id}">✏️ 编辑</button><button type="button" class="detail-top-btn del" data-delete-plant="${p.id}">🗑️ 删除</button><button type="button" class="close-btn" data-close-sheet="1">${UI_ICONS.close}</button></div></div>
         <div class="detail-hero"><div class="detail-art-box">${renderVisual(p)}</div><div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong style="font-size:15px;">${esc(ev.speciesDisplayName)}</strong><span class="status-badge ${ev.urgency}" style="margin:0;">${ev.statusText}</span></div><div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">${ev.lastWateredLabel} · 下次 <strong>${ev.nextWaterLabel}</strong></div><div style="font-size:12px;color:var(--sage);margin-top:3px;font-weight:600;">口诀：${esc(effPrinciple)}（耐寒 ${ev.coldTolerance}°C / 高温 ${effHeat}°C）</div><div class="moisture-bar-track" style="margin-top:7px;"><div class="moisture-bar-fill" style="width:${Math.max(8,ev.moisturePercent)}%;background:${ev.urgency==='overdue'?'#C95B4E':ev.urgency==='today'?'#D47A53':'#5B8A5E'}"></div></div></div></div>
         <div class="quick-actions-row"><button type="button" class="quick-care-btn water-main" data-detail-water="${p.id}"><span>💧</span><span>浇透水</span></button><button type="button" class="quick-care-btn" data-detail-quick="mist" data-plant-id="${p.id}"><span>🌫️</span><span>喷雾</span></button><button type="button" class="quick-care-btn" data-detail-quick="fertilize" data-plant-id="${p.id}"><span>🌱</span><span>施薄肥</span></button><button type="button" class="quick-care-btn" data-open-diary-plant="${p.id}"><span>✍️</span><span>记随笔</span></button></div>
+        <button type="button" class="doctor-entry-bar" data-open-doctor="${p.id}"><div style="display:flex;align-items:center;gap:9px;min-width:0;"><span style="font-size:22px;flex-shrink:0;">🩺</span><div><div style="font-size:13.5px;font-weight:700;color:#482F63;">AI 拍照看病（黄叶 / 虫害 / 烂根问诊）</div><div style="font-size:11px;color:#6E5885;margin-top:2px;">自动带入本盆浇水施肥病历与温湿度，0元免费诊断</div></div></div><span style="font-size:12px;font-weight:700;color:#5D3C80;background:#FFFDF7;padding:4px 10px;border-radius:999px;border:1px solid rgba(138,107,170,0.45);flex-shrink:0;">去问诊 ›</span></button>
         <div class="factor-slip"><div class="factor-slip-title"><span>🌱 施肥与喷雾周期指南</span></div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><strong style="font-size:13px;">🌱 施肥计划（${ft.intervalDays>0?`生长期每 ${ft.intervalDays} 天`:'已关闭'}）</strong><span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;${careBadgeStyle(ft.status)}">${esc(ft.statusText)}</span></div>
           <div style="font-size:11.5px;color:var(--ink-muted);margin-top:3px;">上次：${esc(ft.lastLabel)}${ft.nextLabel?` · 下次 ${esc(ft.nextLabel)}`:''}</div>
@@ -733,6 +833,27 @@
         <div class="factor-slip"><div class="factor-slip-title"><span>最近养护足迹</span></div>${!plogs.length?'<div style="font-size:12.5px;color:var(--ink-muted);">还没有记录。</div>':plogs.map((l)=>{const a=CARE_ACTIONS.find((x)=>x.id===l.action)||CARE_ACTIONS[0];return `<div class="factor-row" style="align-items:flex-start;"><div style="padding-right:8px;"><div style="font-weight:600;color:${a.color};">${a.label} · ${formatShortCNDate(l.date)}</div><div class="factor-detail">${esc(l.note)}</div></div><span style="font-size:11px;color:var(--ink-muted);">${l.temperature}°C</span></div>`;}).join('')}</div>
         <button type="button" class="primary-submit-btn" style="background:var(--paper-card);color:var(--ink);" data-edit-plant="${p.id}">编辑环境 / 配土 / 基准天数 / 照片</button>
         <button type="button" class="danger-link-btn" data-delete-plant="${p.id}">从我的阳台移除这盆植物</button>`;
+      }else if(sh.type==='doctor'){
+        const d=sh.payload,p=appState.data.plants.find((x)=>x.id===d.plantId);if(!p)return '';
+        const ev=evaluatePlantWatering(p,appState.data.climate,new Date(),appState.data.climateHistory,appState.data.logs),hasKey=Boolean(storage.loadAi().apiKey?.trim()),res=d.result;
+        const sevSt=(sv)=>sv==='urgent'?'background:#FBE9E4;color:#B44432;':sv==='mild'?'background:#EDF4EC;color:#467249;':'background:#FBF1DC;color:#9A6318;';
+        body=`<div class="sheet-header"><h2 class="sheet-title">🩺 「${esc(p.nickname)}」AI 拍照问诊</h2><button type="button" class="close-btn" data-open-detail="${p.id}">${UI_ICONS.close}</button></div>
+        <div style="font-size:11.5px;color:#4A6A4D;background:#EDF4EC;border:1px dashed rgba(91,138,94,0.45);border-radius:10px;padding:7px 10px;margin-bottom:12px;">📋 自动附带本盆病历：${esc(ev.speciesDisplayName)} · ${esc(ev.lastWateredLabel)} · 气温 ${appState.data.climate.temperature}°C / 湿度 ${appState.data.climate.humidity??55}%</div>
+        ${res?`<div style="padding:12px;border-radius:14px;background:#FFFDF7;border:1.5px solid #8A6BAA;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px dashed rgba(75,61,49,0.2);"><strong style="font-size:15px;">${esc(res.diagnosisTitle)}</strong><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;${sevSt(res.severity)}">${esc(res.severityLabel)}</span></div>
+          <div style="font-size:12.5px;font-weight:700;color:#482F63;margin-top:10px;">🔍 最可能原因</div>
+          <ul class="rule-list" style="margin-top:4px;">${res.likelyCauses.map((x)=>`<li>${esc(x)}</li>`).join('')}</ul>
+          <div style="font-size:12.5px;font-weight:700;color:#482F63;margin-top:10px;">🛠️ 今天立刻能做的急救步骤</div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:5px;">${res.immediateSteps.map((x,i)=>`<div style="display:flex;gap:7px;padding:7px 9px;border-radius:10px;background:var(--paper-bg);font-size:12px;line-height:1.5;"><span style="width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;background:#7A589E;color:#FFFDF7;font-size:11px;font-weight:700;flex-shrink:0;">${i+1}</span><span>${esc(x)}</span></div>`).join('')}</div>
+          <div style="margin-top:10px;padding:8px 10px;border-radius:10px;background:#EDF4EC;color:#385E3B;font-size:12px;line-height:1.5;"><strong>🛡️ 未来 7 天避坑：</strong>${esc(res.next7DaysTips)}</div>
+          <button type="button" class="primary-submit-btn" style="margin-top:12px;${d.saved?'background:#82A684;':''}" data-doctor-save="1">${d.saved?'✓ 已存入养护手账':'📝 一键记入手账存档'}</button>
+          <button type="button" class="danger-link-btn" style="margin-top:8px;color:var(--ink-soft);border-color:rgba(75,61,49,0.25);background:transparent;" data-doctor-retry="1">重新拍照 / 调整症状</button>
+        </div>`:`
+        <div class="form-group"><label class="form-label">1. 拍一张患处特写（黄叶 / 叶背 / 盆土）</label><div class="photo-upload-row"><div class="photo-preview-thumb" data-open-camera="1" style="border-color:#8A6BAA;">${d.photoDataUrl?`<img src="${d.photoDataUrl}" alt="患处" />`:'<span style="font-size:24px;">📷</span>'}</div><div style="flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><button type="button" class="icon-stamp-btn" data-open-camera="1">${UI_ICONS.camera}<span>拍照</span></button><input id="native-photo-picker" class="native-file-input" type="file" accept="image/*" />${p.photoDataUrl?'<button type="button" class="icon-stamp-btn" data-doctor-cover="1">用当前封面照</button>':''}</div></div></div>
+        <div class="form-group"><label class="form-label">2. 点选看到的症状（可多选，免费模型更准）</label><div style="display:flex;flex-wrap:wrap;gap:6px;">${SYMPTOM_TAGS.map((tg)=>`<button type="button" class="symptom-tag ${(d.symptoms||[]).includes(tg)?'active':''}" data-doctor-symptom="${esc(tg)}">${esc(tg)}</button>`).join('')}</div></div>
+        <div class="form-group"><label class="form-label" for="doctor-note-input">3. 补充一句话描述（选填）</label><input id="doctor-note-input" class="form-input" type="text" placeholder="如：底部老叶发黄变软、昨天刚搬到阳台..." value="${esc(d.note||'')}" /></div>
+        <button type="button" class="primary-submit-btn" style="background:#7A589E;border-color:#4D3468;" data-run-doctor="real">${d.loading?'🩺 AI 正在结合病历诊断中...':hasKey?'🩺 开始 AI 免费问诊':'🩺 开始 AI 问诊'}</button>
+        ${!d.loading?'<button type="button" class="primary-submit-btn" style="margin-top:8px;background:#F6EFFB;color:#5D3C80;border:1.4px dashed #9C7DC0;box-shadow:none;" data-run-doctor="demo">✨ 先看演示问诊</button>':''}`}`;
       }else if(sh.type==='form'){
         const d=sh.payload,sp=getSpeciesById(d.speciesId),cg=getSpeciesCareGuide(d.speciesId),eff=Number(d.customBaseDays||sp.baseIntervalDays||7),hasKey=Boolean(storage.loadAi().apiKey?.trim());
         const fertD=d.fertilizeIntervalDays!==undefined&&d.fertilizeIntervalDays!==null?Number(d.fertilizeIntervalDays):cg.fertInterval;
@@ -777,7 +898,7 @@
         const ai=storage.loadAi();
         body=`<div class="sheet-header"><h2 class="sheet-title">手账整理台 · 导出与 AI</h2><button type="button" class="close-btn" data-close-sheet="1">${UI_ICONS.close}</button></div>
         <div class="factor-slip" style="background:var(--sage-soft);border-color:var(--sage);">
-          <div class="factor-slip-title"><span>📱 桌面应用（PWA · v2.9）</span></div>
+          <div class="factor-slip-title"><span>📱 桌面应用（PWA · v3.0）</span></div>
           <div style="font-size:12px;color:var(--ink-soft);margin-bottom:9px;">${deferredInstallPrompt ? '当前浏览器已检测到可安装状态，点下方按钮即可像原生 App 一样安装到桌面并离线使用。' : '安卓推荐用 Chrome 或 Edge 打开后点「安装应用」（部分手机自带浏览器的桌面壳会限制拍照与选图）；iOS Safari 点底部分享 →「添加到主屏幕」。'}</div>
           ${deferredInstallPrompt ? '<button type="button" class="primary-submit-btn" style="margin-top:0;margin-bottom:8px;" data-pwa-install="1">📲 一键安装「植愈手账」应用</button>' : ''}
           <button type="button" class="primary-submit-btn" style="margin-top:0;margin-bottom:8px;background:var(--paper-card);color:var(--ink);font-size:13.5px;" data-pwa-refresh="1">🔄 检查更新并刷新桌面应用</button>
@@ -811,13 +932,13 @@
     function loadImageSrc(src){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=()=>rej(new Error('decode_failed'));img.src=src;});}
     function drawResizedJpeg(img,maxSide=640){const w=img.videoWidth||img.naturalWidth||img.width||1,h=img.videoHeight||img.naturalHeight||img.height||1,sc=Math.min(1,maxSide/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*sc));c.height=Math.max(1,Math.round(h*sc));const ctx=c.getContext('2d');ctx.fillStyle='#FFFDF7';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.82);}
     async function compressImg(file){let objUrl=null;try{if(typeof URL!=='undefined'&&typeof URL.createObjectURL==='function'){objUrl=URL.createObjectURL(file);const img=await loadImageSrc(objUrl);return drawResizedJpeg(img,640);}}catch(_){}finally{if(objUrl){try{URL.revokeObjectURL(objUrl);}catch(_){}}}const rawUrl=await readAsDataURL(file);try{const img=await loadImageSrc(rawUrl);return drawResizedJpeg(img,640);}catch(_){if(typeof rawUrl==='string'&&rawUrl.startsWith('data:image/'))return rawUrl;throw new Error('unsupported_image');}}
-    async function handlePhotoSelected(inputEl){const file=inputEl?.files?.[0];if(!file||appState.sheet?.type!=='form')return;syncForm();showToast('正在读取照片...');try{const dataUrl=await compressImg(file);if(appState.sheet?.type!=='form')return;appState.sheet.payload.photoDataUrl=dataUrl;appState.sheet.payload.aiObservation='';if(inputEl)inputEl.value='';const runAi=pendingAiAfterPhoto;pendingAiAfterPhoto=false;renderAll();if(runAi){handleAi(false);}else{showToast('照片已贴入手账，可点「AI 识图」自动填表');}}catch(_){pendingAiAfterPhoto=false;if(inputEl)inputEl.value='';showToast('图片读取失败，请换一张 JPG/PNG 照片重试');}}
+    async function handlePhotoSelected(inputEl){const file=inputEl?.files?.[0];const st=appState.sheet?.type;if(!file||(st!=='form'&&st!=='doctor'))return;if(st==='form')syncForm();else{const ni=document.getElementById('doctor-note-input');if(ni)appState.sheet.payload.note=ni.value;}showToast('正在读取照片...');try{const dataUrl=await compressImg(file);if(appState.sheet?.type!==st)return;appState.sheet.payload.photoDataUrl=dataUrl;if(st==='form')appState.sheet.payload.aiObservation='';else{appState.sheet.payload.result=null;appState.sheet.payload.saved=false;}if(inputEl)inputEl.value='';const runAi=pendingAiAfterPhoto;pendingAiAfterPhoto=false;renderAll();if(runAi){if(st==='doctor')handleDoctor(false);else handleAi(false);}else{showToast(st==='doctor'?'患处照片已就绪，点「开始 AI 问诊」即可':'照片已贴入手账，可点「AI 识图」自动填表');}}catch(_){pendingAiAfterPhoto=false;if(inputEl)inputEl.value='';showToast('图片读取失败，请换一张 JPG/PNG 照片重试');}}
 
     let camStream=null,camFacing='environment';
     function stopLiveCamera(){if(camStream){try{camStream.getTracks().forEach((tr)=>tr.stop());}catch(_){}camStream=null;}const v=document.getElementById('live-cam-video');if(v)v.srcObject=null;const m=document.getElementById('camera-modal');if(m)m.classList.add('hidden');}
     async function startCamStream(){const v=document.getElementById('live-cam-video'),st=document.getElementById('live-cam-status');if(camStream){try{camStream.getTracks().forEach((tr)=>tr.stop());}catch(_){}camStream=null;}if(st){st.textContent='正在打开相机...';st.classList.remove('hidden');}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){throw new Error('NO_CAMERA_API');}try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacing},width:{ideal:1280},height:{ideal:1280}},audio:false});}catch(e1){camStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}if(v){v.srcObject=camStream;try{await v.play();}catch(_){}}if(st)st.classList.add('hidden');}
-    async function openLiveCamera(autoAiAfter=false){if(appState.sheet?.type!=='form')return;syncForm();pendingAiAfterPhoto=Boolean(autoAiAfter);const m=document.getElementById('camera-modal');if(m)m.classList.remove('hidden');try{await startCamStream();}catch(err){stopLiveCamera();const name=err?.name||err?.message||'',isStandalone=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches;if(name==='NotAllowedError'||name==='PermissionDeniedError'){showToast(isStandalone?'当前系统浏览器的桌面快捷方式壳限制了相机弹窗，建议改用 Chrome 安装到桌面或直接在浏览器打开':'相机权限未开启，请在手机设置中允许相机权限，或点「选择文件」');}else if(name==='NotFoundError'||name==='DevicesNotFoundError'){showToast('未检测到摄像头，请点「选择文件」从相册选图');}else{showToast('当前桌面壳不支持内置相机，建议用 Chrome 安装到桌面或在浏览器打开');}}}
-    function captureLiveCamera(){const v=document.getElementById('live-cam-video');if(!v||!v.videoWidth||!v.videoHeight){showToast('相机尚未就绪，请稍等 1 秒再拍');return;}const dataUrl=drawResizedJpeg(v,640);const runAi=pendingAiAfterPhoto;pendingAiAfterPhoto=false;stopLiveCamera();if(appState.sheet?.type!=='form')return;appState.sheet.payload.photoDataUrl=dataUrl;appState.sheet.payload.aiObservation='';renderAll();if(runAi){handleAi(false);}else{showToast('照片已拍好，可点「AI 识图」自动填表');}}
+    async function openLiveCamera(autoAiAfter=false){const st=appState.sheet?.type;if(st!=='form'&&st!=='doctor')return;if(st==='form')syncForm();else{const ni=document.getElementById('doctor-note-input');if(ni)appState.sheet.payload.note=ni.value;}pendingAiAfterPhoto=Boolean(autoAiAfter);const m=document.getElementById('camera-modal');if(m)m.classList.remove('hidden');try{await startCamStream();}catch(err){stopLiveCamera();const name=err?.name||err?.message||'',isStandalone=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches;if(name==='NotAllowedError'||name==='PermissionDeniedError'){showToast(isStandalone?'当前系统浏览器的桌面快捷方式壳限制了相机弹窗，建议改用 Chrome 安装到桌面或直接在浏览器打开':'相机权限未开启，请在手机设置中允许相机权限，或点「选择文件」');}else if(name==='NotFoundError'||name==='DevicesNotFoundError'){showToast('未检测到摄像头，请点「选择文件」从相册选图');}else{showToast('当前桌面壳不支持内置相机，建议用 Chrome 安装到桌面或在浏览器打开');}}}
+    function captureLiveCamera(){const v=document.getElementById('live-cam-video');if(!v||!v.videoWidth||!v.videoHeight){showToast('相机尚未就绪，请稍等 1 秒再拍');return;}const dataUrl=drawResizedJpeg(v,640);const runAi=pendingAiAfterPhoto;pendingAiAfterPhoto=false;stopLiveCamera();const st=appState.sheet?.type;if(st!=='form'&&st!=='doctor')return;appState.sheet.payload.photoDataUrl=dataUrl;if(st==='form')appState.sheet.payload.aiObservation='';else{appState.sheet.payload.result=null;appState.sheet.payload.saved=false;}renderAll();if(runAi){if(st==='doctor')handleDoctor(false);else handleAi(false);}else{showToast(st==='doctor'?'照片已拍好，点「开始 AI 问诊」即可':'照片已拍好，可点「AI 识图」自动填表');}}
 
     const root=document.getElementById('app-root');
     document.getElementById('cam-close-btn')?.addEventListener('click',()=>{pendingAiAfterPhoto=false;stopLiveCamera();});
@@ -841,6 +962,12 @@
       const gc=t.closest('[data-guide-cat]');if(gc){appState.guideCategory=gc.dataset.guideCat;renderAll();return;}
       const wat=t.closest('[data-water-plant]');if(wat){e.stopPropagation();waterPlant(wat.dataset.waterPlant);return;}
       const det=t.closest('[data-open-detail]');if(det){appState.sheet={type:'detail',payload:{plantId:det.dataset.openDetail}};renderAll();return;}
+      const odoc=t.closest('[data-open-doctor]');if(odoc){appState.sheet={type:'doctor',payload:{plantId:odoc.dataset.openDoctor,photoDataUrl:null,symptoms:[],note:'',loading:false,result:null,saved:false}};renderAll();return;}
+      if(t.closest('[data-doctor-cover]')&&appState.sheet?.type==='doctor'){const p=appState.data.plants.find((x)=>x.id===appState.sheet.payload.plantId);if(p?.photoDataUrl){const ni=document.getElementById('doctor-note-input');if(ni)appState.sheet.payload.note=ni.value;appState.sheet.payload.photoDataUrl=p.photoDataUrl;appState.sheet.payload.result=null;appState.sheet.payload.saved=false;renderAll();}return;}
+      const dsym=t.closest('[data-doctor-symptom]');if(dsym&&appState.sheet?.type==='doctor'){const ni=document.getElementById('doctor-note-input');if(ni)appState.sheet.payload.note=ni.value;const tg=dsym.dataset.doctorSymptom,arr=appState.sheet.payload.symptoms||[];appState.sheet.payload.symptoms=arr.includes(tg)?arr.filter((x)=>x!==tg):[...arr,tg];renderAll();return;}
+      const rdoc=t.closest('[data-run-doctor]');if(rdoc&&appState.sheet?.type==='doctor'){handleDoctor(rdoc.dataset.runDoctor==='demo');return;}
+      if(t.closest('[data-doctor-save]')&&appState.sheet?.type==='doctor'){const d=appState.sheet.payload;if(d.result&&!d.saved){const first=d.result.immediateSteps?.[0]?`｜首步：${d.result.immediateSteps[0]}`:'';d.saved=true;logCareAction({plantId:d.plantId,action:'note',date:formatDateISO(new Date()),note:`🩺 ${d.result.summaryNote||d.result.diagnosisTitle}${first}`});}return;}
+      if(t.closest('[data-doctor-retry]')&&appState.sheet?.type==='doctor'){appState.sheet.payload.result=null;appState.sheet.payload.saved=false;renderAll();return;}
       if(t.closest('[data-open-add]')){openAdd('monstera');return;}
       if(t.closest('[data-open-settings]')){appState.sheet={type:'settings',payload:{}};renderAll();return;}
       const dw=t.closest('[data-detail-water]');if(dw){waterPlant(dw.dataset.detailWater);return;}
@@ -888,8 +1015,8 @@
     window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;showToast('「植愈手账」已安装到主屏幕');if(appState.sheet?.type==='settings')renderAll();});
     if('serviceWorker' in navigator){let swReloaded=false;const hadCtrl=Boolean(navigator.serviceWorker.controller);navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtrl&&!swReloaded){swReloaded=true;location.reload();}});window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js',{scope:'./'}).then((reg)=>{if(reg&&typeof reg.update==='function')reg.update().catch(()=>{});}).catch(()=>{});});}
     renderAll();
-    const initC=appState.data.climate,histCnt=Object.keys(appState.data.climateHistory||{}).length;
-    if(!initC.lastSyncedTs||histCnt<=1||initC.syncSource==='fallback'||(initC.syncSource!=='manual'&&Date.now()-initC.lastSyncedTs>1800000)){
+    const initC=appState.data.climate,histCnt=Object.keys(appState.data.climateHistory||{}).length,hasFc=Array.isArray(initC.forecast)&&initC.forecast.length>0;
+    if(!initC.lastSyncedTs||histCnt<=1||!hasFc||initC.syncSource==='fallback'||(initC.syncSource!=='manual'&&Date.now()-initC.lastSyncedTs>1800000)){
       const bc=getCityById(initC.cityId);
       applyCity({id:initC.cityId,name:initC.cityName||bc.name,lat:initC.cityLat||bc.lat,lon:initC.cityLon||bc.lon,zone:bc.zone},true);
     }

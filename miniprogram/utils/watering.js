@@ -563,16 +563,56 @@ function analyzeWateringHistory(plant, logs, curEv) {
   };
 }
 
-function buildClimateAlerts(plants, climate) {
+function getPlantColdTolerance(p) {
+  if (p.coldTolerance !== undefined && p.coldTolerance !== null) return Number(p.coldTolerance);
+  const sp = getSpeciesById(p.speciesId);
+  return sp.coldTolerance !== undefined ? Number(sp.coldTolerance) : 8;
+}
+
+function getPlantHeatAlertTemp(p) {
+  const ai = p.aiCareProfile || null;
+  if (ai && ai.heatAlertTemp !== undefined && ai.heatAlertTemp !== null) return Number(ai.heatAlertTemp);
+  const sp = getSpeciesById(p.speciesId);
+  return sp.heatAlertTemp !== undefined ? Number(sp.heatAlertTemp) : 34;
+}
+
+function getFutureForecastDays(climate, now = new Date()) {
+  const todayISO = formatDateISO(now);
+  const raw = Array.isArray(climate && climate.forecast) ? climate.forecast : [];
+  return raw
+    .filter((d) => d && d.date && d.date > todayISO && !Number.isNaN(Number(d.minTemp)) && !Number.isNaN(Number(d.maxTemp)))
+    .slice(0, 3)
+    .map((d) => {
+      const diff = daysBetween(todayISO, parseLocalDate(d.date));
+      const parts = String(d.date).split('-');
+      const dateLabel = diff === 1 ? '明天' : diff === 2 ? '后天' : diff === 3 ? '大后天' : `${Number(parts[1])}/${Number(parts[2])}`;
+      return Object.assign({}, d, {
+        dateLabel,
+        minTemp: Math.round(Number(d.minTemp)),
+        maxTemp: Math.round(Number(d.maxTemp))
+      });
+    });
+}
+
+function annotateForecastDays(plants, climate, now = new Date()) {
+  const days = getFutureForecastDays(climate, now);
+  return days.map((d) => {
+    const coldHit = (plants || []).some((p) => d.minTemp <= getPlantColdTolerance(p));
+    const heatHit = (plants || []).some((p) => d.maxTemp >= getPlantHeatAlertTemp(p) || (d.maxTemp >= 33 && p.location === 'south_balcony'));
+    return Object.assign({}, d, {
+      isColdAlert: coldHit,
+      isHeatAlert: heatHit,
+      riskTag: coldHit ? '防冻' : heatHit ? '防晒' : ''
+    });
+  });
+}
+
+function buildClimateAlerts(plants, climate, now = new Date()) {
   const alerts = [];
   const t = Number(climate.temperature);
+  const list = Array.isArray(plants) ? plants : [];
 
-  const cold = plants.filter((p) => {
-    const ct = p.coldTolerance !== undefined && p.coldTolerance !== null
-      ? p.coldTolerance
-      : (getSpeciesById(p.speciesId).coldTolerance !== undefined ? getSpeciesById(p.speciesId).coldTolerance : 8);
-    return t <= ct;
-  });
+  const cold = list.filter((p) => t <= getPlantColdTolerance(p));
   if (cold.length) {
     alerts.push({
       type: 'cold',
@@ -589,10 +629,7 @@ function buildClimateAlerts(plants, climate) {
     });
   }
 
-  const heat = plants.filter((p) => {
-    const ht = getSpeciesById(p.speciesId).heatAlertTemp !== undefined ? getSpeciesById(p.speciesId).heatAlertTemp : 34;
-    return t >= ht || (t >= 32 && p.location === 'south_balcony');
-  });
+  const heat = list.filter((p) => t >= getPlantHeatAlertTemp(p) || (t >= 32 && p.location === 'south_balcony'));
   if (heat.length) {
     alerts.push({
       type: 'heat',
@@ -607,6 +644,59 @@ function buildClimateAlerts(plants, climate) {
       title: '高温养护提醒',
       message: `气温达 ${t}°C，建议清晨或傍晚浇透，多肉注意通风控水。`
     });
+  }
+
+  // 未来 3 天寒潮 / 高温暴晒提前预警
+  const futureDays = getFutureForecastDays(climate, now);
+  if (futureDays.length) {
+    let coldestDay = futureDays[0];
+    let hottestDay = futureDays[0];
+    futureDays.forEach((d) => {
+      if (d.minTemp < coldestDay.minTemp) coldestDay = d;
+      if (d.maxTemp > hottestDay.maxTemp) hottestDay = d;
+    });
+
+    const firstColdDay = futureDays.find((d) => list.some((p) => d.minTemp <= getPlantColdTolerance(p)));
+    const coldAhead = firstColdDay ? list.filter((p) => coldestDay.minTemp <= getPlantColdTolerance(p)) : [];
+    if (coldAhead.length && (!cold.length || coldestDay.minTemp <= t - 3 || coldAhead.length > cold.length)) {
+      const names = coldAhead.slice(0, 3).map((p) => p.nickname).join('、');
+      const extra = coldAhead.length > 3 ? ` 等 ${coldAhead.length} 盆` : '';
+      const spanHint = coldestDay.date !== firstColdDay.date && coldestDay.minTemp < firstColdDay.minTemp
+        ? `（${coldestDay.dateLabel}将进一步降至 ${coldestDay.minTemp}°C）`
+        : '';
+      alerts.push({
+        type: 'forecast_cold',
+        badge: '未来3天提前预警',
+        icon: '🥶',
+        title: `寒潮提前预警 · ${firstColdDay.dateLabel}最低 ${firstColdDay.minTemp}°C`,
+        message: `${firstColdDay.dateLabel}夜间降温${spanHint}将低于「${names}」${extra}耐寒线，请提前搬入温暖室内并暂停浇水施肥。`
+      });
+    } else if (!cold.length && t - coldestDay.minTemp >= 9 && coldestDay.minTemp <= 12) {
+      alerts.push({
+        type: 'forecast_cold',
+        badge: '未来3天提前预警',
+        icon: '🌬️',
+        title: `大幅降温预警 · ${coldestDay.dateLabel}最低 ${coldestDay.minTemp}°C`,
+        message: `未来3天温差波动较大（较当前低 ${t - coldestDay.minTemp}°C），建议提前避风并适度控水。`
+      });
+    }
+
+    const firstHeatDay = futureDays.find((d) => list.some((p) => d.maxTemp >= getPlantHeatAlertTemp(p) || (d.maxTemp >= 33 && p.location === 'south_balcony')));
+    const heatAhead = firstHeatDay ? list.filter((p) => hottestDay.maxTemp >= getPlantHeatAlertTemp(p) || (hottestDay.maxTemp >= 33 && p.location === 'south_balcony')) : [];
+    if (heatAhead.length && (!heat.length || hottestDay.maxTemp >= t + 3 || heatAhead.length > heat.length)) {
+      const names = heatAhead.slice(0, 3).map((p) => p.nickname).join('、');
+      const extra = heatAhead.length > 3 ? ` 等 ${heatAhead.length} 盆` : '';
+      const spanHint = hottestDay.date !== firstHeatDay.date && hottestDay.maxTemp > firstHeatDay.maxTemp
+        ? `（${hottestDay.dateLabel}最高达 ${hottestDay.maxTemp}°C）`
+        : '';
+      alerts.push({
+        type: 'forecast_heat',
+        badge: '未来3天提前预警',
+        icon: '☀️',
+        title: `暴晒高温预警 · ${firstHeatDay.dateLabel}最高 ${firstHeatDay.maxTemp}°C`,
+        message: `${firstHeatDay.dateLabel}气温攀升${spanHint}将触及「${names}」${extra}高温警戒线，记得提前拉遮阳网、清晨补水并通风。`
+      });
+    }
   }
 
   if (climate.weather === 'rainy' && !alerts.length) {
@@ -635,6 +725,7 @@ function createInitialState(now = new Date()) {
     weather: season === 'winter' ? 'cloudy' : 'sunny',
     season,
     humidity: 55,
+    forecast: [],
     syncSource: 'manual',
     lastSyncedAt: null
   };
@@ -817,6 +908,7 @@ module.exports = {
   evaluatePlantWatering,
   evaluatePlantCare,
   analyzeWateringHistory,
+  annotateForecastDays,
   buildClimateAlerts,
   createInitialState
 };

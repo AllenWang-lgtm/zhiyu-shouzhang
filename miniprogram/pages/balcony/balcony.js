@@ -3,6 +3,7 @@ const { SEASONS, WEATHERS, CITIES, getCityById } = require('../../utils/data');
 const { getPlantIllustrationUri } = require('../../utils/plantSvg');
 const {
   evaluatePlantWatering,
+  annotateForecastDays,
   buildClimateAlerts,
   tempTag,
   urgRank
@@ -28,6 +29,7 @@ Page({
     seasons: SEASONS,
     weathers: WEATHERS.map((w) => Object.assign({}, w, { emoji: WEATHER_EMOJIS[w.id] || '☀️' })),
     climate: {},
+    forecastDays: [],
     tempBadge: '',
     syncMetaText: '',
     alerts: [],
@@ -66,7 +68,8 @@ Page({
     const state = storage.loadState();
     const c = state.climate || {};
     const histCount = Object.keys(state.climateHistory || {}).length;
-    if (!c.lastSyncedTs || histCount <= 1 || c.syncSource === 'fallback' || (c.syncSource !== 'manual' && Date.now() - c.lastSyncedTs > 1800000)) {
+    const hasForecast = Array.isArray(c.forecast) && c.forecast.length > 0;
+    if (!c.lastSyncedTs || histCount <= 1 || !hasForecast || c.syncSource === 'fallback' || (c.syncSource !== 'manual' && Date.now() - c.lastSyncedTs > 1800000)) {
       const baseCity = getCityById(c.cityId);
       this.applyCity({
         id: c.cityId,
@@ -131,9 +134,10 @@ Page({
     this.setData({
       todayLabel,
       climate: Object.assign({}, c, { cityName }),
+      forecastDays: annotateForecastDays(state.plants, c, today),
       tempBadge: tempTag(c.temperature),
       syncMetaText,
-      alerts: buildClimateAlerts(state.plants, c),
+      alerts: buildClimateAlerts(state.plants, c, today),
       totalCount: evaluated.length,
       urgentCount,
       okCount: evaluated.length - urgentCount,
@@ -228,6 +232,7 @@ Page({
         temperature: r.temperature,
         weather: r.weather,
         humidity: r.humidity,
+        forecast: Array.isArray(r.forecast) && r.forecast.length ? r.forecast : (cityChanged ? [] : (curState.climate.forecast || [])),
         syncSource: r.source,
         domainBlocked: Boolean(r.domainBlocked),
         lastSyncedAt: r.syncedAt,
@@ -273,6 +278,7 @@ Page({
     if (this.data.locatingCity) return;
     this.setData({ locatingCity: true });
     const prevCityId = this.data.climate && this.data.climate.cityId;
+    const prevForecast = (this.data.climate && this.data.climate.forecast) || [];
     autoLocateAndFetchWeather(this.data.climate.season)
       .then((r) => {
         const cityName = r.city.locatedLabel || r.city.name;
@@ -285,6 +291,7 @@ Page({
           temperature: r.temperature,
           weather: r.weather,
           humidity: r.humidity,
+          forecast: Array.isArray(r.forecast) && r.forecast.length ? r.forecast : (cityChanged ? [] : prevForecast),
           syncSource: r.source,
           domainBlocked: Boolean(r.domainBlocked),
           lastSyncedAt: r.syncedAt,

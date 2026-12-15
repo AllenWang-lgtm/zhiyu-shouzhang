@@ -102,8 +102,17 @@ function parseVisionResult(text) {
   };
 }
 
-function identifyDirectWithApiKey(imageBase64, mimeType, cfg) {
-  const prompt = buildVisionPrompt();
+const SYMPTOM_TAGS = [
+  '黄叶',
+  '焦边/干尖',
+  '掉叶/落蕾',
+  '黑斑/白粉',
+  '疑似虫害',
+  '发软/烂根',
+  '徒长/发蔫'
+];
+
+function callVisionModelRaw(imageBase64, mimeType, prompt, cfg) {
   const apiKey = cfg.apiKey.trim();
 
   return new Promise((resolve, reject) => {
@@ -112,7 +121,7 @@ function identifyDirectWithApiKey(imageBase64, mimeType, cfg) {
       wx.request({
         url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
         method: 'POST',
-        timeout: 28000,
+        timeout: 30000,
         header: { 'Content-Type': 'application/json' },
         data: {
           contents: [{
@@ -126,14 +135,10 @@ function identifyDirectWithApiKey(imageBase64, mimeType, cfg) {
           if (res.statusCode < 200 || res.statusCode >= 300) {
             return reject(new Error(`Gemini 返回 HTTP ${res.statusCode}`));
           }
-          try {
-            const text = res.data && res.data.candidates && res.data.candidates[0] &&
-              res.data.candidates[0].content && res.data.candidates[0].content.parts &&
-              res.data.candidates[0].content.parts[0] && res.data.candidates[0].content.parts[0].text;
-            resolve(parseVisionResult(text));
-          } catch (e) {
-            reject(e);
-          }
+          const text = res.data && res.data.candidates && res.data.candidates[0] &&
+            res.data.candidates[0].content && res.data.candidates[0].content.parts &&
+            res.data.candidates[0].content.parts[0] && res.data.candidates[0].content.parts[0].text;
+          resolve(text || '');
         },
         fail(err) {
           reject(new Error((err && err.errMsg) || '直连请求失败，请检查合法域名或调试模式'));
@@ -149,7 +154,7 @@ function identifyDirectWithApiKey(imageBase64, mimeType, cfg) {
     wx.request({
       url: endpoint,
       method: 'POST',
-      timeout: 28000,
+      timeout: 30000,
       header: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${apiKey}`
@@ -173,18 +178,157 @@ function identifyDirectWithApiKey(imageBase64, mimeType, cfg) {
           }
           return reject(new Error(`接口返回 HTTP ${res.statusCode}${errMsg ? `：${errMsg.slice(0, 48)}` : ''}`));
         }
-        try {
-          const text = res.data && res.data.choices && res.data.choices[0] &&
-            res.data.choices[0].message && res.data.choices[0].message.content;
-          resolve(parseVisionResult(text));
-        } catch (e) {
-          reject(e);
-        }
+        const text = res.data && res.data.choices && res.data.choices[0] &&
+          res.data.choices[0].message && res.data.choices[0].message.content;
+        resolve(text || '');
       },
       fail(err) {
         reject(new Error((err && err.errMsg) || '直连请求失败，请检查合法域名或开启调试模式'));
       }
     });
+  });
+}
+
+function identifyDirectWithApiKey(imageBase64, mimeType, cfg) {
+  return callVisionModelRaw(imageBase64, mimeType, buildVisionPrompt(), cfg)
+    .then((text) => parseVisionResult(text));
+}
+
+function buildDiagnosisPrompt(ctx) {
+  const c = ctx || {};
+  const logsText = Array.isArray(c.recentLogs) && c.recentLogs.length
+    ? c.recentLogs.map((l) => `- ${l.date} ${l.actionLabel}（${l.temperature}°C）：${l.note || '无备注'}`).join('\n')
+    : '- 暂无最近记录';
+  const symText = Array.isArray(c.symptoms) && c.symptoms.length ? c.symptoms.join('、') : '未勾选特定标签（请直接看图判断）';
+  const userNote = String(c.userNote || '').trim() || '无额外补充';
+
+  return `你是经验丰富、语气温暖的家庭植物医生。请结合用户上传的患处照片与下方这盆植物的完整养护病历，诊断健康问题并给出家庭可直接操作的急救方案。
+
+【植物病历】
+- 品种与爱称：${c.speciesName || '盆栽绿植'}（${c.plantName || '未命名'}）
+- 花盆与配土：${c.potDesc || '常规盆土'}
+- 摆放光照：${c.locationDesc || '室内明亮散射光'}
+- 耐寒/高温线：耐寒 ${c.coldTolerance ?? 8}°C / 高温警戒 ${c.heatAlertTemp ?? 34}°C
+- 当前环境：气温 ${c.temperature ?? 20}°C，湿度 ${c.humidity ?? 55}%，天气 ${c.weatherLabel || '多云'}
+- 浇水/施肥状态：${c.lastWateredLabel || '未知'}；${c.lastFertilizedLabel || '尚未记录施肥'}
+- 最近养护记录：
+${logsText}
+- 用户观察症状：${symText}
+- 用户补充描述：${userNote}
+
+严格仅返回纯 JSON 对象（不要 markdown 代码块或任何额外解释）：
+{
+  "diagnosisTitle": "12字以内的核心诊断结论（如：水大闷根伴轻微缺光）",
+  "severity": "mild / moderate / urgent 之一（mild=轻微关注，moderate=需及时处理，urgent=紧急急救）",
+  "severityLabel": "轻微关注 / 需及时处理 / 紧急急救 之一",
+  "likelyCauses": ["结合照片和病历最可能的原因1（一句话）", "可能原因2（一句话）"],
+  "immediateSteps": ["今天立刻能做的第1步实操（具体可执行）", "第2步实操", "第3步实操"],
+  "next7DaysTips": "接下来 7 天在浇水、停肥、通风或隔离方面的避坑提示（1-2句话）",
+  "summaryNote": "适合存入养护手账的一句话病历摘要（45字以内）"
+}`;
+}
+
+function parseDiagnosisResult(text) {
+  const cleaned = String(text || '').replace(/```json|```/gi, '').trim();
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  if (start === -1 || end <= start) {
+    throw new Error('模型未返回有效诊断 JSON');
+  }
+  const raw = JSON.parse(cleaned.slice(start, end + 1));
+  const severity = ['mild', 'moderate', 'urgent'].includes(raw.severity) ? raw.severity : 'moderate';
+  const defaultSevLabel = severity === 'urgent' ? '紧急急救' : severity === 'mild' ? '轻微关注' : '需及时处理';
+  const likelyCauses = Array.isArray(raw.likelyCauses)
+    ? raw.likelyCauses.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 4)
+    : [];
+  const immediateSteps = Array.isArray(raw.immediateSteps)
+    ? raw.immediateSteps.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 4)
+    : [];
+
+  return {
+    diagnosisTitle: String(raw.diagnosisTitle || '疑似养护环境失衡').slice(0, 24),
+    severity,
+    severityLabel: String(raw.severityLabel || defaultSevLabel).slice(0, 12),
+    likelyCauses: likelyCauses.length ? likelyCauses : ['结合当前环境温湿度与盆土干湿节奏，根系或叶片出现轻微应激。'],
+    immediateSteps: immediateSteps.length ? immediateSteps : ['先检查盆土深处干湿并移至通风散射光处观察。', '剪除完全枯黄或腐烂的叶片，避免消耗养分。', '暂缓施肥，待新叶恢复硬挺再按节奏给水。'],
+    next7DaysTips: String(raw.next7DaysTips || '未来 7 天暂停施肥、加强开窗通风，等表土下 2-3cm 干爽再少量给水。').slice(0, 160),
+    summaryNote: String(raw.summaryNote || `AI 问诊：${raw.diagnosisTitle || '叶片异常'}，已按建议控水通风处理。`).slice(0, 90)
+  };
+}
+
+function diagnosePlantPhoto(tempFilePath, context) {
+  const aiCfg = storage.loadAiConfig();
+  const hasLocalKey = Boolean(aiCfg && aiCfg.apiKey && aiCfg.apiKey.trim());
+  if (!hasLocalKey) {
+    const err = new Error('请先去首页「整理台」填 API Key（推荐智谱免费 glm-4v-flash），或先点「演示问诊」体验');
+    err.code = 'NEED_CONFIG';
+    return Promise.reject(err);
+  }
+  return readFileAsBase64(tempFilePath).then((imageBase64) => {
+    const mimeType = guessMimeType(tempFilePath);
+    return callVisionModelRaw(imageBase64, mimeType, buildDiagnosisPrompt(context), aiCfg)
+      .then((text) => parseDiagnosisResult(text));
+  });
+}
+
+function simulateDiagnosis(context) {
+  const c = context || {};
+  const syms = Array.isArray(c.symptoms) ? c.symptoms : [];
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      if (syms.indexOf('疑似虫害') !== -1) {
+        return resolve({
+          diagnosisTitle: '（演示）疑似红蜘蛛/蚜虫初期侵害',
+          severity: 'moderate',
+          severityLabel: '需及时处理',
+          likelyCauses: [
+            `当前空气湿度 ${c.humidity ?? 55}% 且室内通风偏弱，叶背容易滋生红蜘蛛或小蚜虫。`,
+            '新梢嫩叶汁液丰富，是害虫最先聚集的部位。'
+          ],
+          immediateSteps: [
+            '先将该盆与周边健康植物隔离开，避免虫害扩散。',
+            '用清水或稀释洗洁精水（1:500）重点冲洗叶背与叶腋，再擦干。',
+            '连续 3 天后复查叶背，若仍有小虫可用家庭护花神或吡虫啉/联苯肼酯喷洒叶背。'
+          ],
+          next7DaysTips: '未来 7 天暂停施肥，保持明亮通风；喜湿品种可在早晨适度增湿降低红蜘蛛活跃度。',
+          summaryNote: `AI 问诊（演示）：疑似初期虫害，已隔离冲洗叶背并持续观察。`
+        });
+      }
+      if (syms.indexOf('发软/烂根') !== -1 || syms.indexOf('黑斑/白粉') !== -1) {
+        return resolve({
+          diagnosisTitle: '（演示）盆土偏闷引发根系缺氧',
+          severity: 'urgent',
+          severityLabel: '紧急急救',
+          likelyCauses: [
+            `结合「${c.lastWateredLabel || '近期浇水'}」与盆土透气度判断，深层盆土可能积水闷根。`,
+            '通风不足导致叶面出现水渍或暗斑扩散。'
+          ],
+          immediateSteps: [
+            '立刻停止浇水与施肥，把花盆垫高或放在通风良好的散射光处加速盆土散湿。',
+            '用干净剪刀剪去发黑、软烂的病叶，伤口保持干燥切勿碰水。',
+            '若 2 天后茎基部仍发软，建议脱盆修剪黑腐烂根，晾根半天换高透气颗粒土重新上盆。'
+          ],
+          next7DaysTips: '接下来 7 天严禁再浇大水与施肥，可沿盆边轻轻松土透气，等新芽稳住再恢复养护。',
+          summaryNote: `AI 问诊（演示）：疑似闷根积水，已剪除病叶并垫高控水通风。`
+        });
+      }
+      resolve({
+        diagnosisTitle: '（演示）水湿失衡伴空气偏干',
+        severity: 'mild',
+        severityLabel: '轻微关注',
+        likelyCauses: [
+          `结合当前 ${c.temperature ?? 20}°C / 湿度 ${c.humidity ?? 55}% 与「${c.lastWateredLabel || '近期记录'}」，表土干湿交替略不稳定。`,
+          '老叶自然代谢叠加空气偏干，容易在叶尖或边缘先出现泛黄干边。'
+        ],
+        immediateSteps: [
+          '用手指探入盆土 2-3cm 检查真实干湿：若深处潮湿就继续等干，若已干透再沿盆边缓慢浇透。',
+          '顺着叶形剪掉已完全枯黄的叶尖（留 1mm 干边），减少水分继续流失。',
+          '移至明亮散射光且有微风的位置，避开空调暖气直吹。'
+        ],
+        next7DaysTips: '未来 7 天先暂停施肥，观察新抽出的叶片是否翠绿挺括，无需频繁浇水。',
+        summaryNote: `AI 问诊（演示）：轻微黄叶干尖，已修剪枯边并调整通风与浇水节奏。`
+      });
+    }, 550);
   });
 }
 
@@ -291,6 +435,10 @@ function simulateIdentify() {
 }
 
 module.exports = {
+  SYMPTOM_TAGS,
   identifyPlantViaCloud,
-  simulateIdentify
+  simulateIdentify,
+  diagnosePlantPhoto,
+  simulateDiagnosis,
+  parseDiagnosisResult
 };

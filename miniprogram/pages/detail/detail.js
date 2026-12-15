@@ -1,5 +1,12 @@
 // miniprogram/pages/detail/detail.js
-const { CARE_ACTIONS } = require('../../utils/data');
+const {
+  CARE_ACTIONS,
+  POT_MATERIALS,
+  POT_SIZES,
+  SOIL_TYPES,
+  LIGHT_LOCATIONS,
+  WEATHERS
+} = require('../../utils/data');
 const { getPlantIllustrationUri } = require('../../utils/plantSvg');
 const {
   evaluatePlantWatering,
@@ -7,12 +14,18 @@ const {
   formatDateISO,
   formatShortCNDate
 } = require('../../utils/watering');
+const {
+  SYMPTOM_TAGS,
+  diagnosePlantPhoto,
+  simulateDiagnosis
+} = require('../../utils/aiIdentify');
 const storage = require('../../utils/storage');
 
 Page({
   data: {
     plantId: '',
     plant: null,
+    climate: null,
     ev: null,
     isPhoto: false,
     visualSrc: '',
@@ -21,7 +34,15 @@ Page({
     showNoteSheet: false,
     careActions: CARE_ACTIONS,
     noteAction: 'note',
-    noteText: ''
+    noteText: '',
+    showDoctorSheet: false,
+    hasAiKey: false,
+    symptomList: SYMPTOM_TAGS.map((name) => ({ name, active: false })),
+    doctorPhotoPath: '',
+    doctorNote: '',
+    doctorLoading: false,
+    doctorResult: null,
+    doctorSaved: false
   },
 
   onLoad(options) {
@@ -64,12 +85,17 @@ Page({
       tips: (aiP && Array.isArray(aiP.tips) && aiP.tips.length) ? aiP.tips : (ev.species.tips || [])
     };
 
+    const aiCfg = storage.loadAiConfig();
+    const hasAiKey = Boolean(aiCfg && aiCfg.apiKey && aiCfg.apiKey.trim());
+
     wx.setNavigationBarTitle({ title: `${plant.nickname} · 植物档案` });
 
     this.setData({
       plant,
+      climate: state.climate,
       ev,
       careGuide,
+      hasAiKey,
       isPhoto: Boolean(plant.photoPath),
       visualSrc: plant.photoPath || getPlantIllustrationUri(plant.speciesId),
       calibration,
@@ -113,6 +139,168 @@ Page({
     wx.showToast({
       title: `已微调基准为 ${cal.suggestedBaseDays} 天`,
       icon: 'success'
+    });
+  },
+
+  // --- AI 拍照问诊 ---
+  openDoctorSheet() {
+    const aiCfg = storage.loadAiConfig();
+    this.setData({
+      showDoctorSheet: true,
+      hasAiKey: Boolean(aiCfg && aiCfg.apiKey && aiCfg.apiKey.trim()),
+      doctorLoading: false
+    });
+  },
+
+  closeDoctorSheet() {
+    this.setData({ showDoctorSheet: false });
+  },
+
+  chooseDoctorPhoto() {
+    const onPicked = (tempPath) => {
+      if (!tempPath) return;
+      this.setData({
+        doctorPhotoPath: tempPath,
+        doctorResult: null,
+        doctorSaved: false
+      });
+    };
+    if (wx.chooseMedia) {
+      wx.chooseMedia({
+        count: 1,
+        mediaType: ['image'],
+        sourceType: ['camera', 'album'],
+        sizeType: ['compressed'],
+        success: (res) => {
+          const f = res.tempFiles && res.tempFiles[0];
+          onPicked(f && f.tempFilePath);
+        }
+      });
+    } else {
+      wx.chooseImage({
+        count: 1,
+        sizeType: ['compressed'],
+        sourceType: ['camera', 'album'],
+        success: (res) => {
+          onPicked(res.tempFilePaths && res.tempFilePaths[0]);
+        }
+      });
+    }
+  },
+
+  usePlantCoverPhoto() {
+    const cover = this.data.plant && this.data.plant.photoPath;
+    if (!cover) return;
+    this.setData({
+      doctorPhotoPath: cover,
+      doctorResult: null,
+      doctorSaved: false
+    });
+  },
+
+  toggleSymptom(e) {
+    const idx = Number(e.currentTarget.dataset.idx);
+    const list = this.data.symptomList.map((item, i) => (
+      i === idx ? Object.assign({}, item, { active: !item.active }) : item
+    ));
+    this.setData({ symptomList: list });
+  },
+
+  onDoctorNoteInput(e) {
+    this.setData({ doctorNote: e.detail.value });
+  },
+
+  buildDoctorContext() {
+    const plant = this.data.plant || {};
+    const ev = this.data.ev || {};
+    const c = this.data.climate || {};
+    const potMat = (POT_MATERIALS.find((x) => x.id === plant.potMaterial) || {}).label || '常规花盆';
+    const potSz = (POT_SIZES.find((x) => x.id === plant.potSize) || {}).label || '中盆';
+    const soil = (SOIL_TYPES.find((x) => x.id === plant.soilType) || {}).label || '通用营养土';
+    const loc = (LIGHT_LOCATIONS.find((x) => x.id === plant.location) || {}).label || '明亮散射光';
+    const wObj = WEATHERS.find((x) => x.id === c.weather) || WEATHERS[0];
+    const symptoms = this.data.symptomList.filter((x) => x.active).map((x) => x.name);
+
+    return {
+      plantName: plant.nickname || '我的绿植',
+      speciesName: ev.speciesDisplayName || '未知绿植',
+      potDesc: `${potSz} · ${potMat} · ${soil}`,
+      locationDesc: loc,
+      coldTolerance: ev.coldTolerance,
+      heatAlertTemp: ev.heatAlertTemp,
+      temperature: c.temperature,
+      humidity: c.humidity !== undefined ? c.humidity : 55,
+      weatherLabel: wObj ? wObj.label : '多云',
+      lastWateredLabel: ev.lastWateredLabel || '未知',
+      lastFertilizedLabel: (ev.fertilize && ev.fertilize.lastLabel) || '尚未记录施肥',
+      recentLogs: (this.data.recentLogs || []).slice(0, 5),
+      symptoms,
+      userNote: this.data.doctorNote
+    };
+  },
+
+  runDoctorDiagnosis(e) {
+    if (this.data.doctorLoading) return;
+    const isDemo = e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.mode === 'demo';
+    if (!isDemo && !this.data.doctorPhotoPath) {
+      wx.showToast({ title: '请先拍一张患处叶片/盆土特写', icon: 'none' });
+      this.chooseDoctorPhoto();
+      return;
+    }
+
+    const ctx = this.buildDoctorContext();
+    this.setData({ doctorLoading: true, doctorResult: null, doctorSaved: false });
+
+    const task = isDemo
+      ? simulateDiagnosis(ctx)
+      : diagnosePlantPhoto(this.data.doctorPhotoPath, ctx);
+
+    task
+      .then((res) => {
+        this.setData({
+          doctorLoading: false,
+          doctorResult: res,
+          doctorSaved: false
+        });
+      })
+      .catch((err) => {
+        this.setData({ doctorLoading: false });
+        if (err && err.code === 'NEED_CONFIG') {
+          wx.showModal({
+            title: '尚未配置 AI Key',
+            content: '请先回「我的阳台 → 右上角整理台」填入免费智谱 glm-4v-flash API Key，或者点「演示问诊」先看看效果。',
+            showCancel: false
+          });
+          return;
+        }
+        wx.showToast({
+          title: (err && err.message) ? err.message.slice(0, 28) : '问诊失败，请重试',
+          icon: 'none',
+          duration: 2800
+        });
+      });
+  },
+
+  saveDoctorResultToLog() {
+    const res = this.data.doctorResult;
+    if (!res || this.data.doctorSaved) return;
+    const firstStep = Array.isArray(res.immediateSteps) && res.immediateSteps[0] ? `｜首步：${res.immediateSteps[0]}` : '';
+    const logRes = storage.logCareAction({
+      plantId: this.data.plantId,
+      action: 'note',
+      date: formatDateISO(new Date()),
+      note: `🩺 ${res.summaryNote || res.diagnosisTitle}${firstStep}`
+    });
+    if (!logRes) return;
+    this.setData({ doctorSaved: true });
+    this.refreshView(logRes.state);
+    wx.showToast({ title: '已存入植物养护手账', icon: 'success' });
+  },
+
+  resetDoctorResult() {
+    this.setData({
+      doctorResult: null,
+      doctorSaved: false
     });
   },
 

@@ -84,9 +84,25 @@
         <text>{{item.label}}</text>
       </view>
     </view>
+
+    <!-- 未来 3 天温度预报条 -->
+    <view wx:if="{{forecastDays.length}}" class="forecast-strip">
+      <view
+        wx:for="{{forecastDays}}"
+        wx:key="date"
+        class="forecast-pill {{item.isColdAlert ? 'is-cold' : (item.isHeatAlert ? 'is-heat' : '')}}"
+      >
+        <view class="forecast-head">
+          <text class="forecast-day">{{item.dateLabel}}</text>
+          <text class="forecast-icon">{{item.icon}}</text>
+          <text wx:if="{{item.riskTag}}" class="forecast-risk {{item.isColdAlert ? 'cold' : 'heat'}}">{{item.riskTag}}</text>
+        </view>
+        <view class="forecast-temps">{{item.minTemp}}° ~ {{item.maxTemp}}°</view>
+      </view>
+    </view>
   </view>
 
-  <!-- 气候风险提示 -->
+  <!-- 气候风险提示（含未来3天寒潮/暴晒提前预警） -->
   <view
     wx:for="{{alerts}}"
     wx:key="title"
@@ -94,7 +110,10 @@
   >
     <view class="climate-alert-icon">{{item.icon}}</view>
     <view class="climate-alert-body">
-      <view class="climate-alert-title">{{item.title}}</view>
+      <view class="climate-alert-head">
+        <text class="climate-alert-title">{{item.title}}</text>
+        <text wx:if="{{item.badge}}" class="climate-alert-badge">{{item.badge}}</text>
+      </view>
       <view class="climate-alert-msg">{{item.message}}</view>
     </view>
   </view>

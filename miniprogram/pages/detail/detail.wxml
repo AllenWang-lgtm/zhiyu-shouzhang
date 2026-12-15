@@ -55,6 +55,18 @@
     </view>
   </view>
 
+  <!-- AI 拍照看病问诊入口 -->
+  <view class="doctor-entry-bar" bindtap="openDoctorSheet">
+    <view class="doctor-entry-left">
+      <text class="doctor-entry-icon">🩺</text>
+      <view>
+        <view class="doctor-entry-title">AI 拍照看病（黄叶 / 虫害 / 烂根问诊）</view>
+        <view class="doctor-entry-sub">自动带入本盆浇水施肥病历与温湿度，0元免费诊断</view>
+      </view>
+    </view>
+    <text class="doctor-entry-arrow">去问诊 ›</text>
+  </view>
+
   <!-- 施肥与喷雾养护计划（种类 + 用量 + 智能周期） -->
   <view class="factor-slip" wx:if="{{ev.fertilize && ev.mist}}">
     <view class="factor-slip-title">
@@ -197,5 +209,123 @@
       />
     </view>
     <view class="primary-submit-btn" bindtap="submitNote">盖章记入手账</view>
+  </view>
+</view>
+
+<!-- AI 拍照看病问诊弹窗 -->
+<view wx:if="{{showDoctorSheet}}" class="sheet-backdrop" bindtap="closeDoctorSheet">
+  <view class="sheet-panel doctor-sheet-panel" catchtap="noop">
+    <view class="sheet-handle"></view>
+    <view class="sheet-header">
+      <text class="sheet-title">🩺 「{{plant.nickname}}」AI 拍照问诊</text>
+      <view class="close-btn" bindtap="closeDoctorSheet">×</view>
+    </view>
+
+    <scroll-view scroll-y class="doctor-scroll">
+      <!-- 自动带入病历提示 -->
+      <view class="doctor-context-bar">
+        📋 将自动附带本盆病历：{{ev.speciesDisplayName}} · {{ev.lastWateredLabel}} · 气温 {{climate.temperature}}°C / 湿度 {{climate.humidity}}%
+      </view>
+
+      <!-- 诊断结果展示 -->
+      <view wx:if="{{doctorResult}}" class="doctor-result-card">
+        <view class="doctor-result-head">
+          <text class="doctor-result-title">{{doctorResult.diagnosisTitle}}</text>
+          <text class="doctor-sev-badge sev-{{doctorResult.severity}}">{{doctorResult.severityLabel}}</text>
+        </view>
+
+        <view class="doctor-sec-label">🔍 最可能原因</view>
+        <view class="doctor-list">
+          <view wx:for="{{doctorResult.likelyCauses}}" wx:key="*this" class="doctor-list-item">• {{item}}</view>
+        </view>
+
+        <view class="doctor-sec-label">🛠️ 今天立刻能做的急救步骤</view>
+        <view class="doctor-list">
+          <view wx:for="{{doctorResult.immediateSteps}}" wx:key="*this" class="doctor-step-item">
+            <text class="doctor-step-num">{{index + 1}}</text>
+            <text class="doctor-step-txt">{{item}}</text>
+          </view>
+        </view>
+
+        <view class="doctor-tips-box">
+          <text class="doctor-tips-key">🛡️ 接下来 7 天避坑：</text>{{doctorResult.next7DaysTips}}
+        </view>
+
+        <view class="doctor-result-actions">
+          <view
+            class="primary-submit-btn doctor-save-btn {{doctorSaved ? 'is-saved' : ''}}"
+            bindtap="saveDoctorResultToLog"
+          >{{doctorSaved ? '✓ 已存入养护手账' : '📝 一键记入手账存档'}}</view>
+          <view class="doctor-retry-btn" bindtap="resetDoctorResult">重新拍照/调整症状</view>
+        </view>
+      </view>
+
+      <!-- 拍照 & 症状选择表单 -->
+      <view wx:else>
+        <view class="form-group">
+          <text class="form-label">1. 拍一张患处特写（黄叶 / 叶背 / 盆土）</text>
+          <view class="doctor-photo-row">
+            <view class="doctor-photo-box" bindtap="chooseDoctorPhoto">
+              <image
+                wx:if="{{doctorPhotoPath}}"
+                class="doctor-photo-img"
+                src="{{doctorPhotoPath}}"
+                mode="aspectFill"
+              />
+              <view wx:else class="doctor-photo-empty">
+                <text class="doctor-cam-icon">📷</text>
+                <text class="doctor-cam-txt">点此拍照/选图</text>
+              </view>
+            </view>
+            <view class="doctor-photo-btns">
+              <view class="doctor-mini-btn primary" bindtap="chooseDoctorPhoto">
+                {{doctorPhotoPath ? '重拍/换一张' : '📷 拍照 / 相册选图'}}
+              </view>
+              <view wx:if="{{plant.photoPath}}" class="doctor-mini-btn" bindtap="usePlantCoverPhoto">
+                直接用当前封面照
+              </view>
+              <view class="doctor-photo-hint">拍清发黄叶片、斑点或叶背虫情，诊断更准</view>
+            </view>
+          </view>
+        </view>
+
+        <view class="form-group">
+          <text class="form-label">2. 点选看到的症状（可多选，帮助免费模型更准）</text>
+          <view class="symptom-tags-wrap">
+            <view
+              wx:for="{{symptomList}}"
+              wx:key="name"
+              class="symptom-tag {{item.active ? 'active' : ''}}"
+              data-idx="{{index}}"
+              bindtap="toggleSymptom"
+            >{{item.name}}</view>
+          </view>
+        </view>
+
+        <view class="form-group">
+          <text class="form-label">3. 补充一句话描述（选填）</text>
+          <input
+            class="doctor-note-input"
+            placeholder="如：底部老叶发黄变软、昨天刚搬到阳台..."
+            value="{{doctorNote}}"
+            bindinput="onDoctorNoteInput"
+          />
+        </view>
+
+        <view class="doctor-submit-row">
+          <view
+            class="primary-submit-btn doctor-go-btn {{doctorLoading ? 'is-loading' : ''}}"
+            data-mode="real"
+            bindtap="runDoctorDiagnosis"
+          >{{doctorLoading ? '🩺 AI 正在结合病历诊断中...' : (hasAiKey ? '🩺 开始 AI 免费问诊' : '🩺 开始 AI 问诊')}}</view>
+          <view
+            wx:if="{{!doctorLoading}}"
+            class="doctor-demo-btn"
+            data-mode="demo"
+            bindtap="runDoctorDiagnosis"
+          >✨ 先看演示问诊</view>
+        </view>
+      </view>
+    </scroll-view>
   </view>
 </view>

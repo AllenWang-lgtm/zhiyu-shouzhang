@@ -212,6 +212,76 @@
   box-shadow: 4rpx 4rpx 0 rgba(58, 47, 38, 0.14);
 }
 
+/* 未来 3 天温度预报条 */
+.forecast-strip {
+  display: flex;
+  gap: 10rpx;
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 2rpx dashed rgba(75, 61, 49, 0.18);
+}
+
+.forecast-pill {
+  flex: 1;
+  padding: 10rpx 12rpx;
+  border-radius: 18rpx;
+  background-color: #FAF5E9;
+  border: 2rpx solid rgba(58, 47, 38, 0.16);
+  text-align: center;
+}
+
+.forecast-pill.is-cold {
+  background-color: #EAF3F8;
+  border-color: rgba(91, 151, 184, 0.65);
+}
+
+.forecast-pill.is-heat {
+  background-color: #FDF0E6;
+  border-color: rgba(212, 122, 83, 0.65);
+}
+
+.forecast-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+  font-size: 21rpx;
+  color: #6F5F51;
+}
+
+.forecast-day {
+  font-weight: 700;
+  color: #3A2F26;
+}
+
+.forecast-icon {
+  font-size: 22rpx;
+}
+
+.forecast-risk {
+  font-size: 18rpx;
+  font-weight: 700;
+  padding: 1rpx 8rpx;
+  border-radius: 999rpx;
+}
+
+.forecast-risk.cold {
+  background-color: #D6EAF5;
+  color: #255670;
+}
+
+.forecast-risk.heat {
+  background-color: #FADFD2;
+  color: #964120;
+}
+
+.forecast-temps {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #4B3D31;
+}
+
 /* 气候风险提示 */
 .climate-alert {
   display: flex;
@@ -232,16 +302,44 @@
   color: #254D64;
 }
 
+.climate-alert.forecast_cold {
+  background-color: #EFF7FC;
+  border: 3rpx dashed #4B89AD;
+  color: #224C64;
+}
+
 .climate-alert.heat {
   background-color: #FDF0E6;
   border-color: #D47A53;
   color: #7D3B20;
 }
 
+.climate-alert.forecast_heat {
+  background-color: #FFF5EC;
+  border: 3rpx dashed #D47A53;
+  color: #823E20;
+}
+
 .climate-alert.rain {
   background-color: #EEF4EE;
   border-color: #5B8A5E;
   color: #2E5231;
+}
+
+.climate-alert-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.climate-alert-badge {
+  font-size: 19rpx;
+  font-weight: 700;
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  background-color: rgba(255, 253, 247, 0.85);
+  border: 1.5rpx solid currentColor;
 }
 
 .climate-alert-icon {
